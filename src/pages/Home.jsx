@@ -1,0 +1,24 @@
+import Hero from "../components/home/Hero";
+import Services from "../components/services/Services";
+import WhyUs from "../components/why-us/WhyUs";
+import Industries from "../components/industries/Industries";
+import Advantage from "../components/advantage/Advantage";
+
+import { Process } from "../components/process";
+import { Testimonials } from "../components/testimonials";
+
+const Home = () => {
+  return (
+    <>
+      <Hero />
+      <Services />
+      <WhyUs />
+      <Industries />
+      <Advantage />
+      <Process />
+      <Testimonials />
+    </>
+  );
+};
+
+export default Home;
