@@ -1,4 +1,4 @@
-import PageHero from "../components/common/PageHero";
+import PageHero from "../components/common/pageHero";
 
 import {
   SolutionsOverview,
