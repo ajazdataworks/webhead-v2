@@ -16,13 +16,13 @@ const SecondaryButton = ({
     rounded-xl
     border
     border-blue-700
-    bg-white
+    bg-transparent
     px-6
     py-3
     text-sm
     sm:text-base
     font-semibold
-    text-blue-700
+    text-current
     transition-all
     duration-300
     hover:bg-blue-700

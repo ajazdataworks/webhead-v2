@@ -28,10 +28,12 @@ const ProcessStep = ({ process, isLast }) => {
       )}
 
       <GlassCard
+        glow
         className="
           relative
           z-10
           flex
+          h-full
           w-full
           max-w-60
           flex-col
@@ -40,6 +42,7 @@ const ProcessStep = ({ process, isLast }) => {
           text-center
         "
       >
+
         {/* Step Number */}
 
         <div
@@ -55,6 +58,7 @@ const ProcessStep = ({ process, isLast }) => {
             text-sm
             font-bold
             text-white
+            shadow-md
           "
         >
           {process.step}
@@ -74,7 +78,8 @@ const ProcessStep = ({ process, isLast }) => {
             bg-blue-50
             text-blue-700
             transition-all
-            duration-300
+            duration-500
+            group-hover:scale-110
             group-hover:bg-blue-700
             group-hover:text-white
           "
@@ -88,13 +93,17 @@ const ProcessStep = ({ process, isLast }) => {
           className="
             text-xl
             font-bold
+            leading-snug
             text-slate-900
+            transition-colors
+            duration-300
+            group-hover:text-[#0F172A]
           "
         >
           {process.title}
         </h3>
 
-        {/* Gold Divider */}
+        {/* Premium Divider */}
 
         <div
           className="
@@ -104,7 +113,8 @@ const ProcessStep = ({ process, isLast }) => {
             rounded-full
             bg-linear-to-r
             from-[#C8A44D]
-            to-[#E8C86A]
+            via-[#E8C86A]
+            to-[#C8A44D]
           "
         />
 
@@ -113,6 +123,7 @@ const ProcessStep = ({ process, isLast }) => {
         <p
           className="
             mt-5
+            flex-1
             text-sm
             leading-7
             text-slate-600
@@ -120,6 +131,7 @@ const ProcessStep = ({ process, isLast }) => {
         >
           {process.description}
         </p>
+
       </GlassCard>
 
     </div>

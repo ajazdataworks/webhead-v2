@@ -6,6 +6,8 @@ import Advantage from "../components/advantage/Advantage";
 
 import { Process } from "../components/process";
 import { Testimonials } from "../components/testimonials";
+import GlobalPresence from "../components/global-presence";
+import CTA from "../components/cta";
 
 const Home = () => {
   return (
@@ -16,7 +18,9 @@ const Home = () => {
       <Industries />
       <Advantage />
       <Process />
+      <GlobalPresence />
       <Testimonials />
+      <CTA />
     </>
   );
 };

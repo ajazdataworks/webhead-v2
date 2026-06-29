@@ -10,12 +10,16 @@ import processData from "./processData";
 const Process = () => {
   return (
     <SectionBackground
+      pattern
+      blueGlow
+      goldGlow
       className="
         bg-linear-to-br
         from-white
         via-slate-50
         to-blue-50/20
-        py-24
+        py-16
+        lg:py-20
       "
     >
       <Container>
@@ -31,12 +35,21 @@ const Process = () => {
 
         {/* Divider */}
 
-        <SectionDivider />
+        <SectionDivider
+          width="sm"
+          icon
+          className="py-8"
+        />
 
-        {/* Intro */}
+        {/* Introduction */}
 
-        <div className="mx-auto mt-4 max-w-3xl text-center">
-
+        <div
+          className="
+            mx-auto
+            max-w-4xl
+            text-center
+          "
+        >
           <p
             className="
               text-lg
@@ -49,32 +62,27 @@ const Process = () => {
             continuous support into a seamless journey that helps
             organizations innovate, transform and grow with confidence.
           </p>
-
         </div>
 
         {/* Timeline */}
 
         <div
           className="
-            mt-20
+            mt-16
             grid
             grid-cols-1
-            gap-10
+            gap-8
             md:grid-cols-2
             xl:grid-cols-5
           "
         >
-
           {processData.map((process, index) => (
-
             <ProcessStep
               key={process.id}
               process={process}
               isLast={index === processData.length - 1}
             />
-
           ))}
-
         </div>
 
         {/* Bottom Statement */}
@@ -82,7 +90,7 @@ const Process = () => {
         <div
           className="
             mx-auto
-            mt-20
+            mt-16
             max-w-4xl
             rounded-3xl
             border
@@ -91,13 +99,12 @@ const Process = () => {
             from-blue-50
             via-white
             to-[#FFF9EB]
-            px-10
-            py-8
+            px-8
+            py-7
             text-center
             shadow-sm
           "
         >
-
           <h3
             className="
               text-2xl
@@ -111,8 +118,8 @@ const Process = () => {
           <p
             className="
               mt-4
-              text-lg
-              leading-8
+              text-base
+              leading-7
               text-slate-600
             "
           >
