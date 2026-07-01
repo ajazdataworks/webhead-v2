@@ -1,28 +1,25 @@
 import { motion } from "framer-motion";
 import Container from "../common/Container";
+import FeaturedServiceCard from "./FeaturedServiceCard";
 import ServiceCard from "./ServiceCard";
 import { servicesData } from "./servicesData";
 
 const Services = () => {
+  const featured = servicesData[0];
+  const topCards = servicesData.slice(1, 3);
+  const bottomCards = servicesData.slice(3);
+
   return (
-    <section
-      className="
-        relative
-        overflow-hidden
-        bg-gradient-to-b
-        from-white
-        via-slate-50
-        to-white
-        py-24
-      "
-    >
-      {/* Background Glow */}
+    <section className="relative overflow-hidden bg-white py-28">
 
-      <div className="absolute left-0 top-32 h-72 w-72 rounded-full bg-blue-100/40 blur-[120px]" />
+      {/* Background */}
 
-      <div className="absolute right-0 bottom-20 h-72 w-72 rounded-full bg-[#C8A44D]/10 blur-[120px]" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#dbeafe_0%,transparent_35%)]" />
+
+      <div className="absolute inset-0 opacity-40 bg-[linear-gradient(rgba(37,99,235,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(37,99,235,.06)_1px,transparent_1px)] bg-[size:36px_36px]" />
 
       <Container className="relative z-10">
+
         {/* Header */}
 
         <motion.div
@@ -30,85 +27,65 @@ const Services = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.7 }}
-          className="mx-auto max-w-4xl text-center"
+          className="mx-auto mb-20 max-w-4xl text-center"
         >
-          <span
-            className="
-              inline-flex
-              items-center
-              rounded-full
-              border
-              border-blue-200
-              bg-blue-50
-              px-6
-              py-2
-              text-xs
-              font-bold
-              uppercase
-              tracking-[0.30em]
-              text-blue-700
-            "
-          >
-            OUR SERVICES
-          </span>
+          <div className="mb-6 flex items-center justify-center gap-4">
+            <span className="h-[2px] w-16 rounded-full bg-[#C8A44D]" />
 
-          <h2
-            className="
-              mt-6
-              text-4xl
-              font-black
-              leading-tight
-              text-slate-900
-              lg:text-6xl
-            "
-          >
-            Comprehensive Technology
-            <br />
-            Solutions For Modern
-            <span className="text-blue-700"> Enterprises</span>
+            <span className="text-sm font-bold tracking-[0.35em] uppercase text-blue-700">
+              OUR SERVICES
+            </span>
+
+            <span className="h-[2px] w-16 rounded-full bg-[#C8A44D]" />
+          </div>
+
+          <h2 className="text-5xl font-black leading-tight text-slate-900 lg:text-6xl">
+            Enterprise Technology Solutions
           </h2>
 
-          <p
-            className="
-              mx-auto
-              mt-8
-              max-w-3xl
-              text-lg
-              leading-8
-              text-slate-600
-            "
-          >
-            We help businesses, educational institutions and government
-            organizations accelerate digital transformation through AI,
-            Enterprise Software, Cloud Computing, Cyber Security,
-            Workforce Development and Applied Research.
+          <p className="mx-auto mt-6 max-w-3xl text-lg leading-9 text-slate-600">
+            We empower businesses, institutions and government
+            organizations through innovative technology, domain
+            expertise and a commitment to excellence.
           </p>
         </motion.div>
 
-        {/* Services */}
+        {/* First Row */}
 
-        <motion.div
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="
-            mt-20
-            grid
-            gap-8
-            sm:grid-cols-2
-            xl:grid-cols-4
-          "
-        >
-          {servicesData.map((service, index) => (
+        <div className="grid gap-8 lg:grid-cols-12">
+
+          <div className="lg:col-span-6">
+            <FeaturedServiceCard service={featured} />
+          </div>
+
+          <div className="grid gap-8 lg:col-span-6 md:grid-cols-2">
+            {topCards.map((service, index) => (
+              <ServiceCard
+                key={service.id}
+                service={service}
+                index={index}
+              />
+            ))}
+          </div>
+
+        </div>
+
+        {/* Second Row */}
+
+        <div className="mt-8 grid gap-8 md:grid-cols-2 xl:grid-cols-5">
+
+          {bottomCards.map((service, index) => (
             <ServiceCard
               key={service.id}
               service={service}
-              index={index}
+              index={index + 2}
             />
           ))}
-        </motion.div>
+
+        </div>
+
       </Container>
+
     </section>
   );
 };

@@ -13,7 +13,7 @@ const ServiceCard = ({ service, index }) => {
         duration: 0.55,
         delay: index * 0.08,
       }}
-      whileHover={{ y: -12 }}
+      whileHover={{ y: -10 }}
       className="group relative h-full"
     >
       <div
@@ -23,51 +23,51 @@ const ServiceCard = ({ service, index }) => {
           h-full
           flex-col
           overflow-hidden
-          rounded-[28px]
+          rounded-[30px]
           border
           border-slate-200/80
-          bg-white/80
+          bg-white/90
           backdrop-blur-xl
           p-8
-          shadow-[0_15px_45px_rgba(15,23,42,0.06)]
+          shadow-[0_10px_35px_rgba(15,23,42,0.07)]
           transition-all
           duration-500
           hover:border-blue-200
-          hover:shadow-[0_35px_80px_rgba(37,99,235,0.16)]
+          hover:shadow-[0_30px_70px_rgba(37,99,235,0.14)]
         "
       >
-        {/* Animated Top Accent */}
+        {/* Premium Top Accent */}
 
         <motion.div
           initial={{ width: 60 }}
-          whileHover={{ width: 120 }}
+          whileHover={{ width: 110 }}
           transition={{ duration: 0.35 }}
           className="
             absolute
             left-8
             top-0
-            h-1
+            h-[3px]
             rounded-full
             bg-gradient-to-r
-            from-blue-700
+            from-[#1D4ED8]
             to-[#C8A44D]
           "
         />
 
-        {/* Background Glow */}
+        {/* Glow */}
 
         <div
           className="
             absolute
             -right-12
             -top-12
-            h-36
-            w-36
+            h-40
+            w-40
             rounded-full
-            bg-blue-100/40
+            bg-blue-100/50
             blur-3xl
             opacity-0
-            transition-opacity
+            transition-all
             duration-500
             group-hover:opacity-100
           "
@@ -80,18 +80,17 @@ const ServiceCard = ({ service, index }) => {
             relative
             z-10
             flex
-            h-18
-            w-18
+            h-16
+            w-16
             items-center
             justify-center
-            rounded-3xl
+            rounded-2xl
             bg-gradient-to-br
             from-blue-50
-            via-white
             to-blue-100
-            text-3xl
+            text-[30px]
             text-blue-700
-            shadow-md
+            shadow-lg
             transition-all
             duration-300
             group-hover:scale-110
@@ -108,9 +107,10 @@ const ServiceCard = ({ service, index }) => {
         <h3
           className="
             mt-8
-            text-2xl
-            font-extrabold
-            leading-snug
+            text-[32px]
+            font-semibold
+            leading-[1.15]
+            tracking-[-0.03em]
             text-slate-900
           "
         >
@@ -123,8 +123,9 @@ const ServiceCard = ({ service, index }) => {
           className="
             mt-5
             flex-grow
-            text-[15px]
-            leading-8
+            text-[17px]
+            leading-9
+            font-normal
             text-slate-600
           "
         >
@@ -133,11 +134,11 @@ const ServiceCard = ({ service, index }) => {
 
         {/* Footer */}
 
-        <div className="mt-8 flex items-center justify-between">
+        <div className="mt-10 flex items-center justify-between">
           <span
             className="
               text-sm
-              font-bold
+              font-semibold
               uppercase
               tracking-[0.22em]
               text-blue-700
