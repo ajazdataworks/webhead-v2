@@ -35,7 +35,7 @@ const industriesData = [
       "Connecting organizations with qualified professionals and workforce solutions that strengthen operations, improve productivity and support sustainable business expansion across India and the GCC region.",
 
     services: [
-      "Healthcare Recruitment",
+      "Healthcare Services",
       "Engineering Workforce",
       "Hospitality Workforce",
       "Facility Management",

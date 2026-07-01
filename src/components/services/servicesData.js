@@ -3,101 +3,74 @@ import {
   FaLaptopCode,
   FaCloud,
   FaShieldAlt,
-  FaCogs,
-  FaUserNurse,
-  FaHardHat,
-  FaHotel,
-  FaBuilding,
+  FaUserTie,
   FaGraduationCap,
   FaFlask,
-  FaHeadset,
+  FaChartLine,
 } from "react-icons/fa";
 
-const servicesData = [
+export const servicesData = [
   {
     id: 1,
-    title: "AI & Digital Solutions",
-    description:
-      "AI-powered automation, intelligent assistants, business process optimization and digital transformation.",
     icon: FaBrain,
+    title: "AI & Intelligent Automation",
+    description:
+      "Build intelligent business solutions using Artificial Intelligence, Generative AI, Machine Learning, workflow automation and intelligent decision support systems.",
   },
+
   {
     id: 2,
-    title: "Enterprise Technology",
-    description:
-      "Custom software, enterprise web applications, mobile platforms and scalable digital systems.",
     icon: FaLaptopCode,
+    title: "Enterprise Software",
+    description:
+      "Design and develop scalable enterprise web portals, mobile applications, ERP solutions, CRM platforms and digital business ecosystems.",
   },
+
   {
     id: 3,
-    title: "Cloud Infrastructure",
-    description:
-      "Cloud migration, infrastructure deployment, monitoring and secure hosting solutions.",
     icon: FaCloud,
+    title: "Cloud & DevOps",
+    description:
+      "Accelerate digital transformation with cloud migration, DevOps automation, scalable infrastructure, containerization and cloud-native applications.",
   },
+
   {
     id: 4,
-    title: "Cybersecurity",
-    description:
-      "Security assessments, compliance guidance, endpoint protection and cyber resilience.",
     icon: FaShieldAlt,
+    title: "Cyber Security",
+    description:
+      "Protect enterprise infrastructure through security audits, cyber defence, compliance, penetration testing and secure application development.",
   },
+
   {
     id: 5,
-    title: "ERP & Business Automation",
+    icon: FaUserTie,
+    title: "Workforce Solutions",
     description:
-      "Business process automation, ERP implementation and workflow optimization.",
-    icon: FaCogs,
+      "Empower organizations with skilled professionals, staffing solutions, corporate training and workforce development programmes.",
   },
+
   {
     id: 6,
-    title: "Healthcare Recruitment",
-    description:
-      "Skilled healthcare workforce recruitment for hospitals, clinics and care providers across GCC countries.",
-    icon: FaUserNurse,
-  },
-  {
-    id: 7,
-    title: "Engineering Workforce",
-    description:
-      "Qualified engineers, technicians and industrial professionals for infrastructure and construction projects.",
-    icon: FaHardHat,
-  },
-  {
-    id: 8,
-    title: "Hospitality Workforce",
-    description:
-      "Professional staffing solutions for hotels, resorts, restaurants and tourism businesses.",
-    icon: FaHotel,
-  },
-  {
-    id: 9,
-    title: "Facility Management",
-    description:
-      "Reliable manpower solutions for operations, maintenance and facility support services.",
-    icon: FaBuilding,
-  },
-  {
-    id: 10,
+    icon: FaGraduationCap,
     title: "Professional Education",
     description:
-      "Industry-focused technical training, certification programs and career development initiatives.",
-    icon: FaGraduationCap,
+      "Deliver industry-oriented learning programmes, certification courses, faculty development and technology training for future-ready professionals.",
   },
+
   {
-    id: 11,
-    title: "Research & Consulting",
-    description:
-      "Technology research, innovation consulting and strategic digital transformation advisory.",
+    id: 7,
     icon: FaFlask,
-  },
-  {
-    id: 12,
-    title: "BPO Services",
+    title: "Research & Innovation",
     description:
-      "Customer support, back-office operations and business process outsourcing solutions.",
-    icon: FaHeadset,
+      "Drive innovation through collaborative research, academic partnerships, product incubation, emerging technologies and R&D consulting.",
+  },
+
+  {
+    id: 8,
+    icon: FaChartLine,
+    title: "Technology Consulting",
+    description:
+      "Help organizations formulate digital strategies, optimize business operations and achieve sustainable growth through technology consulting.",
   },
 ];
-
-export default servicesData;

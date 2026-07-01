@@ -1,4 +1,4 @@
-import Hero from "../components/home/Hero";
+import Hero from "../components/hero/Hero";
 import Services from "../components/services/Services";
 import WhyUs from "../components/why-us/WhyUs";
 import Industries from "../components/industries/Industries";

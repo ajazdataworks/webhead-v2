@@ -20,17 +20,17 @@ const items = [
   {
     title: "Consulting",
     icon: <FaChartLine />,
-    position: "top-14 right-0 translate-x-8",
+    position: "top-12 right-0 translate-x-2",
   },
   {
     title: "Workforce",
     icon: <FaUserTie />,
-    position: "top-1/2 right-0 translate-x-12 -translate-y-1/2",
+    position: "top-1/2 right-0 translate-x-4 -translate-y-1/2",
   },
   {
     title: "Research",
     icon: <FaFlask />,
-    position: "bottom-14 right-0 translate-x-8",
+    position: "bottom-12 right-0 translate-x-2",
   },
   {
     title: "Education",
@@ -40,47 +40,58 @@ const items = [
   {
     title: "Cybersecurity",
     icon: <FaShieldAlt />,
-    position: "bottom-14 left-0 -translate-x-8",
+    position: "bottom-12 left-0 -translate-x-2",
   },
   {
     title: "Cloud",
     icon: <FaCloud />,
-    position: "top-1/2 left-0 -translate-x-12 -translate-y-1/2",
+    position: "top-1/2 left-0 -translate-x-4 -translate-y-1/2",
   },
   {
     title: "Enterprise",
     icon: <FaLaptopCode />,
-    position: "top-14 left-0 -translate-x-8",
+    position: "top-12 left-0 -translate-x-2",
   },
 ];
 
 const HeroIllustration = () => {
   return (
-   <div className="relative flex h-[700px] w-[700px] items-center justify-center">
-
+    <div
+      className="
+        relative
+        mx-auto
+        flex
+        h-140
+        w-140
+        items-center
+        justify-center
+        lg:-ml-20
+        xl:-ml-28
+      "
+    >
       {/* Blue Glow */}
 
-      <div className="absolute h-[560px] w-[560px] rounded-full bg-blue-100/40 blur-[120px]" />
+      <div className="absolute h-107.5 w-107.5 rounded-full bg-blue-100/40 blur-[110px]" />
 
       {/* Gold Glow */}
 
-      <div className="absolute h-105 w-105 rounded-full bg-[#C8A44D]/10 blur-[120px]" />
+      <div className="absolute h-82.5 w-82.5 rounded-full bg-[#C8A44D]/10 blur-[110px]" />
 
       {/* Outer Ring */}
 
-      <div className="absolute h-152.5 w-152.5 rounded-full border border-blue-100/40" />
+      <div className="absolute h-117.5 w-117.5 rounded-full border border-blue-100/40" />
 
       {/* Dashed Orbit */}
 
-      <div className="absolute h-[520px] w-[520px] rounded-full border border-dashed border-blue-200/70" />
+      <div className="absolute h-117.5 w-117.5 rounded-full border border-dashed border-blue-200/70" />
 
-      {/* Gold Inner Ring */}
+      {/* Inner Ring */}
 
       <div className="absolute h-72.5 w-72.5 rounded-full border border-[#C8A44D]/20" />
 
       {/* Center Glow */}
 
-      <div className="absolute h-85 w-85 rounded-full bg-blue-300/20 blur-3xl" />
+      <div className="absolute h-75 w-75 rounded-full bg-blue-300/20 blur-3xl" />
 
       {/* Center Circle */}
 
@@ -89,8 +100,8 @@ const HeroIllustration = () => {
           absolute
           z-20
           flex
-          h-60
-          w-60
+          h-56
+          w-56
           items-center
           justify-center
           rounded-full
@@ -103,7 +114,6 @@ const HeroIllustration = () => {
         "
       >
         <div>
-
           <div
             className="
               mb-3
@@ -135,7 +145,6 @@ const HeroIllustration = () => {
           <p className="mt-2 text-xs uppercase tracking-[0.25em] text-slate-300">
             Building Tomorrow
           </p>
-
         </div>
       </div>
 
@@ -148,11 +157,11 @@ const HeroIllustration = () => {
         >
           <GlassCard
             className="
-              w-44
-              p-5
               flex
+              w-40
               flex-col
               items-center
+              p-4
               text-center
             "
           >
@@ -160,13 +169,13 @@ const HeroIllustration = () => {
               className="
                 mb-3
                 flex
-                h-14
-                w-14
+                h-12
+                w-12
                 items-center
                 justify-center
                 rounded-full
                 bg-blue-50
-                text-[26px]
+                text-2xl
                 text-blue-700
                 transition-all
                 duration-300
@@ -180,11 +189,9 @@ const HeroIllustration = () => {
             <p className="text-sm font-semibold text-slate-700">
               {item.title}
             </p>
-
           </GlassCard>
         </div>
       ))}
-
     </div>
   );
 };
