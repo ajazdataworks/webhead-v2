@@ -17,36 +17,51 @@ const ServiceCard = ({ service, index }) => {
       className="group relative h-full"
     >
       <div
-        className="
-          relative
-          flex
-          h-full
-          flex-col
-          overflow-hidden
-          rounded-[30px]
-          border
-          border-slate-200/80
-          bg-white/90
-          backdrop-blur-xl
-          p-8
-          shadow-[0_10px_35px_rgba(15,23,42,0.07)]
-          transition-all
-          duration-500
-          hover:border-blue-200
-          hover:shadow-[0_30px_70px_rgba(37,99,235,0.14)]
-        "
+       className="
+  relative
+  flex
+  h-full
+  flex-col
+  overflow-hidden
+  rounded-[25px]
+  border
+  border-slate-300
+  bg-white
+  p-6
+  lg:p-7
+  shadow-lg
+  transition-all
+  duration-500
+  hover:-translate-y-2
+  hover:border-blue-400
+  hover:shadow-2xl
+"
+
       >
+        {/* Inner Border */}
+
+<div
+  className="
+    pointer-events-none
+    absolute
+    inset-[1px]
+    rounded-[29px]
+    border
+    border-white/70
+  "
+/>
         {/* Premium Top Accent */}
 
         <motion.div
           initial={{ width: 60 }}
-          whileHover={{ width: 110 }}
+          whileHover={{ width: 90 }}
           transition={{ duration: 0.35 }}
           className="
             absolute
-            left-8
+            left-6
+            lg:left-7
             top-0
-            h-[3px]
+            h-1
             rounded-full
             bg-gradient-to-r
             from-[#1D4ED8]
@@ -54,17 +69,34 @@ const ServiceCard = ({ service, index }) => {
           "
         />
 
-        {/* Glow */}
+        {/* Premium Glow */}
 
         <div
           className="
             absolute
-            -right-12
-            -top-12
+            -right-16
+            -top-16
+            h-48
+            w-48
+            rounded-full
+            bg-blue-200/80
+            blur-3xl
+            opacity-0
+            transition-all
+            duration-500
+            group-hover:opacity-100
+          "
+        />
+
+        <div
+          className="
+            absolute
+            -left-12
+            -bottom-12
             h-40
             w-40
             rounded-full
-            bg-blue-100/50
+            bg-cyan-200/60
             blur-3xl
             opacity-0
             transition-all
@@ -80,8 +112,9 @@ const ServiceCard = ({ service, index }) => {
             relative
             z-10
             flex
-            h-16
-            w-16
+            h-14
+            w-14
+            text-[26px]
             items-center
             justify-center
             rounded-2xl
@@ -90,7 +123,7 @@ const ServiceCard = ({ service, index }) => {
             to-blue-100
             text-[30px]
             text-blue-700
-            shadow-lg
+            shadow-[0_16px_35px_rgba(29,78,216,0.22)]
             transition-all
             duration-300
             group-hover:scale-110
@@ -106,8 +139,9 @@ const ServiceCard = ({ service, index }) => {
 
         <h3
           className="
-            mt-8
-            text-[32px]
+            mt-6
+            text-[28px]
+            lg:text-[30px]
             font-semibold
             leading-[1.15]
             tracking-[-0.03em]
@@ -121,11 +155,10 @@ const ServiceCard = ({ service, index }) => {
 
         <p
           className="
-            mt-5
+            mt-4
             flex-grow
-            text-[17px]
-            leading-9
-            font-normal
+            text-[16px]
+            leading-7
             text-slate-600
           "
         >
@@ -134,7 +167,7 @@ const ServiceCard = ({ service, index }) => {
 
         {/* Footer */}
 
-        <div className="mt-10 flex items-center justify-between">
+        <div className="mt-7 flex items-center justify-between border-t border-slate-100 pt-4">
           <span
             className="
               text-sm
@@ -151,8 +184,8 @@ const ServiceCard = ({ service, index }) => {
             whileHover={{ x: 5 }}
             className="
               flex
-              h-12
-              w-12
+              h-11
+              w-11
               items-center
               justify-center
               rounded-full
@@ -162,11 +195,25 @@ const ServiceCard = ({ service, index }) => {
               duration-300
               group-hover:bg-blue-700
               group-hover:text-white
+              group-hover:shadow-[0_10px_25px_rgba(29,78,216,0.35)]
             "
           >
             <FaArrowRight />
           </motion.div>
         </div>
+
+        {/* Premium Border Highlight */}
+
+        <div
+          className="
+            pointer-events-none
+            absolute
+            inset-0
+            rounded-[26px]
+            ring-1
+            ring-white/60
+          "
+        />
       </div>
     </motion.article>
   );

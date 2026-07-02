@@ -1,7 +1,7 @@
 import Hero from "../components/hero/Hero";
 import Services from "../components/services/Services";
 import WhyUs from "../components/why-us/WhyUs";
-import Industries from "../components/industries/Industries";
+import IndustriesHero from "../components/industries/IndustriesHero";
 import Advantage from "../components/advantage/Advantage";
 
 import { Process } from "../components/process";
@@ -15,7 +15,7 @@ const Home = () => {
       <Hero />
       <Services />
       <WhyUs />
-      <Industries />
+      <IndustriesHero />
       <Advantage />
       <Process />
       <GlobalPresence />

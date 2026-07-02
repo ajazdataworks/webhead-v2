@@ -11,17 +11,21 @@ const Services = () => {
 
   return (
     <section className="relative overflow-hidden bg-white py-28">
-
       {/* Background */}
-
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#dbeafe_0%,transparent_35%)]" />
 
-      <div className="absolute inset-0 opacity-40 bg-[linear-gradient(rgba(37,99,235,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(37,99,235,.06)_1px,transparent_1px)] bg-[size:36px_36px]" />
+      <div
+        className="
+          absolute
+          inset-0
+          opacity-40
+          bg-[linear-gradient(rgba(37,99,235,.06)_1px,transparent_1px),linear-gradient(90deg,rgba(37,99,235,.06)_1px,transparent_1px)]
+          bg-[size:36px_36px]
+        "
+      />
 
       <Container className="relative z-10">
-
         {/* Header */}
-
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -32,7 +36,7 @@ const Services = () => {
           <div className="mb-6 flex items-center justify-center gap-4">
             <span className="h-[2px] w-16 rounded-full bg-[#C8A44D]" />
 
-            <span className="text-sm font-bold tracking-[0.35em] uppercase text-blue-700">
+            <span className="text-sm font-bold uppercase tracking-[0.35em] text-blue-700">
               OUR SERVICES
             </span>
 
@@ -45,20 +49,23 @@ const Services = () => {
 
           <p className="mx-auto mt-6 max-w-3xl text-lg leading-9 text-slate-600">
             We empower businesses, institutions and government
-            organizations through innovative technology, domain
-            expertise and a commitment to excellence.
+            organizations through innovative technology,
+            domain expertise and a commitment to excellence.
           </p>
         </motion.div>
 
-        {/* First Row */}
+        {/* ================= FIRST ROW ================= */}
 
-        <div className="grid gap-8 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
+          {/* Featured Card */}
 
           <div className="lg:col-span-6">
             <FeaturedServiceCard service={featured} />
           </div>
 
-          <div className="grid gap-8 lg:col-span-6 md:grid-cols-2">
+          {/* Right Side Cards */}
+
+          <div className="grid gap-8 md:grid-cols-2 lg:col-span-6 lg:grid-cols-1">
             {topCards.map((service, index) => (
               <ServiceCard
                 key={service.id}
@@ -67,13 +74,11 @@ const Services = () => {
               />
             ))}
           </div>
-
         </div>
 
-        {/* Second Row */}
+        {/* ================= SECOND ROW ================= */}
 
-        <div className="mt-8 grid gap-8 md:grid-cols-2 xl:grid-cols-5">
-
+        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-5">
           {bottomCards.map((service, index) => (
             <ServiceCard
               key={service.id}
@@ -81,11 +86,8 @@ const Services = () => {
               index={index + 2}
             />
           ))}
-
         </div>
-
       </Container>
-
     </section>
   );
 };
