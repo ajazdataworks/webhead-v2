@@ -12,6 +12,7 @@ import CTA from "../components/cta";
 const Home = () => {
   return (
     <>
+    <div className="pt-25">
       <Hero />
       <Services />
       <WhyUs />
@@ -21,6 +22,7 @@ const Home = () => {
       <GlobalPresence />
       <Testimonials />
       <CTA />
+      </div>
     </>
   );
 };
