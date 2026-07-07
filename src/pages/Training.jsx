@@ -1,9 +1,34 @@
-const PageName = () => {
+import {
+  TrainingHero,
+  TrainingDomains,
+  LearningJourney,
+  DeliveryModels,
+  CertificationSection,
+  CorporateTraining,
+  TrainingStats,
+  TrainingCTA,
+} from "../components/training";
+
+const Training = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center text-4xl font-bold">
-      Training Page
-    </div>
+    <>
+      <TrainingHero />
+
+      <TrainingDomains />
+
+      <LearningJourney />
+
+      <DeliveryModels />
+
+      <CertificationSection />
+
+      <CorporateTraining />
+
+      <TrainingStats />
+
+      <TrainingCTA />
+    </>
   );
 };
 
-export default PageName;
+export default Training;
