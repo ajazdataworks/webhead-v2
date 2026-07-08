@@ -1,9 +1,27 @@
-const PageName = () => {
+import AboutHero from "../components/about/AboutHero";
+import CompanyStory from "../components/about/CompanyStory";
+import MissionVision from "../components/about/MissionVision";
+import CoreValues from "../components/about/CoreValues";
+import Leadership from "../components/about/Leadership";
+import WhyWebhead from "../components/about/WhyWebhead";
+import Timeline from "../components/about/Timeline";
+import Achievements from "../components/about/Achievements";
+import AboutCTA from "../components/about/AboutCTA";
+
+const About = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center text-4xl font-bold">
-   About Page
-    </div>
+    <>
+      <AboutHero />
+      <CompanyStory />
+      <MissionVision />
+      <CoreValues />
+      <Leadership />
+      <WhyWebhead />
+      <Timeline />
+      <Achievements />
+      <AboutCTA />
+    </>
   );
 };
 
-export default PageName;
+export default About;
