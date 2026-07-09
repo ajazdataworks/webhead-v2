@@ -10,20 +10,9 @@ const Layout = ({ children }) => {
 
       {/* Global Navigation */}
       <Navbar />
-      
-      <>
-  <Navbar />
 
-  <ScrollRestoration />
-
-  <main className="flex-1">
-    {children}
-  </main>
-
-  <Footer />
-
-  <ScrollToTop />
-</>
+      {/* Automatically scroll to top on route change */}
+      <ScrollRestoration />
 
       {/* Main Content */}
       <main className="flex-1">
@@ -33,17 +22,8 @@ const Layout = ({ children }) => {
       {/* Global Footer */}
       <Footer />
 
-      <>
-  <Navbar />
-
-  <main className="flex-1">
-    {children}
-  </main>
-
-  <Footer />
-
-  <ScrollToTop />
-</>
+      {/* Floating Scroll To Top Button */}
+      <ScrollToTop />
 
     </div>
   );

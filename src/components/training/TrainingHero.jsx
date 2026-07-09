@@ -389,7 +389,7 @@ const TrainingHero = () => {
             <h2
               className="
                 mt-5
-                text-[42px]
+                text-[36px]
                 font-black
                 tracking-[0.10em]
                 text-white
