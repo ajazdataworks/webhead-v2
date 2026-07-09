@@ -12,6 +12,11 @@ import Clients from "./pages/Clients";
 import Careers from "./pages/Careers";
 import HealthcareSolutions from "./pages/HealthcareSolutions";
 import Contact from "./pages/Contact";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import Terms from "./pages/Terms";
+import CookiePolicy from "./pages/CookiePolicy";
+import NotFound from "./pages/NotFound";
+
 
 function App() {
   return (
@@ -49,9 +54,29 @@ function App() {
 
         <Route path="/careers" element={<Careers />} />
 
+        {/* Legal Pages */}
+
+          <Route
+            path="/privacy-policy"
+            element={<PrivacyPolicy />}
+          />
+
+          <Route
+            path="/terms"
+            element={<Terms />}
+          />
+
+          <Route
+            path="/cookies"
+            element={<CookiePolicy />}
+          />
+
         {/* Contact */}
 
         <Route path="/contact" element={<Contact />} />
+        
+        {/* 404 Not Found */}
+        <Route path="*" element={<NotFound />} />
 
       </Routes>
     </Layout>
