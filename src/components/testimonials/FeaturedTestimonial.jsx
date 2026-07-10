@@ -12,14 +12,14 @@ const FeaturedTestimonial = ({ testimonial }) => {
         rounded-3xl
         border
         border-blue-100
-        bg-linear-to-br
+        bg-gradient-to-br
         from-[#0F172A]
         via-[#1E3A8A]
         to-[#0F172A]
         p-8
-        lg:p-9
         text-white
         shadow-2xl
+        lg:p-9
       "
     >
       {/* Background Glow */}
@@ -85,6 +85,21 @@ const FeaturedTestimonial = ({ testimonial }) => {
           "
         />
 
+        {/* Rating */}
+
+        <div className="mt-4 flex gap-1">
+
+          {Array.from({ length: 5 }).map((_, index) => (
+            <span
+              key={index}
+              className="text-lg text-[#F4D06F]"
+            >
+              ★
+            </span>
+          ))}
+
+        </div>
+
         {/* Testimonial */}
 
         <p
@@ -116,7 +131,7 @@ const FeaturedTestimonial = ({ testimonial }) => {
           className="
             my-6
             h-px
-            bg-linear-to-r
+            bg-gradient-to-r
             from-[#C8A44D]
             via-white/30
             to-transparent
@@ -127,59 +142,102 @@ const FeaturedTestimonial = ({ testimonial }) => {
 
         <div className="flex items-center justify-between gap-5">
 
-          <div>
+          <div className="flex items-center gap-5">
 
-            <h3
-              className="
-                text-xl
-                font-bold
-              "
-            >
-              {testimonial.name}
-            </h3>
+            {/* Faculty Image */}
 
-            <p
-              className="
-                mt-1
-                font-semibold
-                text-[#F4D06F]
-              "
-            >
-              {testimonial.designation}
-            </p>
+            <div className="relative">
 
-            <p
-              className="
-                mt-1
-                text-sm
-                text-blue-100
-              "
-            >
-              {testimonial.organization}
-            </p>
+              <div
+                className="
+                  absolute
+                  -inset-1
+                  rounded-full
+                  bg-gradient-to-br
+                  from-[#C8A44D]
+                  via-[#F4D06F]
+                  to-[#C8A44D]
+                  blur-[2px]
+                "
+              />
+
+              <img
+                src={testimonial.image}
+                alt={testimonial.name}
+                className="
+                  relative
+                  h-20
+                  w-20
+                  rounded-full
+                  border-2
+                  border-white
+                  object-cover
+                  shadow-xl
+                  transition-all
+                  duration-300
+                  hover:scale-105
+                "
+              />
+
+            </div>
+
+            {/* Details */}
+
+            <div>
+
+              <h3
+                className="
+                  text-xl
+                  font-bold
+                "
+              >
+                {testimonial.name}
+              </h3>
+
+              <p
+                className="
+                  mt-1
+                  font-semibold
+                  text-[#F4D06F]
+                "
+              >
+                {testimonial.designation}
+              </p>
+
+              <p
+                className="
+                  mt-1
+                  text-sm
+                  text-blue-100
+                "
+              >
+                {testimonial.organization}
+              </p>
+
+            </div>
 
           </div>
 
-          {/* Executive Avatar */}
+          {/* Decorative Gold Circle */}
 
           <div
             className="
               hidden
-              h-20
-              w-20
+              h-16
+              w-16
               items-center
               justify-center
               rounded-full
-              border-4
-              border-[#C8A44D]
-              bg-white/10
-              text-2xl
-              font-bold
+              border
+              border-[#C8A44D]/40
+              bg-[#C8A44D]/10
               backdrop-blur
               lg:flex
             "
           >
-            {testimonial.name.charAt(0)}
+            <FaQuoteRight
+              className="text-xl text-[#F4D06F]"
+            />
           </div>
 
         </div>

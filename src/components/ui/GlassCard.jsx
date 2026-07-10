@@ -9,19 +9,21 @@ const GlassCard = ({
   border = true,
   glow = false,
 }) => {
-  const variants = {
-    default:
-      "bg-gradient-to-br from-white via-white to-slate-50/90 backdrop-blur-sm",
+ const variants = {
+  default:
+    "bg-gradient-to-br from-white via-white to-slate-50/90 backdrop-blur-sm",
 
-    premium:
-      "bg-gradient-to-br from-white via-slate-50 to-blue-50/40 backdrop-blur-md",
+  premium:
+    "bg-gradient-to-br from-white via-slate-50 to-blue-50/40 backdrop-blur-md",
 
-    outline:
-      "bg-white/90 backdrop-blur-sm",
+  outline:
+    "bg-white/90 backdrop-blur-sm",
 
-    dark:
-      "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white",
-  };
+  dark:
+    "bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white",
+
+  custom: "",
+};
 
   return (
     <div
@@ -58,7 +60,7 @@ const GlassCard = ({
     >
       {/* Premium Top Border */}
 
-      <GradientBorder />
+      {variant !== "custom" && <GradientBorder />}
 
       {/* Soft Hover Glow */}
 
@@ -82,21 +84,23 @@ const GlassCard = ({
 
       {/* Subtle Reflection */}
 
-      <div
-        className="
-          pointer-events-none
-          absolute
-          inset-0
-          opacity-0
-          transition-opacity
-          duration-500
-          group-hover:opacity-100
-          bg-linear-to-br
-          from-white/40
-          via-transparent
-          to-transparent
-        "
-      />
+     {variant !== "custom" && (
+  <div
+    className="
+      pointer-events-none
+      absolute
+      inset-0
+      opacity-0
+      transition-opacity
+      duration-500
+      group-hover:opacity-100
+      bg-linear-to-br
+      from-white/40
+      via-transparent
+      to-transparent
+    "
+  />
+)}
 
       {/* Content */}
 
