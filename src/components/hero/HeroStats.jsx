@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import GlassCard from "../ui/GlassCard";
 
 const stats = [
   {
@@ -22,26 +21,79 @@ const stats = [
 
 const HeroStats = () => {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
+    <motion.section
+      initial={{ opacity: 0, y: 35 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.8 }}
-      className="relative mt-10"
+      className="relative mt-8"
     >
-      <GlassCard
+      <div
         className="
-          rounded-3xl
-          border
-          border-white/70
-          bg-white/80
-          backdrop-blur-xl
-          shadow-[0_20px_50px_rgba(15,23,42,0.08)]
+          relative
           overflow-hidden
+          rounded-[24px]
+          border
+          border-white/10
+          bg-gradient-to-r
+          from-[#07152F]/95
+          via-[#0B245A]/95
+          to-[#07152F]/95
+          backdrop-blur-2xl
+          shadow-[0_30px_80px_rgba(0,0,0,.35)]
         "
       >
+        {/* Blue Glow */}
+
         <div
           className="
+            absolute
+            -left-20
+            top-1/2
+            h-48
+            w-48
+            -translate-y-1/2
+            rounded-full
+            bg-blue-500/15
+            blur-[110px]
+          "
+        />
+
+        {/* Gold Glow */}
+
+        <div
+          className="
+            absolute
+            -right-16
+            top-0
+            h-40
+            w-40
+            rounded-full
+            bg-[#F4D06F]/10
+            blur-[100px]
+          "
+        />
+
+        {/* Top Gold Line */}
+
+        <div
+          className="
+            absolute
+            top-0
+            left-0
+            h-px
+            w-full
+            bg-gradient-to-r
+            from-transparent
+            via-[#F4D06F]
+            to-transparent
+          "
+        />
+
+        <div
+          className="
+            relative
+            z-10
             grid
             grid-cols-2
             lg:grid-cols-4
@@ -51,16 +103,14 @@ const HeroStats = () => {
             <motion.div
               key={item.label}
               whileHover={{
-                y: -6,
-                backgroundColor: "#F8FAFC",
+                y: -4,
+                scale: 1.03,
               }}
-              transition={{
-                duration: 0.25,
-              }}
+              transition={{ duration: 0.25 }}
               className="
                 relative
-                py-10
                 px-6
+                py-7
                 text-center
               "
             >
@@ -71,12 +121,12 @@ const HeroStats = () => {
                     right-0
                     top-1/2
                     hidden
-                    h-16
+                    h-12
                     w-px
                     -translate-y-1/2
                     bg-gradient-to-b
                     from-transparent
-                    via-[#C8A44D]
+                    via-[#F4D06F]/60
                     to-transparent
                     lg:block
                   "
@@ -85,9 +135,11 @@ const HeroStats = () => {
 
               <h2
                 className="
-                  text-5xl
+                  text-4xl
+                  lg:text-5xl
                   font-black
-                  text-blue-700
+                  text-[#F4D06F]
+                  leading-none
                 "
               >
                 {item.value}
@@ -99,7 +151,7 @@ const HeroStats = () => {
                   text-sm
                   font-medium
                   tracking-wide
-                  text-slate-600
+                  text-blue-100/90
                 "
               >
                 {item.label}
@@ -107,8 +159,24 @@ const HeroStats = () => {
             </motion.div>
           ))}
         </div>
-      </GlassCard>
-    </motion.div>
+
+        {/* Bottom Gold Line */}
+
+        <div
+          className="
+            absolute
+            bottom-0
+            left-0
+            h-px
+            w-full
+            bg-gradient-to-r
+            from-transparent
+            via-[#F4D06F]
+            to-transparent
+          "
+        />
+      </div>
+    </motion.section>
   );
 };
 

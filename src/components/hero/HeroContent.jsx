@@ -7,42 +7,50 @@ const HeroContent = () => {
       initial={{ opacity: 0, x: -40 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.8 }}
-      className="max-w-2xl"
+      className="max-w-[620px]"
     >
       {/* Premium Badge */}
 
-      <div
-        className="
-          inline-flex
-          items-center
-          rounded-full
-          border
-          border-blue-200
-          bg-blue-50
-          px-6
-          py-2
-          text-xs
-          font-bold
-          uppercase
-          tracking-[0.28em]
-          text-blue-700
-        "
-      >
+     <div
+  className="
+    inline-flex
+    items-center
+    rounded-full
+    border
+    border-[#4F7DFF]/40
+    bg-white/10
+    backdrop-blur-xl
+    px-7
+    py-3
+    text-[11px]
+    font-semibold
+    uppercase
+    tracking-[0.22em]
+    text-[#E9EEF8]
+    shadow-[0_10px_40px_rgba(37,99,235,.18)]
+  "
+>
         AI • CLOUD • CYBERSECURITY • WORKFORCE • EDUCATION • RESEARCH
       </div>
 
       {/* Heading */}
 
-      <h1
-        className="
-          mt-8
-          text-5xl
-          font-black
-          leading-tight
-          text-slate-900
-          lg:text-6xl
-        "
-      >
+     <h1
+  className="
+    mt-8
+    text-[58px]
+    font-black
+    leading-[0.95]
+    lg:text-[82px]
+   bg-gradient-to-b
+  from-[#FFF9DD]
+  via-[#F4D06F]
+  to-[#C8A44D]
+    bg-clip-text
+    text-transparent
+    drop-shadow-[0_0_20px_rgba(244,208,111,.25)]
+  "
+>
         Empowering
         <br />
         Organizations
@@ -50,7 +58,7 @@ const HeroContent = () => {
         Through
         <br />
 
-        <span className="text-blue-700">
+       <span className="text-white">
           Technology,
           <br />
           Talent &
@@ -64,10 +72,10 @@ const HeroContent = () => {
       <p
         className="
           mt-8
-          max-w-xl
+          max-w-[560px]
           text-lg
-          leading-9
-          text-slate-600
+          leading-8
+          text-slate-100/90
         "
       >
         Helping organizations across India and the GCC transform

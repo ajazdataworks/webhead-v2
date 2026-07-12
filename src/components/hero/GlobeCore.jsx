@@ -28,7 +28,7 @@ const GlobeCore = () => {
           duration: 6,
           ease: "easeInOut",
         }}
-        className="absolute h-[420px] w-[420px] rounded-full bg-blue-300/20 blur-[110px]"
+        className="absolute h-[420px] w-[420px] rounded-full bg-[#2563EB]/35 blur-[150px]"
       />
 
       {/* Gold Glow */}
@@ -45,20 +45,7 @@ const GlobeCore = () => {
         className="absolute h-[360px] w-[360px] rounded-full bg-[#C8A44D]/20 blur-[90px]"
       />
 
-      {/* Rotating Gold Ring */}
-
-      <motion.div
-        animate={{
-          rotate: 360,
-        }}
-        transition={{
-          repeat: Infinity,
-          duration: 80,
-          ease: "linear",
-        }}
-        className="absolute h-[340px] w-[340px] rounded-full border-[3px] border-[#C8A44D]/60"
-      />
-
+     
       {/* Rotating Blue Ring */}
 
       <motion.div
@@ -83,16 +70,16 @@ const GlobeCore = () => {
           relative
           z-20
           flex
-          h-[270px]
-          w-[270px]
+          h-[245px]
+          w-[245px]
           flex-col
           items-center
           justify-center
           rounded-full
           bg-gradient-to-br
-          from-slate-900
-          via-blue-900
-          to-slate-800
+          from-[#0B1F52]
+          via-[#123B92]
+          to-[#07152F]
           shadow-[0_30px_90px_rgba(37,99,235,0.35)]
         "
       >
@@ -104,7 +91,7 @@ const GlobeCore = () => {
           className="
             rounded-full
             border
-            border-[#C8A44D]/40
+            border-white/20
             bg-[#C8A44D]/10
             px-5
             py-2
@@ -118,11 +105,11 @@ const GlobeCore = () => {
           Enterprise
         </div>
 
-        <h2 className="mt-6 text-4xl font-black tracking-[0.15em] text-white">
+        <h2 className="mt-6 text-[38px] font-black tracking-[0.11em] text-white">
           WEBHEAD
         </h2>
 
-        <p className="mt-3 text-base font-medium text-blue-100">
+        <p className="mt-3 text-base font-medium text-[#E8F1FF]">
           Technology Hub
         </p>
 

@@ -37,36 +37,115 @@ const TrustBar = () => {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.8 }}
-      className="mt-8"
+      className="relative mt-10"
     >
       <div
         className="
-          rounded-3xl
+          relative
+          overflow-hidden
+          rounded-[30px]
           border
-          border-slate-200
-          bg-white
+          border-white/10
+          bg-white/5
+          backdrop-blur-2xl
+          shadow-[0_30px_80px_rgba(0,0,0,.35)]
           px-8
-          py-7
-          shadow-[0_12px_40px_rgba(15,23,42,0.06)]
+          py-8
         "
       >
-        <div className="text-center">
+        {/* Blue Glow */}
+
+        <div
+          className="
+            absolute
+            -left-20
+            -bottom-20
+            h-44
+            w-44
+            rounded-full
+            bg-blue-500/10
+            blur-[110px]
+          "
+        />
+
+        {/* Gold Glow */}
+
+        <div
+          className="
+            absolute
+            -right-16
+            -top-16
+            h-40
+            w-40
+            rounded-full
+            bg-[#F4D06F]/10
+            blur-[100px]
+          "
+        />
+
+        {/* Top Divider */}
+
+        <div
+          className="
+            absolute
+            top-0
+            left-0
+            h-px
+            w-full
+            bg-gradient-to-r
+            from-transparent
+            via-[#F4D06F]
+            to-transparent
+          "
+        />
+
+        {/* Heading */}
+
+        <div className="relative z-10 text-center">
+
           <p
             className="
               text-xs
               font-bold
               uppercase
               tracking-[0.35em]
-              text-slate-500
+              text-[#F4D06F]
             "
           >
             OUR CORE EXPERTISE
           </p>
+
+          <h3
+            className="
+              mt-4
+              text-2xl
+              font-bold
+              text-white
+            "
+          >
+            Enterprise Capabilities
+          </h3>
+
+          <p
+            className="
+              mt-2
+              text-sm
+              text-blue-100/80
+            "
+          >
+            Delivering enterprise technology, AI innovation and strategic
+            transformation across industries.
+          </p>
+
         </div>
+
+        {/* Expertise */}
 
         <div
           className="
-            mt-8
+            relative
+            z-10
+            mt-10
             flex
             flex-wrap
             justify-center
@@ -78,7 +157,7 @@ const TrustBar = () => {
               key={item.title}
               whileHover={{
                 y: -5,
-                scale: 1.05,
+                scale: 1.04,
               }}
               transition={{ duration: 0.25 }}
               className="
@@ -87,16 +166,31 @@ const TrustBar = () => {
                 gap-3
                 rounded-full
                 border
-                border-slate-200
-                bg-slate-50
+                border-white/10
+                bg-white/10
+                backdrop-blur-xl
                 px-6
                 py-3
+                transition-all
+                duration-300
+                hover:border-[#F4D06F]/40
+                hover:bg-white/15
               "
             >
               <span
                 className="
+                  flex
+                  h-10
+                  w-10
+                  items-center
+                  justify-center
+                  rounded-full
+                  bg-gradient-to-br
+                  from-[#1D4ED8]
+                  to-[#2563EB]
                   text-lg
-                  text-blue-700
+                  text-[#F4D06F]
+                  shadow-lg
                 "
               >
                 {item.icon}
@@ -106,14 +200,32 @@ const TrustBar = () => {
                 className="
                   text-sm
                   font-semibold
-                  text-slate-700
+                  text-white
                 "
               >
                 {item.title}
               </span>
+
             </motion.div>
           ))}
         </div>
+
+        {/* Bottom Divider */}
+
+        <div
+          className="
+            absolute
+            bottom-0
+            left-0
+            h-px
+            w-full
+            bg-gradient-to-r
+            from-transparent
+            via-[#F4D06F]
+            to-transparent
+          "
+        />
+
       </div>
     </motion.div>
   );

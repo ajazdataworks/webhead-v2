@@ -17,13 +17,17 @@ const HeroContent = () => {
     >
       {/* Hero Heading */}
 
-      <SectionHeading
-        badge="AI & Automation • Enterprise Technology • Cloud & Cybersecurity • Skilled Workforce • Professional Education • Research & Consulting"
-        title="Empowering Organizations Through"
-        highlight="Technology, Talent & Innovation"
-        subtitle="Helping organizations across India and the GCC region accelerate growth through enterprise technology, intelligent workforce solutions, professional education, research and strategic consulting."
-        align="left"
-      />
+   <h1
+  style={{
+    color: "red",
+    fontSize: "80px",
+    fontWeight: "900",
+    border: "5px solid yellow",
+    padding: "20px",
+  }}
+>
+  HERO CONTENT TEST
+</h1>
 
       {/* Business Highlights */}
 

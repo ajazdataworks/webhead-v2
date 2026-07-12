@@ -17,18 +17,24 @@ const OrbitCard = ({
         duration: 0.25,
       }}
     >
-      <GlassCard
+     <GlassCard
+  variant=""
+  border={false}
       
         className="
           group
           relative
-          w-[165px]
-          h-[165px]
+          w-[150px]
+          h-[150px]
           rounded-3xl
           border
           border-white/70
-         bg-white/75
-        border-white/60
+         bg-gradient-to-br
+        from-[#133C8A]/88
+        via-[#0C2C68]/92
+        to-[#081528]/95
+        backdrop-blur-2xl
+        border-[#5B86FF]/20
         ring-1
         ring-white/40
         shadow-[0_22px_60px_rgba(15,23,42,.12)]
@@ -83,28 +89,28 @@ const OrbitCard = ({
         {/* Icon */}
 
         <div
-          className="
-            mt-2
-            mb-2
-            flex
-            h-14
-            w-14
-            items-center
-            justify-center
-            rounded-2xl
-            bg-gradient-to-br
-            from-white
-          via-blue-50
-          to-blue-100
-            text-[26px]
-            text-blue-700
-            transition-all
-            duration-300
-            group-hover:scale-110
-            group-hover:bg-blue-700
-            group-hover:text-white
-            shadow-[0_10px_30px_rgba(29,78,216,.18)]
-          "
+        className="
+  mt-2
+  mb-2
+  flex
+  h-12
+  w-12
+  items-center
+  justify-center
+  rounded-2xl
+  bg-gradient-to-br
+  from-[#173E8C]
+  via-[#1D4ED8]
+  to-[#2563EB]
+  text-[22px]
+  text-[#E8F1FF]
+  transition-all
+  duration-300
+  shadow-[0_10px_30px_rgba(29,78,216,.18)]
+  group-hover:scale-110
+  group-hover:bg-[#F4D06F]
+  group-hover:text-[#0B1E4A]
+"
         >
           {icon}
         </div>
@@ -117,7 +123,8 @@ const OrbitCard = ({
             tracking-[-0.02em]
             font-bold
             leading-5
-            text-slate-900
+           text-white
+            drop-shadow-[0_1px_8px_rgba(255,255,255,.25)]
           "
         >
           {title}
@@ -131,7 +138,7 @@ const OrbitCard = ({
             text-[12px]
             leading-4
             font-medium
-            text-slate-500
+            text-[#D8E6FF]
           "
         >
           {subtitle}
