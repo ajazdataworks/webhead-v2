@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   Link,
   NavLink,
@@ -604,7 +605,7 @@ p-7
 
 </AnimatePresence>
 
-{consultationOpen && (
+{consultationOpen && createPortal(
   <div
    
     className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:items-center sm:p-5"
@@ -841,7 +842,7 @@ p-7
       </form>
     </motion.div>
   </div>
-)}
+, document.body)}
 
 {/* Premium Bottom Accent */}
 
