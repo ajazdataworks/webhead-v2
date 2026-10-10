@@ -57,6 +57,15 @@ const Navbar = () => {
 
   const [scrolled, setScrolled] = useState(false);
 
+  const [consultationOpen, setConsultationOpen] = useState(false);
+  const [consultationStatus, setConsultationStatus] = useState({
+  type: "",
+  message: "",
+});
+
+const [consultationSubmitting, setConsultationSubmitting] =
+  useState(false);
+  
   useEffect(() => {
 
   const handleScroll = () => {
@@ -323,51 +332,21 @@ whileHover={{ scale:1.04 }}
 whileTap={{ scale:.98 }}
 >
 
-<Link
-to="/contact"
-className="
-flex
-group
-relative
-overflow-hidden
-items-center
-gap-2.5
-rounded-2xl
-bg-gradient-to-r
-from-[#003A99]
-to-[#0A4CC9]
-px-8
-py-[15px]
-font-semibold
-text-white
-shadow-[0_18px_45px_rgba(29,78,216,.28)]
-transition-all
-duration-300
-hover:shadow-[0_24px_60px_rgba(29,78,216,.40)]
-"
+
+<button
+  type="button"
+  onClick={() => setConsultationOpen(true)}
+  className="flex group relative overflow-hidden items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#003A99] to-[#0A4CC9] px-8 py-[15px] font-semibold text-white shadow-[0_18px_45px_rgba(29,78,216,.28)] transition-all duration-300 hover:shadow-[0_24px_60px_rgba(29,78,216,.40)]"
 >
+  Schedule Consultation
 
-Schedule Consultation
+  <FaArrowRight />
 
-<FaArrowRight/>
+  <span
+    className="absolute pointer-events-none inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+  />
+</button>
 
-<span
-className="
-absolute
-pointer-events-none
-inset-0
--translate-x-full
-bg-gradient-to-r
-from-transparent
-via-white/20
-to-transparent
-transition-transform
-duration-700
-group-hover:translate-x-full
-"
-/>
-
-</Link>
 </motion.div>
 
           {/* Mobile Button */}
@@ -599,31 +578,19 @@ border-slate-100
 p-7
 "
 >
-<Link
-to="/contact"
-onClick={() => setMobileOpen(false)}
-className="
-flex
-w-full
-items-center
-justify-center
-gap-3
-rounded-xl
-bg-gradient-to-r
-from-[#003A99]
-to-[#0A4CC9]
-py-4
-font-semibold
-text-white
-shadow-lg
-"
+
+<button
+  type="button"
+  onClick={() => {
+    setMobileOpen(false);
+    setConsultationOpen(true);
+  }}
+  className="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#003A99] to-[#0A4CC9] py-4 font-semibold text-white shadow-lg"
 >
+  Schedule Consultation
+  <FaArrowRight />
+</button>
 
-Schedule Consultation
-
-<FaArrowRight/>
-
-</Link>
 
 </div>
 
@@ -636,6 +603,244 @@ Schedule Consultation
 }
 
 </AnimatePresence>
+
+{consultationOpen && (
+  <div
+    className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+    onClick={(e) => {
+      if (e.target === e.currentTarget) {
+        setConsultationOpen(false);
+      }
+    }}
+  >
+    <motion.div
+      initial={{ opacity: 0, y: 20, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="consultation-title"
+    >
+      <button
+        type="button"
+        onClick={() => setConsultationOpen(false)}
+        className="absolute right-4 top-4 rounded-lg p-2 text-2xl text-slate-500 hover:bg-slate-100"
+        aria-label="Close consultation form"
+      >
+        <HiOutlineX />
+      </button>
+
+      <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
+        Let's Talk
+      </p>
+
+      <h2
+        id="consultation-title"
+        className="mt-2 pr-8 text-2xl font-black text-slate-900 sm:text-3xl"
+      >
+        Schedule a Consultation
+      </h2>
+
+      <p className="mt-3 text-sm leading-6 text-slate-600">
+        Tell us a little about your needs. Our team will get back to you.
+      </p>
+
+      <form
+        className="mt-6 space-y-4"
+        onSubmit={async (e) => {
+          e.preventDefault();
+
+          const form = e.currentTarget;
+          const formData = new FormData(form);
+
+          setConsultationStatus({
+            type: "",
+            message: "",
+          });
+          setConsultationSubmitting(true);
+
+          try {
+            const response = await fetch("/api/consultation", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify(
+                Object.fromEntries(formData.entries())
+              ),
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+              throw new Error(
+                result.message || "Unable to send your request."
+              );
+            }
+
+            setConsultationStatus({
+              type: "success",
+              message: "Thank you! Your consultation request has been sent.",
+            });
+            form.reset();
+          } catch (error) {
+            setConsultationStatus({
+              type: "error",
+              message:
+                error.message ||
+                "Something went wrong. Please try again.",
+            });
+          } finally {
+            setConsultationSubmitting(false);
+          }
+        }}
+      >
+        <div>
+          <label
+            htmlFor="consultation-name"
+            className="mb-1.5 block text-sm font-semibold text-slate-700"
+          >
+            Full name *
+          </label>
+          <input
+            id="consultation-name"
+            name="name"
+            type="text"
+            autoComplete="name"
+            maxLength={100}
+            required
+            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            placeholder="Your name"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="consultation-email"
+            className="mb-1.5 block text-sm font-semibold text-slate-700"
+          >
+            Email address *
+          </label>
+          <input
+            id="consultation-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            maxLength={254}
+            required
+            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            placeholder="you@company.com"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="consultation-phone"
+            className="mb-1.5 block text-sm font-semibold text-slate-700"
+          >
+            Phone number (optional)
+          </label>
+          <input
+            id="consultation-phone"
+            name="phone"
+            type="tel"
+            autoComplete="tel"
+            maxLength={30}
+            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            placeholder="Your phone number"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="consultation-service"
+            className="mb-1.5 block text-sm font-semibold text-slate-700"
+          >
+            Service required *
+          </label>
+          <select
+            id="consultation-service"
+            name="service"
+            required
+            defaultValue=""
+            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+          >
+            <option value="" disabled>
+              Select a service
+            </option>
+            <option value="AI and Machine Learning">
+              AI and Machine Learning
+            </option>
+            <option value="Enterprise Software">
+              Enterprise Software
+            </option>
+            <option value="Web Development">
+              Web Development
+            </option>
+            <option value="Training Programs">
+              Training Programs
+            </option>
+            <option value="Research Collaboration">
+              Research Collaboration
+            </option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label
+            htmlFor="consultation-message"
+            className="mb-1.5 block text-sm font-semibold text-slate-700"
+          >
+            Project details *
+          </label>
+          <textarea
+            id="consultation-message"
+            name="message"
+            rows={4}
+            maxLength={3000}
+            required
+            className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
+            placeholder="Briefly describe your requirements..."
+          />
+        </div>
+
+        {consultationStatus.message && (
+          <p
+            role={
+              consultationStatus.type === "error"
+                ? "alert"
+                : "status"
+            }
+            className={`rounded-xl px-4 py-3 text-sm ${
+              consultationStatus.type === "success"
+                ? "border border-green-200 bg-green-50 text-green-800"
+                : "border border-red-200 bg-red-50 text-red-800"
+            }`}
+          >
+            {consultationStatus.message}
+          </p>
+        )}
+
+        <button
+          type="submit"
+          disabled={consultationSubmitting}
+          className="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#003A99] to-[#0A4CC9] px-5 py-4 font-semibold text-white shadow-lg transition hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {consultationSubmitting
+            ? "Sending Request..."
+            : "Request Consultation"}
+          {!consultationSubmitting && <FaArrowRight />}
+        </button>
+
+        <p className="text-center text-xs leading-5 text-slate-500">
+          Your details will be used to respond to your consultation request.
+        </p>
+      </form>
+    </motion.div>
+  </div>
+)}
+
 {/* Premium Bottom Accent */}
 
 <div
