@@ -65,7 +65,7 @@ const Navbar = () => {
 
 const [consultationSubmitting, setConsultationSubmitting] =
   useState(false);
-  
+
   useEffect(() => {
 
   const handleScroll = () => {
@@ -606,7 +606,8 @@ p-7
 
 {consultationOpen && (
   <div
-    className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+   
+    className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:items-center sm:p-5"
     onClick={(e) => {
       if (e.target === e.currentTarget) {
         setConsultationOpen(false);
@@ -616,7 +617,8 @@ p-7
     <motion.div
       initial={{ opacity: 0, y: 20, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      className="relative max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8"
+      
+      className="relative my-auto max-h-[calc(100dvh-24px)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:max-h-[min(88dvh,800px)] sm:p-7"
       role="dialog"
       aria-modal="true"
       aria-labelledby="consultation-title"
