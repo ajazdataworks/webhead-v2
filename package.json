@@ -12,6 +12,7 @@
   "dependencies": {
     "@tailwindcss/vite": "^4.3.1",
     "framer-motion": "^12.42.0",
+    "nodemailer": "^10.0.16",
     "react": "^19.2.7",
     "react-country-flag": "^3.1.0",
     "react-countup": "^6.5.3",
