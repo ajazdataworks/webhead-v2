@@ -84,62 +84,63 @@ const HeroContent = () => {
         Professional Education and Applied Research.
       </p>
 
-      {/* CTA Buttons */}
+     
+{/* CTA Buttons */}
+<div className="mt-10 flex flex-wrap gap-5">
+  <motion.button
+    type="button"
+    onClick={() =>
+      window.dispatchEvent(new Event("open-consultation"))
+    }
+    whileHover={{ scale: 1.05, y: -2 }}
+    whileTap={{ scale: 0.98 }}
+    className="
+      rounded-xl
+      bg-blue-700
+      px-8
+      py-4
+      font-semibold
+      text-white
+      shadow-lg
+      transition-all
+      hover:bg-blue-800
+    "
+  >
+    Schedule Consultation
+  </motion.button>
 
-      <div className="mt-10 flex flex-wrap gap-5">
-        <motion.button
-          whileHover={{
-            scale: 1.05,
-            y: -2,
-          }}
-          whileTap={{
-            scale: 0.98,
-          }}
-          className="
-            rounded-xl
-            bg-blue-700
-            px-8
-            py-4
-            font-semibold
-            text-white
-            shadow-lg
-            transition-all
-            hover:bg-blue-800
-          "
-        >
-          Schedule Consultation
-        </motion.button>
+  <motion.button
+    type="button"
+    onClick={() =>
+      document.getElementById("services")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      })
+    }
+    whileHover={{ scale: 1.05, y: -2 }}
+    whileTap={{ scale: 0.98 }}
+    className="
+      flex
+      items-center
+      gap-3
+      rounded-xl
+      border
+      border-slate-300
+      bg-white
+      px-8
+      py-4
+      font-semibold
+      text-slate-700
+      transition-all
+      hover:border-blue-600
+      hover:text-blue-700
+    "
+  >
+    Explore Solutions
+    <FaArrowRight />
+  </motion.button>
+</div>
 
-        <motion.button
-          whileHover={{
-            scale: 1.05,
-            y: -2,
-          }}
-          whileTap={{
-            scale: 0.98,
-          }}
-          className="
-            flex
-            items-center
-            gap-3
-            rounded-xl
-            border
-            border-slate-300
-            bg-white
-            px-8
-            py-4
-            font-semibold
-            text-slate-700
-            transition-all
-            hover:border-blue-600
-            hover:text-blue-700
-          "
-        >
-          Explore Solutions
-
-          <FaArrowRight />
-        </motion.button>
-      </div>
     </motion.div>
   );
 };
