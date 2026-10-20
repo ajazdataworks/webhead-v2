@@ -85,6 +85,26 @@ useEffect(() => {
   setMobileOpen(false);
 }, [location.pathname]);
 
+
+useEffect(() => {
+  const openConsultation = () => {
+    setConsultationOpen(true);
+    setConsultationStatus({ type: "", message: "" });
+  };
+
+  window.addEventListener(
+    "open-consultation",
+    openConsultation
+  );
+
+  return () => {
+    window.removeEventListener(
+      "open-consultation",
+      openConsultation
+    );
+  };
+}, []);
+
  return (
    <header
 className="

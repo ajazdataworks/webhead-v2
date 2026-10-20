@@ -98,18 +98,23 @@ const CTA = () => {
             "
           >
 
-            <PrimaryButton
-              className="
-                min-w-64
-                justify-center
-                bg-[#C8A44D]
-                px-8
-                py-4
-                text-base
-                font-semibold
-                hover:bg-[#D8B45B]
-              "
-            >
+            
+<PrimaryButton
+  type="button"
+  onClick={() =>
+    window.dispatchEvent(new Event("open-consultation"))
+  }
+  className="
+    min-w-64
+    justify-center
+    bg-[#C8A44D]
+    px-8
+    py-4
+    text-base
+    font-semibold
+    hover:bg-[#D8B45B]
+  "
+>
               Schedule a Consultation
 
               <FaArrowRight />
