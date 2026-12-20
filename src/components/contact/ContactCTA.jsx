@@ -35,7 +35,7 @@ const offices = [
 
 const phones = [
   { label: "+91 9103554208", href: "tel:+919103554208" },
-  { label: "+91 60069 01165", href: "tel:+916006901165" },
+  { label: "+91 7889909308", href: "tel:+917889909308" },
 ];
 
 const emails = [
