@@ -36,8 +36,7 @@ const contact = [
   "Hyderabad Office",
   "Srinagar Office",
   "+91 9103554208",
-  "+974 5504 3779",
-  "info@webhead.co.in",
+   "info@webhead.co.in",
 ];
 
 const socialLinks = [

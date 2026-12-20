@@ -26,7 +26,7 @@ const contactDetails = [
     title: "Contact Numbers",
     value: "+91 9103554208",
     href: "tel:+919103554208",
-    description: "+974 5504 3779 • +91 60069 01165",
+    description: "• +91 60069 01165",
     tone: {
       icon: "border-sky-300 bg-[#DFF2FF] text-[#0369A1] group-hover:bg-[#0369A1] group-hover:text-white",
       bar: "from-[#0369A1] via-sky-500 to-blue-600",
