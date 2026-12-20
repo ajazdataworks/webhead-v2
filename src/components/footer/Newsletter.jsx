@@ -1,126 +1,106 @@
-
-import { motion } from "framer-motion";
 import { useState } from "react";
 import { FaArrowRight } from "react-icons/fa";
 
 const Newsletter = () => {
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState({ type: "", message: "" });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!email.trim()) return;
 
-    if (isSubmitting) return;
-
-    setIsSubmitting(true);
     setStatus({ type: "", message: "" });
+    setSubmitting(true);
 
     try {
       const response = await fetch("/api/subscribe", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ email }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
       });
 
       const result = await response.json().catch(() => ({}));
-
       if (!response.ok) {
-        throw new Error(
-          result.message || "Subscription failed. Please try again."
-        );
+        throw new Error(result.message || "Unable to subscribe right now.");
       }
 
       setStatus({
         type: "success",
-        message: "Thank you! Your newsletter subscription request was received.",
+        message: "Subscribed! You will receive our latest updates.",
       });
       setEmail("");
     } catch (error) {
       setStatus({
         type: "error",
-        message: error.message || "Unable to subscribe right now. Please try again.",
+        message: error.message || "Something went wrong. Please try again.",
       });
     } finally {
-      setIsSubmitting(false);
+      setSubmitting(false);
     }
   };
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 35 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.7 }}
-      className="mt-24 overflow-hidden rounded-[36px] border border-white/10 bg-white/5 p-8 backdrop-blur-xl lg:p-12"
-    >
-      <div className="flex flex-col items-center justify-between gap-10 lg:flex-row">
+    <div className="mt-8 rounded-2xl border border-sky-200/90 bg-white/95 p-5 shadow-[0_8px_24px_rgba(3,105,161,0.06)] sm:p-7">
+      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
         <div className="max-w-xl">
-          <span className="inline-flex rounded-full border border-blue-400/30 bg-blue-500/10 px-5 py-2 text-sm font-semibold uppercase tracking-[0.2em] text-blue-300">
+          <span className="inline-flex items-center gap-2 rounded-full border border-sky-300/80 bg-[#DFF2FF] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0369A1]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F26522]" />
             Stay Updated
           </span>
 
-          <h2 className="mt-6 text-3xl font-black text-white lg:text-5xl">
-            Subscribe To Our
-            <span className="block text-[#C8A44D]">Newsletter</span>
-          </h2>
+          <h3 className="font-display mt-3 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+            Subscribe To Our{" "}
+            <span className="bg-gradient-to-r from-[#F26522] to-[#EA580C] bg-clip-text text-transparent">
+              Newsletter
+            </span>
+          </h3>
 
-          <p className="mt-5 text-lg leading-8 text-slate-300">
-            Receive the latest updates on Artificial Intelligence,
-            enterprise software, industry trends, research initiatives
-            and upcoming training programs.
+          <p className="mt-1.5 text-sm leading-6 text-slate-600">
+            Receive the latest updates on Artificial Intelligence, enterprise
+            software, industry trends, research initiatives, and upcoming
+            training programs.
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="flex w-full max-w-xl flex-col gap-4 sm:flex-row"
+          className="flex w-full flex-col gap-2.5 sm:flex-row lg:w-auto lg:min-w-[390px]"
         >
           <input
             type="email"
-            name="email"
-            autoComplete="email"
             required
-            maxLength={254}
             value={email}
-            onChange={(e) => {
-              setEmail(e.target.value);
-              setStatus({ type: "", message: "" });
-            }}
+            onChange={(e) => setEmail(e.target.value)}
             placeholder="Enter your email address"
             aria-label="Email address for newsletter"
-            className="min-w-0 flex-1 rounded-2xl border border-white/10 bg-white/10 px-6 py-4 text-white placeholder:text-slate-400 outline-none transition-all duration-300 focus:border-blue-400"
+            className="h-11 flex-1 rounded-xl border border-slate-300 bg-[#F8FAFC] px-4 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:border-[#0369A1] focus:bg-white focus:ring-2 focus:ring-sky-100"
           />
 
-          <motion.button
-            whileHover={{ scale: isSubmitting ? 1 : 1.04 }}
-            whileTap={{ scale: isSubmitting ? 1 : 0.97 }}
+          <button
             type="submit"
-            disabled={isSubmitting}
-            className="inline-flex items-center justify-center gap-3 rounded-2xl bg-gradient-to-r from-[#003A99] to-[#0A4CC9] px-8 py-4 font-semibold text-white shadow-xl transition-all duration-300 hover:shadow-[0_20px_45px_rgba(29,78,216,.35)] disabled:cursor-not-allowed disabled:opacity-60"
+            disabled={submitting}
+            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F26522] to-[#EA580C] px-5 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 disabled:opacity-60"
           >
-            {isSubmitting ? "Subscribing..." : "Subscribe"}
-            <FaArrowRight />
-          </motion.button>
+            {submitting ? "Subscribing..." : "Subscribe"}
+            {!submitting && <FaArrowRight className="text-xs" />}
+          </button>
         </form>
       </div>
 
       {status.message && (
         <p
           role={status.type === "error" ? "alert" : "status"}
-          aria-live="polite"
-          className={`mt-5 rounded-xl px-4 py-3 text-sm ${
+          className={`mt-4 rounded-xl px-4 py-2.5 text-xs font-medium sm:text-sm ${
             status.type === "success"
-              ? "border border-green-400/30 bg-green-500/10 text-green-300"
-              : "border border-red-400/30 bg-red-500/10 text-red-300"
+              ? "border border-emerald-200 bg-emerald-50 text-emerald-800"
+              : "border border-red-200 bg-red-50 text-red-800"
           }`}
         >
           {status.message}
         </p>
       )}
-    </motion.section>
+    </div>
   );
 };
 

@@ -1,207 +1,66 @@
+// src/components/services/Services.jsx
 import { motion } from "framer-motion";
 import Container from "../common/Container";
-import FeaturedServiceCard from "./FeaturedServiceCard";
 import ServiceCard from "./ServiceCard";
 import { servicesData } from "./servicesData";
 
 const Services = () => {
-  const featured = servicesData[0];
-  const topCards = servicesData.slice(1, 3);
-  const bottomCards = servicesData.slice(3);
-
   return (
     <section
-      className="
-        relative
-        overflow-hidden
-        bg-gradient-to-br
-        from-[#06132D]
-        via-[#0A2C73]
-        to-[#020B1F]
-        py-28
-      "
+      id="services"
+      className="relative scroll-mt-24 overflow-hidden border-t border-slate-200/90 bg-gradient-to-b from-[#EEF2F7] via-[#F8FAFC] to-[#E6F0FA] py-16 lg:py-20"
     >
-      {/* Background */}
-
+      {/* Decorative Ambient Accents */}
       <div
-        className="
-          absolute
-          inset-0
-          bg-[radial-gradient(circle_at_top_right,rgba(37,99,235,.20),transparent_40%)]
-        "
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-12 h-72 w-72 rounded-full bg-sky-200/40 blur-3xl"
       />
-
       <div
-        className="
-          absolute
-          left-0
-          bottom-0
-          h-[420px]
-          w-[420px]
-          rounded-full
-          bg-[#2563EB]/10
-          blur-[160px]
-        "
-      />
-
-      <div
-        className="
-          absolute
-          right-0
-          top-0
-          h-[360px]
-          w-[360px]
-          rounded-full
-          bg-[#F4D06F]/10
-          blur-[140px]
-        "
-      />
-
-      {/* Enterprise Grid */}
-
-      <div
-        className="
-          absolute
-          inset-0
-          opacity-[0.04]
-          [background-image:linear-gradient(rgba(255,255,255,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.12)_1px,transparent_1px)]
-          [background-size:60px_60px]
-        "
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 bottom-16 h-72 w-72 rounded-full bg-orange-200/30 blur-3xl"
       />
 
       <Container className="relative z-10">
-
-        {/* Header */}
-
+        {/* Section Header */}
         <motion.div
-          initial={{ opacity: 0, y: 35 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="mx-auto mb-20 max-w-5xl text-center"
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+          className="mx-auto mb-12 max-w-3xl text-center"
         >
-          {/* Badge */}
-
-          <div
-            className="
-              inline-flex
-              items-center
-              gap-4
-              rounded-full
-              border
-              border-white/10
-              bg-white/10
-              px-7
-              py-3
-              backdrop-blur-xl
-            "
-          >
-            <span className="h-[2px] w-10 bg-[#F4D06F]" />
-
+          <span className="inline-flex items-center gap-2 rounded-full border border-sky-300 bg-[#DFF2FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0369A1]">
             <span
-              className="
-                text-xs
-                font-bold
-                uppercase
-                tracking-[0.35em]
-                text-[#F4D06F]
-              "
-            >
-              OUR SERVICES
-            </span>
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-[#F26522]"
+            />
+            Expert-Led Enterprise Solutions
+          </span>
 
-            <span className="h-[2px] w-10 bg-[#F4D06F]" />
-          </div>
-
-          {/* Heading */}
-
-          <h2
-            className="
-              mt-8
-              text-4xl
-              font-black
-              leading-tight
-              text-white
-              md:text-5xl
-              lg:text-6xl
-            "
-          >
-            Enterprise
-            <span className="block text-[#F4D06F]">
-              Technology Solutions
+          <h2 className="font-display mt-4 text-3xl font-extrabold leading-[1.15] tracking-[-0.03em] text-slate-900 sm:text-4xl lg:text-[42px]">
+            Enterprise Technology &amp;{" "}
+            <span className="bg-gradient-to-r from-[#F26522] via-[#EA580C] to-[#C81E2B] bg-clip-text text-transparent">
+              Innovation
             </span>
           </h2>
 
-          {/* Description */}
-
-          <p
-            className="
-              mx-auto
-              mt-8
-              max-w-3xl
-              text-lg
-              leading-9
-              text-blue-100/85
-            "
-          >
-            Helping enterprises, educational institutions,
-            healthcare organizations and government agencies
-            accelerate growth through Artificial Intelligence,
-            Cloud Computing, Cybersecurity, Workforce Solutions,
-            Professional Education and Strategic Consulting.
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-[15px] sm:leading-7">
+            Collaborate with our world-class AI scientists, principal engineers,
+            and domain researchers driving digital transformation across India and the GCC.
           </p>
         </motion.div>
 
-        {/* FIRST ROW */}
-
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-
-          <div className="lg:col-span-6">
-            <FeaturedServiceCard service={featured} />
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-2 lg:col-span-6 lg:grid-cols-1">
-            {topCards.map((service, index) => (
-              <ServiceCard
-                key={service.id}
-                service={service}
-                index={index}
-              />
-            ))}
-          </div>
-
-        </div>
-
-        {/* SECOND ROW */}
-
-        <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 xl:grid-cols-5">
-          {bottomCards.map((service, index) => (
+        {/* 4x2 Symmetrical Grid */}
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {servicesData.map((service, index) => (
             <ServiceCard
               key={service.id}
               service={service}
-              index={index + 2}
+              index={index}
             />
           ))}
         </div>
-
       </Container>
-
-      {/* Bottom Divider */}
-
-      <div
-        className="
-          absolute
-          bottom-0
-          left-0
-          h-px
-          w-full
-          bg-gradient-to-r
-          from-transparent
-          via-[#F4D06F]
-          to-transparent
-        "
-      />
-
     </section>
   );
 };

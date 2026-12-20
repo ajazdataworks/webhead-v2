@@ -1,306 +1,103 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { FaArrowRight } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { FaArrowRight, FaStar } from "react-icons/fa";
 
-const ServiceCard = ({ service, index }) => {
+const ServiceCard = ({ service, index = 0 }) => {
   const Icon = service.icon;
+  const isFlagship = service.id === 1 || Boolean(service.featured);
+  const [imgFailed, setImgFailed] = useState(false);
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 35 }}
+      initial={{ opacity: 0, y: 14 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{
-        duration: 0.55,
-        delay: index * 0.08,
-      }}
-      whileHover={{
-        y: -8,
-        scale: 1.015,
-      }}
-      className="group relative h-full"
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.35, delay: index * 0.04, ease: "easeOut" }}
+      whileHover={{ y: -4 }}
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.07)] transition-all duration-200 hover:shadow-[0_14px_32px_rgba(15,23,42,0.12)] ${
+        isFlagship
+          ? "border-[#C81E2B]"
+          : "border-slate-300 hover:border-[#0369A1]"
+      }`}
     >
-      <div
-        className="
-          relative
-          flex
-          h-full
-          flex-col
-          overflow-hidden
-
-          rounded-[30px]
-
-          border
-          border-white/10
-
-          bg-gradient-to-br
-          from-[#07152F]
-          via-[#0B2F78]
-          to-[#06132D]
-
-          backdrop-blur-2xl
-
-          p-6
-          lg:p-7
-
-          shadow-[0_30px_80px_rgba(0,0,0,.35)]
-
-          transition-all
-          duration-500
-
-          hover:-translate-y-2
-          hover:border-[#F4D06F]/20
-          hover:shadow-[0_45px_110px_rgba(0,0,0,.45)]
-        "
-      >
-        {/* Top Gold Divider */}
+      <div className="relative h-36 w-full overflow-hidden border-b border-slate-200 bg-slate-900">
+        {service.portrait && !imgFailed ? (
+          <img
+            src={service.portrait}
+            alt={`${service.title} track`}
+            loading="lazy"
+            onError={() => setImgFailed(true)}
+            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#F26522] text-white/85">
+            {Icon && <Icon className="text-4xl" />}
+          </div>
+        )}
 
         <div
-          className="
-            absolute
-            top-0
-            left-0
-            h-px
-            w-full
-            bg-gradient-to-r
-            from-transparent
-            via-[#F4D06F]
-            to-transparent
-          "
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/15 to-transparent"
         />
 
-        {/* Inner Border */}
+        {service.badge && (
+          <span
+            className={`absolute left-3 top-3 rounded-md px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white shadow-xs ${
+              service.badgeColor || "bg-[#0369A1]"
+            }`}
+          >
+            {service.badge}
+          </span>
+        )}
 
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-[1px]
-            rounded-[28px]
-            border
-            border-white/5
-          "
-        />
+        {Icon && (
+          <div className="absolute bottom-2.5 right-3 flex h-8 w-8 items-center justify-center rounded-lg border border-white/25 bg-slate-950/60 text-xs text-white backdrop-blur-xs">
+            <Icon />
+          </div>
+        )}
+      </div>
 
-        {/* Premium Reflection */}
+      <div className="flex flex-1 flex-col p-4">
+        <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0369A1]">
+          {service.kicker}
+        </span>
 
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-0
-            bg-gradient-to-br
-            from-white/6
-            via-transparent
-            to-transparent
-            opacity-70
-          "
-        />
-
-        {/* Blue Glow */}
-
-        <div
-          className="
-            absolute
-            -right-20
-            -top-20
-            h-52
-            w-52
-            rounded-full
-            bg-[#2563EB]/12
-            blur-[120px]
-            opacity-0
-            transition-all
-            duration-500
-            group-hover:opacity-100
-          "
-        />
-
-        {/* Gold Glow */}
-
-        <div
-          className="
-            absolute
-            -left-20
-            -bottom-20
-            h-44
-            w-44
-            rounded-full
-            bg-[#F4D06F]/10
-            blur-[110px]
-            opacity-0
-            transition-all
-            duration-500
-            group-hover:opacity-100
-          "
-        />
-
-        {/* Icon */}
-
-        <div
-          className="
-            relative
-            z-10
-
-            flex
-            h-16
-            w-16
-
-            items-center
-            justify-center
-
-            rounded-2xl
-
-            bg-gradient-to-br
-            from-[#123B92]
-            to-[#2563EB]
-
-            text-[28px]
-            text-[#F4D06F]
-
-            shadow-[0_18px_40px_rgba(37,99,235,.30)]
-
-            transition-all
-            duration-300
-
-            group-hover:scale-110
-            group-hover:-rotate-6
-          "
-        >
-          <Icon />
-        </div>
-
-        {/* Title */}
-
-        <h3
-          className="
-            mt-6
-
-            text-[24px]
-            lg:text-[26px]
-
-            font-bold
-
-            leading-[1.15]
-
-            tracking-[-0.03em]
-
-            text-white
-          "
-        >
+        <h3 className="font-display mt-1 text-base font-extrabold leading-snug text-slate-900 transition-colors duration-200 group-hover:text-[#0369A1]">
           {service.title}
         </h3>
 
-        {/* Description */}
-
-        <p
-          className="
-            mt-5
-            flex-grow
-
-            text-[15px]
-            leading-7
-
-            text-blue-100/85
-          "
-        >
+        <p className="mt-1.5 flex-grow text-[13px] leading-5 text-slate-600 line-clamp-2">
           {service.description}
         </p>
 
-        {/* Footer */}
+        {Array.isArray(service.tags) && service.tags.length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {service.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-md border border-slate-200 bg-[#F8FAFC] px-2 py-0.5 text-[10.5px] font-semibold text-slate-700"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        )}
 
-        <div
-          className="
-            mt-8
-            flex
-            items-center
-            justify-between
-
-            border-t
-            border-white/10
-
-            pt-5
-          "
-        >
-          <span
-            className="
-              text-sm
-              font-semibold
-              uppercase
-              tracking-[0.22em]
-
-              text-[#F4D06F]
-            "
-          >
-            Learn More
+        <div className="mt-4 flex items-center justify-between border-t border-slate-200 pt-3">
+          <span className="inline-flex items-center gap-1 text-xs font-bold text-slate-800">
+            <FaStar className="text-amber-500" />
+            {service.rating}
           </span>
 
-          <motion.div
-            whileHover={{
-              x: 5,
-            }}
-            transition={{
-              duration: 0.25,
-            }}
-            className="
-              flex
-              h-11
-              w-11
-              items-center
-              justify-center
-
-              rounded-full
-
-              border
-              border-white/10
-
-              bg-white/10
-
-              text-[#F4D06F]
-
-              backdrop-blur-xl
-
-              transition-all
-              duration-300
-
-              group-hover:bg-[#F4D06F]
-              group-hover:text-[#06132D]
-              group-hover:shadow-[0_15px_35px_rgba(244,208,111,.30)]
-            "
+          <Link
+            to={service.to || "/solutions"}
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#0369A1] transition-colors duration-200 group-hover:text-[#F26522]"
           >
-            <FaArrowRight />
-          </motion.div>
+            <span>Explore</span>
+            <FaArrowRight className="text-[10px] transition-transform duration-200 group-hover:translate-x-1" />
+          </Link>
         </div>
-
-        {/* Bottom Gold Divider */}
-
-        <div
-          className="
-            absolute
-            bottom-0
-            left-0
-            h-px
-            w-full
-
-            bg-gradient-to-r
-            from-transparent
-            via-[#F4D06F]
-            to-transparent
-          "
-        />
-
-        {/* Outer Highlight */}
-
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-0
-            rounded-[30px]
-
-            ring-1
-            ring-white/5
-          "
-        />
       </div>
     </motion.article>
   );

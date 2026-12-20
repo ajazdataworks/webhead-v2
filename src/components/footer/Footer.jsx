@@ -1,6 +1,5 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-
 import {
   FaLinkedinIn,
   FaFacebookF,
@@ -21,7 +20,6 @@ const quickLinks = [
   { name: "Industries", path: "/industries" },
   { name: "Training", path: "/training" },
   { name: "Research", path: "/research" },
-  { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
 ];
 
@@ -42,132 +40,86 @@ const contact = [
   "info@webhead.co.in",
 ];
 
+const socialLinks = [
+  { name: "LinkedIn", icon: FaLinkedinIn, href: "#linkedin" },
+  { name: "Facebook", icon: FaFacebookF, href: "#facebook" },
+  { name: "Instagram", icon: FaInstagram, href: "#instagram" },
+  { name: "YouTube", icon: FaYoutube, href: "#youtube" },
+  { name: "GitHub", icon: FaGithub, href: "#github" },
+];
+
 const Footer = () => {
   return (
-    <footer className="relative overflow-hidden bg-[#071B34] text-white">
+    <footer className="relative overflow-hidden border-t border-sky-200/90 bg-gradient-to-b from-[#E8F2FC] via-[#EFF6FF] to-[#E1EEFA] text-slate-800">
+      {/* Top Accent Bar */}
+      <div className="h-[3px] w-full bg-gradient-to-r from-[#0369A1] via-[#38BDF8] to-[#F26522]" />
 
-      {/* Background */}
+      {/* Subtle Ambient Glows */}
+      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-sky-300/35 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-blue-200/45 blur-3xl" />
 
-      <div className="absolute inset-0 bg-gradient-to-b from-[#071B34] via-[#081F3E] to-[#050F1F]" />
-
-      <div className="absolute -top-40 -left-40 h-[420px] w-[420px] rounded-full bg-blue-600/15 blur-[150px]" />
-
-      <div className="absolute -bottom-40 -right-40 h-[420px] w-[420px] rounded-full bg-[#C8A44D]/10 blur-[150px]" />
-
-      <div className="relative mx-auto max-w-[1500px] px-6 pt-24 lg:px-10">
-
-        {/* Top Section */}
-
-        <div className="grid gap-16 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-
-          {/* Company */}
-
+      <div className="relative z-10 mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-8 lg:pt-14">
+        {/* Top Grid */}
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.95fr_1.05fr_1.15fr]">
+          {/* Brand Summary Card */}
           <motion.div
-            initial={{ opacity: 0, y: 35 }}
+            initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: .7 }}
+            transition={{ duration: 0.4, ease: "easeOut" }}
+            className="rounded-2xl border border-sky-200/90 bg-white/95 p-5 shadow-[0_8px_24px_rgba(3,105,161,0.06)]"
           >
-
-            <Link to="/">
-
+            <Link
+              to="/"
+              aria-label="Webhead Technologies Home"
+              className="inline-flex items-center"
+            >
               <img
                 src={logo}
                 alt="Webhead Technologies"
-                className="h-20 w-auto"
+                className="h-10 w-auto select-none object-contain"
               />
-
             </Link>
 
-            <p className="mt-8 max-w-md leading-8 text-slate-300">
-
-              Webhead Technologies delivers enterprise software,
-              Artificial Intelligence solutions, research-driven
-              innovation, cloud technologies and industry-focused
-              professional training.
-
+            <p className="mt-3.5 text-[13px] leading-[1.6] text-slate-600">
+              Enterprise software, Artificial Intelligence, cloud architecture,
+              research-driven innovation, and industry-focused training.
             </p>
 
-            {/* Social */}
-
-            <div className="mt-10 flex gap-4">
-
-              {[
-                <FaLinkedinIn />,
-                <FaFacebookF />,
-                <FaInstagram />,
-                <FaYoutube />,
-                <FaGithub />,
-              ].map((icon, index) => (
-
-                <motion.div
-                  key={index}
-                  whileHover={{
-                    y: -5,
-                    scale: 1.08,
-                  }}
-                  className="
-                    flex
-                    h-12
-                    w-12
-                    cursor-pointer
-                    items-center
-                    justify-center
-                    rounded-xl
-                    border
-                    border-white/10
-                    bg-white/5
-                    text-lg
-                    text-white
-                    transition-all
-                    duration-300
-                    hover:border-[#C8A44D]
-                    hover:text-[#C8A44D]
-                  "
+            <div className="mt-4 flex items-center gap-1.5">
+              {socialLinks.map(({ name, icon: Icon, href }) => (
+                <a
+                  key={name}
+                  href={href}
+                  aria-label={name}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-200/90 bg-[#F0F7FF] text-xs text-[#0369A1] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F26522] hover:bg-[#F26522] hover:text-white"
                 >
-                  {icon}
-                </motion.div>
-
+                  <Icon />
+                </a>
               ))}
-
             </div>
-
           </motion.div>
 
-          {/* Quick Links */}
+          {/* Compact Column Cards */}
+          <div className="rounded-2xl border border-sky-200/90 bg-white/95 p-5 shadow-[0_8px_24px_rgba(3,105,161,0.06)]">
+            <FooterColumn title="Quick Links" links={quickLinks} isRoute />
+          </div>
 
-          <FooterColumn
-            title="Quick Links"
-            links={quickLinks}
-            isRoute
-          />
+          <div className="rounded-2xl border border-sky-200/90 bg-white/95 p-5 shadow-[0_8px_24px_rgba(3,105,161,0.06)]">
+            <FooterColumn title="Services" links={services} />
+          </div>
 
-          {/* Services */}
-
-          <FooterColumn
-            title="Services"
-            links={services}
-          />
-
-          {/* Contact */}
-
-          <FooterColumn
-            title="Contact"
-            links={contact}
-          />
-
+          <div className="rounded-2xl border border-sky-200/90 bg-white/95 p-5 shadow-[0_8px_24px_rgba(3,105,161,0.06)]">
+            <FooterColumn title="Contact" links={contact} />
+          </div>
         </div>
 
         {/* Newsletter */}
-
         <Newsletter />
 
-        {/* Bottom */}
-
+        {/* Bottom Bar */}
         <FooterBottom />
-
       </div>
-
     </footer>
   );
 };

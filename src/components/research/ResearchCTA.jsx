@@ -1,230 +1,84 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import {
-  FaArrowRight,
-  FaFlask,
-} from "react-icons/fa";
+import { FaArrowRight, FaFileAlt, FaGraduationCap } from "react-icons/fa";
 
 const ResearchCTA = () => {
   return (
-    <section className="relative overflow-hidden py-28">
-
-      {/* Background */}
-
+    <section className="relative overflow-hidden border-t border-slate-200/90 bg-gradient-to-br from-[#E3F1FF] via-[#F8FAFC] to-[#FFF3EB] py-10 lg:py-12">
       <div
-        className="
-          absolute
-          inset-0
-          bg-gradient-to-br
-          from-[#002B7F]
-          via-[#0A4CC9]
-          to-[#001B4D]
-        "
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-sky-300/35 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -bottom-24 h-72 w-72 rounded-full bg-[#F26522]/20 blur-3xl"
       />
 
-      <div
-        className="
-          absolute
-          -left-20
-          top-0
-          h-96
-          w-96
-          rounded-full
-          bg-white/10
-          blur-[140px]
-        "
-      />
-
-      <div
-        className="
-          absolute
-          -right-20
-          bottom-0
-          h-96
-          w-96
-          rounded-full
-          bg-[#C8A44D]/20
-          blur-[140px]
-        "
-      />
-
-      <div className="relative mx-auto max-w-[1400px] px-6 lg:px-10">
-
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
         <motion.div
-          initial={{
-            opacity: 0,
-            y: 40,
-          }}
-          whileInView={{
-            opacity: 1,
-            y: 0,
-          }}
-          viewport={{
-            once: true,
-          }}
-          transition={{
-            duration: .7,
-          }}
-          className="
-            overflow-hidden
-            rounded-[36px]
-            border
-            border-white/10
-            bg-white/10
-            p-10
-            backdrop-blur-xl
-            lg:p-16
-          "
+          initial={{ opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className="relative overflow-hidden rounded-3xl border-2 border-slate-300/90 bg-white px-6 py-7 shadow-[0_16px_42px_rgba(15,23,42,0.08)] sm:px-9 lg:px-10 lg:py-8"
         >
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0369A1] via-[#F26522] to-[#C81E2B]"
+          />
 
-          <div className="grid items-center gap-12 lg:grid-cols-2">
+          <div className="flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center lg:gap-8">
+            <div className="max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full border border-sky-300 bg-[#DFF2FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0369A1]">
+                  <FaGraduationCap className="text-xs text-[#F26522]" />
+                  PhD &amp; Master&apos;s Research Support
+                </span>
 
-            {/* Left */}
-
-            <div>
-
-              <div
-                className="
-                  inline-flex
-                  items-center
-                  gap-3
-                  rounded-full
-                  border
-                  border-white/20
-                  bg-white/10
-                  px-5
-                  py-2
-                  text-sm
-                  font-semibold
-                  uppercase
-                  tracking-[0.2em]
-                  text-white
-                "
-              >
-                <FaFlask />
-
-                Research Collaboration
+                <span className="inline-flex items-center rounded-full bg-[#C81E2B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-xs">
+                  Any Domain • Latest DL Models
+                </span>
               </div>
 
-              <h2
-                className="
-                  mt-8
-                  text-5xl
-                  font-black
-                  leading-tight
-                  tracking-[-0.03em]
-                  text-white
-                "
-              >
-                Let's Build The
-                <span className="block text-[#F6D87A]">
-                  Future Together
-                </span>
+              <h2 className="font-display mt-3.5 text-3xl font-extrabold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl">
+                Publish High-Impact{" "}
+                <span className="bg-gradient-to-r from-[#F26522] via-[#EA580C] to-[#C81E2B] bg-clip-text text-transparent">
+                  AI &amp; Deep Learning
+                </span>{" "}
+                Research
               </h2>
 
-              <p
-                className="
-                  mt-8
-                  max-w-2xl
-                  text-lg
-                  leading-8
-                  text-blue-100
-                "
-              >
-                We collaborate with universities,
-                hospitals, enterprises, startups,
-                government organizations and research
-                institutions to develop next-generation
-                technologies that create meaningful impact.
+              <p className="mt-2.5 text-sm leading-6 text-slate-600 sm:text-[15px] sm:leading-7">
+                Have a thesis topic, dataset, or target journal in mind?
+                Collaborate with our AI research engineers for custom model
+                implementation, experimental validation, and publication-ready
+                manuscripts across any domain.
               </p>
-
             </div>
 
-            {/* Right */}
-
-            <div
-              className="
-                flex
-                flex-col
-                gap-6
-                lg:items-end
-              "
-            >
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row lg:flex-col lg:items-stretch">
+              <button
+                type="button"
+                onClick={() =>
+                  window.dispatchEvent(new Event("open-consultation"))
+                }
+                className="inline-flex items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#F26522] to-[#EA580C] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(242,101,34,0.32)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(242,101,34,0.44)]"
+              >
+                <span>Discuss Your Research Paper</span>
+                <FaArrowRight className="text-xs" />
+              </button>
 
               <Link
                 to="/contact"
-                className="
-                  group
-                  inline-flex
-                  items-center
-                  gap-4
-                  rounded-2xl
-                  bg-white
-                  px-8
-                  py-5
-                  text-lg
-                  font-bold
-                  text-[#003A99]
-                  shadow-2xl
-                  transition-all
-                  duration-300
-                  hover:scale-105
-                "
+                className="inline-flex items-center justify-center gap-2.5 rounded-full border-2 border-slate-300 bg-[#F8FAFC] px-6 py-3 text-sm font-semibold text-slate-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0369A1] hover:bg-white hover:text-[#0369A1]"
               >
-                Start Research Partnership
-
-                <FaArrowRight
-                  className="
-                    transition-transform
-                    duration-300
-                    group-hover:translate-x-2
-                  "
-                />
-
+                <FaFileAlt className="text-xs text-[#0369A1]" />
+                <span>Send Proposal / Abstract</span>
               </Link>
-
-              <Link
-                to="/solutions"
-                className="
-                  group
-                  inline-flex
-                  items-center
-                  gap-4
-                  rounded-2xl
-                  border
-                  border-white/30
-                  bg-white/10
-                  px-8
-                  py-5
-                  text-lg
-                  font-semibold
-                  text-white
-                  backdrop-blur-xl
-                  transition-all
-                  duration-300
-                  hover:bg-white/20
-                "
-              >
-                Explore Our Solutions
-
-                <FaArrowRight
-                  className="
-                    transition-transform
-                    duration-300
-                    group-hover:translate-x-2
-                  "
-                />
-
-              </Link>
-
             </div>
-
           </div>
-
         </motion.div>
-
       </div>
-
     </section>
   );
 };

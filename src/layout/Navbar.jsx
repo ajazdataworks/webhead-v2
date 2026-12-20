@@ -1,891 +1,478 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import {
-  Link,
-  NavLink,
-  useLocation,
-} from "react-router-dom";
-
+import { Link, NavLink, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-
-import {
-  HiOutlineMenu,
-  HiOutlineX,
-} from "react-icons/hi";
-
-import {
-  FaArrowRight,
-} from "react-icons/fa";
-
+import { HiOutlineMenu, HiOutlineX } from "react-icons/hi";
+import { FaArrowRight, FaPhoneAlt } from "react-icons/fa";
 import logo from "../assets/images/webhead-logo.png";
 
 const navLinks = [
-  {
-    name: "Home",
-    path: "/",
-  },
-  {
-    name: "Solutions",
-    path: "/solutions",
-  },
-  {
-    name: "Industries",
-    path: "/industries",
-  },
-  {
-    name: "Training",
-    path: "/training",
-  },
-  {
-    name: "Research",
-    path: "/research",
-  },
-  {
-    name: "About",
-    path: "/about",
-  },
-  {
-    name: "Contact",
-    path: "/contact",
-  },
+  { name: "Home", path: "/" },
+  { name: "Solutions", path: "/solutions" },
+  { name: "Industries", path: "/industries" },
+  { name: "Training", path: "/training" },
+  { name: "Research", path: "/research" },
+  { name: "Contact", path: "/contact" },
 ];
 
 const Navbar = () => {
-
   const location = useLocation();
-
   const [mobileOpen, setMobileOpen] = useState(false);
-
   const [scrolled, setScrolled] = useState(false);
-
   const [consultationOpen, setConsultationOpen] = useState(false);
   const [consultationStatus, setConsultationStatus] = useState({
-  type: "",
-  message: "",
-});
+    type: "",
+    message: "",
+  });
+  const [consultationSubmitting, setConsultationSubmitting] = useState(false);
 
-const [consultationSubmitting, setConsultationSubmitting] =
-  useState(false);
+  const openConsultationModal = () => {
+    setMobileOpen(false);
+    setConsultationStatus({ type: "", message: "" });
+    setConsultationOpen(true);
+  };
 
   useEffect(() => {
-
-  const handleScroll = () => {
-    setScrolled(window.scrollY > 10);
-  };
-  handleScroll(); // Check scroll position on mount
-
-  window.addEventListener("scroll", handleScroll);
-
-  return () =>
-    window.removeEventListener("scroll", handleScroll);
-
-}, []);
-
-useEffect(() => {
-  setMobileOpen(false);
-}, [location.pathname]);
-
-
-useEffect(() => {
-  const openConsultation = () => {
-    setConsultationOpen(true);
-    setConsultationStatus({ type: "", message: "" });
-  };
-
-  window.addEventListener(
-    "open-consultation",
-    openConsultation
-  );
-
-  return () => {
-    window.removeEventListener(
-      "open-consultation",
-      openConsultation
-    );
-  };
-}, []);
-
- return (
-   <header
-className="
-fixed
-top-4
-inset-x-0
-z-[100]
-pointer-events-none
-"
->
-  <div
-  className="
-    mx-auto
-    max-w-[1500px]
-    px-5
-  "
->
-
-  {/* Scroll Progress */}
-
-<motion.div
-  className="
-    fixed
-    left-0
-    top-0
-    w-full
-    h-[3px]
-    z-[110]
-    bg-gradient-to-r
-    from-[#1D4ED8]
-    via-[#3B82F6]
-    to-[#C8A44D]
-    origin-left
-  "
-animate={{
-scaleX: scrolled ? 1 : 0
-}}
-style={{
-transformOrigin:"left"
-}}
-  transition={{
-    duration: 0.45,
-  }}
-/>
-<motion.div
-
-initial={{
-y:-40,
-opacity:0,
-}}
-
-animate={{
-y:0,
-opacity:1,
-}}
-
-transition={{
-duration:.65,
-ease:"easeOut",
-}}
-
-className={`
-relative
-z-20
-w-full
-flex
-pointer-events-auto
-items-center
-justify-between
-h-24
-rounded-2xl
-border
-px-8
-transition-all
-duration-500
-
-${
-scrolled
-?
-"bg-white/92 backdrop-blur-xl border-slate-200 shadow-[0_20px_60px_rgba(15,23,42,.10)]"
-:
-"bg-white/82 backdrop-blur-lg border-white/50 shadow-[0_12px_35px_rgba(15,23,42,.06)]"
-}
-`}
->
-  {/* Premium Background Glow */}
-
-<div
-  className="
-    absolute
-    z-0
-    -left-16
-    -top-16
-    h-48
-    w-48
-    rounded-full
-    bg-blue-300/20
-    blur-[65px]
-    pointer-events-none
-  "
-/>
-
-<div
-  className="
-    absolute
-    z-0
-    -right-16
-    -bottom-16
-    h-40
-    w-40
-    rounded-full
-    bg-[#C8A44D]/10
-    blur-[65px]
-    pointer-events-none
-  "
-/>
-
-          {/* Logo */}
-
-<Link
-to="/"
-className="relative z-20"
->
-
-<motion.img
-  whileHover={{
-    scale: 1.06,
-    rotate: -1,
-  }}
-  transition={{
-    duration: 0.25,
-  }}
-
-src={logo}
-
-alt="Webhead Technologies"
-
-className="
-h-[64px]
-lg:h-[68px]
-xl:h-[72px]
-w-auto
-object-contain
-select-none
-"
-/>
-
-</Link>
-
-          {/* Desktop Navigation */}
-
-        <nav
-className="
-relative
-z-20
-hidden
-lg:flex
-items-center
-gap-7
-xl:gap-9
-"
->
-
-{navLinks.map((item)=>{
-
-const active =
-location.pathname===item.path;
-
-return(
-
-<NavLink
-
-key={item.name}
-
-to={item.path}
-
-className="
-relative
-group
-py-2
-"
-
->
-
-<span
-
-className={`
-text-base
-font-semibold
-tracking-[0.02em]
-transition-all
-duration-300
-
-${
-active
-?
-"text-blue-700"
-:
-"text-slate-700 group-hover:text-blue-700"
-}
-
-`}
-
->
-
-{item.name}
-
-</span>
-
-<span
-  className={`
-    absolute
-    left-1/2
-    -translate-x-1/2
-    -bottom-2
-    h-[3px]
-    rounded-full
-    bg-gradient-to-r
-    from-[#1D4ED8]
-    to-[#C8A44D]
-    transition-all
-    duration-300
-
-    ${
-      active
-        ? "w-9"
-        : "w-0 group-hover:w-9"
-    }
-  `}
-/>
-
-</NavLink>
-
-);
-
-})}
-
-</nav>
-
-          {/* CTA */}
-
-         {/* Premium CTA */}
-        <motion.div
-className="relative z-20  hidden lg:block"
-whileHover={{ scale:1.04 }}
-whileTap={{ scale:.98 }}
->
-
-
-<button
-  type="button"
-  onClick={() => setConsultationOpen(true)}
-  className="flex group relative overflow-hidden items-center gap-2.5 rounded-2xl bg-gradient-to-r from-[#003A99] to-[#0A4CC9] px-8 py-[15px] font-semibold text-white shadow-[0_18px_45px_rgba(29,78,216,.28)] transition-all duration-300 hover:shadow-[0_24px_60px_rgba(29,78,216,.40)]"
->
-  Schedule Consultation
-
-  <FaArrowRight />
-
-  <span
-    className="absolute pointer-events-none inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"
-  />
-</button>
-
-</motion.div>
-
-          {/* Mobile Button */}
-        <button
-
-onClick={() =>
-setMobileOpen(!mobileOpen)
-}
-
-className="
-relative
-z-20
-flex lg:hidden
-h-12
-w-12
-items-center
-justify-center
-rounded-xl
-border
-border-slate-200
-bg-white
-text-3xl
-text-slate-800
-shadow-lg
-transition-all
-duration-300
-hover:bg-blue-700
-hover:text-white
-lg:hidden
-"
-
->
-
-{
-mobileOpen
-?
-<HiOutlineX/>
-:
-<HiOutlineMenu/>
-}
-
-</button>
-
-
-      {/* Mobile Menu */}
-
-     <AnimatePresence>
-
-{
-mobileOpen && (
-
-<>
-
-<motion.div
-
-initial={{
-opacity:0,
-}}
-
-animate={{
-opacity:1,
-}}
-
-exit={{
-opacity:0,
-}}
-
-onClick={()=>
-setMobileOpen(false)
-}
-
-className="
-fixed
-inset-0
-z-40
-bg-slate-900/40
-backdrop-blur-sm
-lg:hidden
-"
-/>
-
-<motion.div
-
-initial={{
-x:"100%",
-}}
-
-animate={{
-x:0,
-}}
-
-exit={{
-x:"100%",
-}}
-
-transition={{
-type:"spring",
-stiffness:280,
-damping:28,
-}}
-
-className="
-fixed
-right-0
-top-0
-z-[130]
-flex
-h-screen
-w-[380px]
-max-w-[92vw]
-flex-col
-border-l
-border-slate-200
-bg-white
-shadow-[0_20px_80px_rgba(15,23,42,.18)]
-lg:hidden
-"
-
->
-
-<div
-className="
-flex
-items-center
-justify-between
-border-b
-border-slate-100
-px-6
-py-6
-"
->
-
-<img
-
-src={logo}
-
-alt="logo"
-
-className="h-14"
-/>
-
-<button
-
-onClick={()=>
-setMobileOpen(false)
-}
-
-className="
-text-3xl
-text-slate-700
-"
-
->
-
-<HiOutlineX/>
-
-</button>
-
-</div>
-
-<nav
-
-className="
-flex
-flex-col
-px-7
-py-8
-"
-
->
-
-{
-
-navLinks.map((item)=>{
-
-const active =
-location.pathname===item.path;
-
-return(
-
-<NavLink
-
-key={item.name}
-
-to={item.path}
-
-onClick={()=>
-setMobileOpen(false)
-}
-
-className={`
-py-4
-border-b
-border-slate-100
-text-lg
-font-semibold
-transition-all
-duration-300
-
-${
-active
-?
-"text-blue-700"
-:
-"text-slate-700 hover:text-blue-700"
-}
-
-`}
-
->
-
-{item.name}
-
-</NavLink>
-
-);
-
-})
-
-}
-
-</nav>
-
-<div
-className="
-mt-auto
-border-t
-border-slate-100
-p-7
-"
->
-
-<button
-  type="button"
-  onClick={() => {
+    const handleScroll = () => setScrolled(window.scrollY > 12);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  useEffect(() => {
     setMobileOpen(false);
-    setConsultationOpen(true);
-  }}
-  className="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#003A99] to-[#0A4CC9] py-4 font-semibold text-white shadow-lg"
->
-  Schedule Consultation
-  <FaArrowRight />
-</button>
+  }, [location.pathname]);
 
+  useEffect(() => {
+    const onOpenConsultation = () => openConsultationModal();
+    window.addEventListener("open-consultation", onOpenConsultation);
+    return () =>
+      window.removeEventListener("open-consultation", onOpenConsultation);
+  }, []);
 
-</div>
-
-</motion.div>
-
-</>
-
-)
-
-}
-
-</AnimatePresence>
-
-{consultationOpen && createPortal(
-  <div
-   
-    className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:items-center sm:p-5"
-    onClick={(e) => {
-      if (e.target === e.currentTarget) {
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
         setConsultationOpen(false);
+        setMobileOpen(false);
       }
-    }}
-  >
-    <motion.div
-      initial={{ opacity: 0, y: 20, scale: 0.98 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      
-      className="relative my-auto max-h-[calc(100dvh-24px)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-3xl border border-slate-200 bg-white p-5 shadow-2xl sm:max-h-[min(88dvh,800px)] sm:p-7"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="consultation-title"
-    >
-      <button
-        type="button"
-        onClick={() => setConsultationOpen(false)}
-        className="absolute right-4 top-4 rounded-lg p-2 text-2xl text-slate-500 hover:bg-slate-100"
-        aria-label="Close consultation form"
-      >
-        <HiOutlineX />
-      </button>
+    };
 
-      <p className="text-sm font-bold uppercase tracking-[0.2em] text-blue-700">
-        Let's Talk
-      </p>
+    if (consultationOpen || mobileOpen) {
+      document.body.style.overflow = "hidden";
+      window.addEventListener("keydown", handleKeyDown);
+    } else {
+      document.body.style.overflow = "";
+    }
 
-      <h2
-        id="consultation-title"
-        className="mt-2 pr-8 text-2xl font-black text-slate-900 sm:text-3xl"
-      >
-        Schedule a Consultation
-      </h2>
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [consultationOpen, mobileOpen]);
 
-      <p className="mt-3 text-sm leading-6 text-slate-600">
-        Tell us a little about your needs. Our team will get back to you.
-      </p>
-
-      <form
-        className="mt-6 space-y-4"
-        onSubmit={async (e) => {
-          e.preventDefault();
-
-          const form = e.currentTarget;
-          const formData = new FormData(form);
-
-          setConsultationStatus({
-            type: "",
-            message: "",
-          });
-          setConsultationSubmitting(true);
-
-          try {
-            const response = await fetch("/api/consultation", {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-              },
-              body: JSON.stringify(
-                Object.fromEntries(formData.entries())
-              ),
-            });
-
-            const result = await response.json().catch(() => ({}));
-
-            if (!response.ok) {
-              throw new Error(
-                result.message || "Unable to send your request."
-              );
-            }
-
-            setConsultationStatus({
-              type: "success",
-              message: "Thank you! Your consultation request has been sent.",
-            });
-            form.reset();
-          } catch (error) {
-            setConsultationStatus({
-              type: "error",
-              message:
-                error.message ||
-                "Something went wrong. Please try again.",
-            });
-          } finally {
-            setConsultationSubmitting(false);
-          }
-        }}
-      >
-        <div>
-          <label
-            htmlFor="consultation-name"
-            className="mb-1.5 block text-sm font-semibold text-slate-700"
-          >
-            Full name *
-          </label>
-          <input
-            id="consultation-name"
-            name="name"
-            type="text"
-            autoComplete="name"
-            maxLength={100}
-            required
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-            placeholder="Your name"
-          />
+  return (
+    <>
+      <header className="fixed inset-x-0 top-0 z-[100] bg-[#DFF2FF]/95 backdrop-blur-sm">
+        {/* Top Ice-Blue Announcement Strip */}
+        <div className="border-b border-sky-200/80 bg-[#DFF2FF] px-4 py-1 text-center text-xs font-semibold text-sky-900">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1">
+            <span>Enterprise AI &amp; Cloud Solutions</span>
+            <span className="hidden text-sky-400 sm:inline">|</span>
+            <button
+              type="button"
+              onClick={openConsultationModal}
+              className="text-[#0369A1] underline decoration-sky-500/60 underline-offset-2 transition hover:text-[#F26522]"
+            >
+              Book Free Enterprise Consultation
+            </button>
+            <span className="hidden text-sky-400 md:inline">|</span>
+            <span className="hidden md:inline">Serving India &amp; GCC</span>
+          </div>
         </div>
 
-        <div>
-          <label
-            htmlFor="consultation-email"
-            className="mb-1.5 block text-sm font-semibold text-slate-700"
-          >
-            Email address *
-          </label>
-          <input
-            id="consultation-email"
-            name="email"
-            type="email"
-            autoComplete="email"
-            maxLength={254}
-            required
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-            placeholder="you@company.com"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="consultation-phone"
-            className="mb-1.5 block text-sm font-semibold text-slate-700"
-          >
-            Phone number (optional)
-          </label>
-          <input
-            id="consultation-phone"
-            name="phone"
-            type="tel"
-            autoComplete="tel"
-            maxLength={30}
-            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-            placeholder="Your phone number"
-          />
-        </div>
-
-        <div>
-          <label
-            htmlFor="consultation-service"
-            className="mb-1.5 block text-sm font-semibold text-slate-700"
-          >
-            Service required *
-          </label>
-          <select
-            id="consultation-service"
-            name="service"
-            required
-            defaultValue=""
-            className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-          >
-            <option value="" disabled>
-              Select a service
-            </option>
-            <option value="AI and Machine Learning">
-              AI and Machine Learning
-            </option>
-            <option value="Enterprise Software">
-              Enterprise Software
-            </option>
-            <option value="Web Development">
-              Web Development
-            </option>
-            <option value="Training Programs">
-              Training Programs
-            </option>
-            <option value="Research Collaboration">
-              Research Collaboration
-            </option>
-            <option value="Other">Other</option>
-          </select>
-        </div>
-
-        <div>
-          <label
-            htmlFor="consultation-message"
-            className="mb-1.5 block text-sm font-semibold text-slate-700"
-          >
-            Project details *
-          </label>
-          <textarea
-            id="consultation-message"
-            name="message"
-            rows={4}
-            maxLength={3000}
-            required
-            className="w-full resize-y rounded-xl border border-slate-200 px-4 py-3 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100"
-            placeholder="Briefly describe your requirements..."
-          />
-        </div>
-
-        {consultationStatus.message && (
-          <p
-            role={
-              consultationStatus.type === "error"
-                ? "alert"
-                : "status"
-            }
-            className={`rounded-xl px-4 py-3 text-sm ${
-              consultationStatus.type === "success"
-                ? "border border-green-200 bg-green-50 text-green-800"
-                : "border border-red-200 bg-red-50 text-red-800"
+        {/* Floating Clean Light Header Bar */}
+        <div className="mx-auto max-w-6xl px-4 pt-1 pb-1 sm:px-6 lg:px-8">
+          <div
+            className={`flex h-[68px] items-center justify-between rounded-2xl border px-4 transition-all duration-300 sm:px-6 ${
+              scrolled
+                ? "border-slate-200/90 bg-white/95 shadow-[0_12px_32px_rgba(15,23,42,0.10)] backdrop-blur-xl"
+                : "border-slate-200/70 bg-[#F8FAFC]/95 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-md"
             }`}
           >
-            {consultationStatus.message}
-          </p>
+            {/* Brand Logo */}
+            <Link
+              to="/"
+              aria-label="Webhead Technologies Home"
+              className="flex items-center"
+            >
+              <img
+                src={logo}
+                alt="Webhead Technologies"
+                className="h-10 w-auto select-none object-contain sm:h-11"
+              />
+            </Link>
+
+            {/* Desktop Links */}
+            <nav
+              aria-label="Primary Navigation"
+              className="hidden items-center gap-1 lg:flex"
+            >
+              {navLinks.map((item) => {
+                const isActive = location.pathname === item.path;
+                return (
+                  <NavLink
+                    key={item.name}
+                    to={item.path}
+                    className={`rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors ${
+                      isActive
+                        ? "bg-orange-50 text-[#F26522]"
+                        : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                    }`}
+                  >
+                    {item.name}
+                  </NavLink>
+                );
+              })}
+            </nav>
+
+            {/* Right: Phone + Vibrant Orange Pill CTA */}
+            <div className="hidden items-center gap-4 lg:flex">
+              <a
+                href="tel:+919103554208"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition hover:text-[#F26522]"
+              >
+                <FaPhoneAlt className="text-[11px] text-[#F26522]" />
+                +91 91035 54208
+              </a>
+
+              <button
+                type="button"
+                onClick={openConsultationModal}
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#F26522] to-[#EA580C] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(242,101,34,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(242,101,34,0.45)]"
+              >
+                Consult Now
+                <FaArrowRight className="text-[11px]" />
+              </button>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              type="button"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? "Close menu" : "Open menu"}
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-xl text-slate-800 hover:border-[#F26522] hover:text-[#F26522] lg:hidden"
+            >
+              {mobileOpen ? <HiOutlineX /> : <HiOutlineMenu />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Drawer */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setMobileOpen(false)}
+              className="fixed inset-0 z-[130] bg-slate-900/50 backdrop-blur-sm lg:hidden"
+            />
+            <motion.aside
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
+              className="fixed right-0 top-0 z-[140] flex h-dvh w-[310px] max-w-[88vw] flex-col bg-white shadow-2xl lg:hidden"
+            >
+              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+                <img
+                  src={logo}
+                  alt="Webhead Technologies"
+                  className="h-9 w-auto object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="rounded-lg p-1.5 text-xl text-slate-600 hover:bg-slate-100"
+                >
+                  <HiOutlineX />
+                </button>
+              </div>
+
+              <nav className="flex flex-col gap-1 px-4 py-5">
+                {navLinks.map((item) => {
+                  const isActive = location.pathname === item.path;
+                  return (
+                    <NavLink
+                      key={item.name}
+                      to={item.path}
+                      onClick={() => setMobileOpen(false)}
+                      className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
+                        isActive
+                          ? "bg-orange-50 text-[#F26522]"
+                          : "text-slate-700 hover:bg-slate-50"
+                      }`}
+                    >
+                      {item.name}
+                    </NavLink>
+                  );
+                })}
+              </nav>
+
+              <div className="mt-auto border-t border-slate-200 p-5">
+                <button
+                  type="button"
+                  onClick={openConsultationModal}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F26522] to-[#EA580C] py-3 text-sm font-semibold text-white shadow-md"
+                >
+                  Schedule Consultation
+                  <FaArrowRight className="text-xs" />
+                </button>
+              </div>
+            </motion.aside>
+          </>
         )}
+      </AnimatePresence>
 
-        <button
-          type="submit"
-          disabled={consultationSubmitting}
-          className="flex w-full items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-[#003A99] to-[#0A4CC9] px-5 py-4 font-semibold text-white shadow-lg transition hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {consultationSubmitting
-            ? "Sending Request..."
-            : "Request Consultation"}
-          {!consultationSubmitting && <FaArrowRight />}
-        </button>
+      {/* Consultation Modal Portal */}
+      {consultationOpen &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[200] flex items-start justify-center overflow-y-auto bg-slate-950/60 p-3 backdrop-blur-sm sm:items-center sm:p-5"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setConsultationOpen(false);
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 16, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              className="relative my-auto max-h-[calc(100dvh-24px)] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="consultation-title"
+            >
+              <button
+                type="button"
+                onClick={() => setConsultationOpen(false)}
+                className="absolute right-4 top-4 rounded-lg p-1.5 text-xl text-slate-500 hover:bg-slate-100"
+                aria-label="Close consultation form"
+              >
+                <HiOutlineX />
+              </button>
 
-        <p className="text-center text-xs leading-5 text-slate-500">
-          Your details will be used to respond to your consultation request.
-        </p>
-      </form>
-    </motion.div>
-  </div>
-, document.body)}
+              <span className="inline-flex rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#F26522]">
+                Let&apos;s Talk
+              </span>
 
-{/* Premium Bottom Accent */}
+              <h2
+                id="consultation-title"
+                className="font-display mt-3 text-2xl font-bold text-slate-900"
+              >
+                Schedule a Consultation
+              </h2>
 
-<div
-  className="
-    absolute
-    bottom-0
-    left-10
-    right-10
-    h-[2px]
-    rounded-full
-    bg-gradient-to-r
-    from-transparent
-    via-[#C8A44D]
-    to-transparent
-    opacity-70
-  "
-/>
-</motion.div>
-</div>
-</header>
+              <p className="mt-1 text-sm text-slate-600">
+                Tell us about your requirements and our team will respond within
+                one business day.
+              </p>
+
+              <form
+                className="mt-5 space-y-4"
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget;
+                  const formData = new FormData(form);
+                  setConsultationStatus({ type: "", message: "" });
+                  setConsultationSubmitting(true);
+
+                  try {
+                    const response = await fetch("/api/consultation", {
+                      method: "POST",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(
+                        Object.fromEntries(formData.entries())
+                      ),
+                    });
+                    const result = await response.json().catch(() => ({}));
+                    if (!response.ok) {
+                      throw new Error(
+                        result.message || "Unable to send your request."
+                      );
+                    }
+                    setConsultationStatus({
+                      type: "success",
+                      message:
+                        "Thank you! Your consultation request has been sent.",
+                    });
+                    form.reset();
+                  } catch (error) {
+                    setConsultationStatus({
+                      type: "error",
+                      message:
+                        error.message ||
+                        "Something went wrong. Please try again.",
+                    });
+                  } finally {
+                    setConsultationSubmitting(false);
+                  }
+                }}
+              >
+                {/* Honeypot field for bot filtering */}
+                <div className="absolute -left-[10000px]" aria-hidden="true">
+                  <label htmlFor="consultation-website">
+                    Leave this field empty
+                  </label>
+                  <input
+                    id="consultation-website"
+                    name="website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="consultation-name"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Full name *
+                  </label>
+                  <input
+                    id="consultation-name"
+                    name="name"
+                    type="text"
+                    required
+                    maxLength={100}
+                    className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#F26522] focus:ring-2 focus:ring-orange-100"
+                    placeholder="Your name"
+                  />
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label
+                      htmlFor="consultation-email"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Email address *
+                    </label>
+                    <input
+                      id="consultation-email"
+                      name="email"
+                      type="email"
+                      required
+                      maxLength={254}
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#F26522] focus:ring-2 focus:ring-orange-100"
+                      placeholder="you@company.com"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="consultation-phone"
+                      className="mb-1 block text-xs font-semibold text-slate-700"
+                    >
+                      Phone (optional)
+                    </label>
+                    <input
+                      id="consultation-phone"
+                      name="phone"
+                      type="tel"
+                      maxLength={30}
+                      className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#F26522] focus:ring-2 focus:ring-orange-100"
+                      placeholder="+91 ..."
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="consultation-service"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Service required *
+                  </label>
+                  <select
+                    id="consultation-service"
+                    name="service"
+                    required
+                    defaultValue=""
+                    className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#F26522] focus:ring-2 focus:ring-orange-100"
+                  >
+                    <option value="" disabled>
+                      Select a service
+                    </option>
+                    <option value="AI and Machine Learning">
+                      AI and Machine Learning
+                    </option>
+                    <option value="Enterprise Software">
+                      Enterprise Software
+                    </option>
+                    <option value="Web Development">Web Development</option>
+                    <option value="Training Programs">Training Programs</option>
+                    <option value="Research Collaboration">
+                      Research Collaboration
+                    </option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="consultation-message"
+                    className="mb-1 block text-xs font-semibold text-slate-700"
+                  >
+                    Project details *
+                  </label>
+                  <textarea
+                    id="consultation-message"
+                    name="message"
+                    rows={4}
+                    required
+                    minLength={10}
+                    maxLength={3000}
+                    className="w-full resize-y rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#F26522] focus:ring-2 focus:ring-orange-100"
+                    placeholder="Briefly describe your requirements (at least 10 characters)..."
+                  />
+                </div>
+
+                {consultationStatus.message && (
+                  <p
+                    role={
+                      consultationStatus.type === "error" ? "alert" : "status"
+                    }
+                    className={`rounded-xl px-4 py-3 text-sm ${
+                      consultationStatus.type === "success"
+                        ? "border border-green-200 bg-green-50 text-green-800"
+                        : "border border-red-200 bg-red-50 text-red-800"
+                    }`}
+                  >
+                    {consultationStatus.message}
+                  </p>
+                )}
+
+                <button
+                  type="submit"
+                  disabled={consultationSubmitting}
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#F26522] to-[#EA580C] px-5 py-3 text-sm font-semibold text-white shadow-md transition hover:opacity-95 disabled:opacity-60"
+                >
+                  {consultationSubmitting
+                    ? "Sending Request..."
+                    : "Request Consultation"}
+                  {!consultationSubmitting && <FaArrowRight className="text-xs" />}
+                </button>
+              </form>
+            </motion.div>
+          </div>,
+          document.body
+        )}
+    </>
   );
-
 };
 
 export default Navbar;

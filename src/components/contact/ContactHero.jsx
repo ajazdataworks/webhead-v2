@@ -1,130 +1,96 @@
 import { motion } from "framer-motion";
-import { FaArrowRight } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import { FaArrowRight, FaFlask, FaGlobeAsia } from "react-icons/fa";
+import Container from "../common/Container";
 
 const ContactHero = () => {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-slate-50 via-white to-blue-50 pt-40 pb-28">
+    <section className="relative overflow-hidden border-b border-slate-200/90 bg-gradient-to-br from-[#E3F1FF] via-[#F8FAFC] to-[#FFF3EB] pb-10 lg:pb-12">
+      {/* Subtle Ambient Glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-sky-300/35 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-20 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-[#F26522]/20 blur-3xl"
+      />
 
-      {/* Background Glow */}
-
-      <div className="absolute -top-32 -left-32 h-80 w-80 rounded-full bg-blue-500/10 blur-[120px]" />
-
-      <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[#C8A44D]/10 blur-[120px]" />
-
-      <div className="relative mx-auto max-w-[1450px] px-6 lg:px-10">
-
+      <Container className="relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="mx-auto max-w-4xl text-center"
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease: "easeOut" }}
+          className="relative mx-auto max-w-4xl overflow-hidden rounded-3xl border-2 border-slate-300/90 bg-white/95 px-6 py-7 text-center shadow-[0_16px_42px_rgba(15,23,42,0.08)] sm:px-10 lg:py-8"
         >
+          {/* Top Accent Bar */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0369A1] via-[#F26522] to-[#C81E2B]"
+          />
 
-          <span
-            className="
-              inline-flex
-              items-center
-              rounded-full
-              border
-              border-blue-200
-              bg-blue-50
-              px-5
-              py-2
-              text-sm
-              font-semibold
-              uppercase
-              tracking-[0.2em]
-              text-blue-700
-            "
-          >
-            Contact Us
-          </span>
+          {/* Badges */}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-sky-300 bg-[#DFF2FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0369A1]">
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[#F26522]"
+              />
+              Contact Us
+            </span>
 
-          <h1
-            className="
-              mt-8
-              text-5xl
-              font-black
-              leading-tight
-              tracking-[-0.03em]
-              text-slate-900
-              lg:text-7xl
-            "
-          >
-            Let's Build the
-            <span className="block text-blue-700">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#C81E2B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-xs">
+              <FaGlobeAsia className="text-[9px]" />
+              India &amp; GCC
+            </span>
+          </div>
+
+          {/* Heading */}
+          <h1 className="font-display mt-3.5 text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-slate-900 sm:text-4xl lg:text-[46px]">
+            Let&apos;s Build the{" "}
+            <span className="bg-gradient-to-r from-[#F26522] via-[#EA580C] to-[#C81E2B] bg-clip-text text-transparent">
               Future Together
             </span>
           </h1>
 
-          <p
-            className="
-              mx-auto
-              mt-8
-              max-w-3xl
-              text-lg
-              leading-8
-              text-slate-600
-            "
-          >
-            Whether you're looking for AI solutions, enterprise software,
-            research collaboration, or professional training, our team is
-            ready to help transform your ideas into reality.
+          {/* Description */}
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-[15px] sm:leading-7">
+            Whether you&apos;re looking for AI solutions, enterprise software,
+            research paper &amp; deep learning collaboration, or professional
+            training, our team is ready to help transform your ideas into
+            reality.
           </p>
 
-          <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
+          {/* Actions */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                window.dispatchEvent(new Event("open-consultation"))
+              }
+              className="group inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#F26522] to-[#EA580C] px-6 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_rgba(242,101,34,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_26px_rgba(242,101,34,0.42)]"
+            >
+              <span>Schedule Consultation</span>
+              <FaArrowRight className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
 
             <Link
               to="/solutions"
-              className="
-                inline-flex
-                items-center
-                gap-3
-                rounded-2xl
-                bg-gradient-to-r
-                from-[#003A99]
-                to-[#0A4CC9]
-                px-8
-                py-4
-                font-semibold
-                text-white
-                shadow-xl
-                transition
-                hover:scale-105
-              "
+              className="inline-flex items-center gap-2 rounded-full border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0369A1] hover:text-[#0369A1]"
             >
-              Explore Solutions
-              <FaArrowRight />
+              <span>Explore Solutions</span>
             </Link>
 
             <Link
-              to="/about"
-              className="
-                inline-flex
-                items-center
-                rounded-2xl
-                border
-                border-slate-300
-                px-8
-                py-4
-                font-semibold
-                text-slate-700
-                transition
-                hover:border-blue-600
-                hover:text-blue-700
-              "
+              to="/research"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-sky-200 bg-[#DFF2FF]/70 px-5 py-2.5 text-sm font-semibold text-[#0369A1] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0369A1] hover:bg-[#DFF2FF]"
             >
-              Learn More
+              <FaFlask className="text-xs text-[#F26522]" />
+              <span>AI Research</span>
             </Link>
-
           </div>
-
         </motion.div>
-
-      </div>
-
+      </Container>
     </section>
   );
 };

@@ -6,283 +6,195 @@ import {
   FaEnvelope,
   FaMapMarkerAlt,
 } from "react-icons/fa";
+import Container from "../common/Container";
+
+const offices = [
+  {
+    badge: "South India Office",
+    lines: [
+      "Webhead Technologies",
+      "Bazaar Ghat Road,",
+      "Nampally,",
+      "Hyderabad - 500001",
+      "Telangana, India",
+    ],
+    tone: "border-orange-300 bg-orange-50 text-[#F26522]",
+  },
+  {
+    badge: "North India Office",
+    lines: [
+      "Webhead Technologies",
+      "Kawoosa Plaza,",
+      "Nowhatta Chowk,",
+      "Srinagar - 190002",
+      "Jammu & Kashmir, India",
+    ],
+    tone: "border-sky-300 bg-[#DFF2FF] text-[#0369A1]",
+  },
+];
+
+const phones = [
+  { label: "+91 9103554208", href: "tel:+919103554208" },
+  { label: "+974 5504 3779", href: "tel:+97455043779" },
+  { label: "+91 60069 01165", href: "tel:+916006901165" },
+];
+
+const emails = [
+  { label: "info@webhead.co.in", href: "mailto:info@webhead.co.in" },
+  { label: "jobs@webhead.co.in", href: "mailto:jobs@webhead.co.in" },
+  { label: "enquiry@webhead.co.in", href: "mailto:enquiry@webhead.co.in" },
+];
 
 const ContactCTA = () => {
   return (
-    <section className="relative overflow-hidden bg-slate-900 py-24">
+    <section className="relative overflow-hidden border-t border-slate-200/90 bg-gradient-to-br from-[#E3F1FF] via-[#F8FAFC] to-[#FFF3EB] py-12 lg:py-16">
+      {/* Subtle Ambient Glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-sky-300/35 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -bottom-24 h-72 w-72 rounded-full bg-[#F26522]/20 blur-3xl"
+      />
 
-      {/* Background Glow */}
-
-      <div className="absolute -top-24 -left-24 h-80 w-80 rounded-full bg-blue-600/20 blur-[120px]" />
-
-      <div className="absolute -bottom-24 -right-24 h-80 w-80 rounded-full bg-[#C8A44D]/15 blur-[120px]" />
-
-      <div className="relative mx-auto max-w-[1450px] px-6 lg:px-10">
-
+      <Container className="relative z-10">
         <motion.div
-          initial={{ opacity: 0, y: 35 }}
+          initial={{ opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="
-            rounded-[36px]
-            border
-            border-white/10
-            bg-white/5
-            p-10
-            backdrop-blur-xl
-            lg:p-16
-          "
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className="relative overflow-hidden rounded-3xl border-2 border-slate-300/90 bg-white px-6 py-8 shadow-[0_16px_42px_rgba(15,23,42,0.08)] sm:px-9 lg:px-12 lg:py-10"
         >
+          {/* Top Tri-Color Bar */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#0369A1] via-[#F26522] to-[#C81E2B]"
+          />
 
-          <div className="mx-auto max-w-5xl text-center">
+          <div className="mx-auto max-w-4xl text-center">
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full border border-sky-300 bg-[#DFF2FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0369A1]">
+                <span
+                  aria-hidden="true"
+                  className="h-1.5 w-1.5 rounded-full bg-[#F26522]"
+                />
+                Contact Webhead Technologies
+              </span>
+              <span className="inline-flex rounded-full bg-[#C81E2B] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-xs">
+                India &amp; GCC
+              </span>
+            </div>
 
-            <span
-              className="
-                inline-flex
-                rounded-full
-                border
-                border-blue-400/30
-                bg-blue-500/10
-                px-5
-                py-2
-                text-sm
-                font-semibold
-                uppercase
-                tracking-[0.2em]
-                text-blue-300
-              "
-            >
-              Contact Webhead Technologies
-            </span>
-
-            <h2
-              className="
-                mt-8
-                text-4xl
-                font-black
-                leading-tight
-                text-white
-                lg:text-6xl
-              "
-            >
-              Let's Build Something
-              <span className="block text-[#C8A44D]">
+            <h2 className="font-display mt-4 text-3xl font-extrabold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl lg:text-5xl">
+              Let&apos;s Build Something{" "}
+              <span className="bg-gradient-to-r from-[#F26522] via-[#EA580C] to-[#C81E2B] bg-clip-text text-transparent">
                 Extraordinary Together
               </span>
             </h2>
 
-            <p
-              className="
-                mx-auto
-                mt-8
-                max-w-3xl
-                text-lg
-                leading-8
-                text-slate-300
-              "
-            >
+            <p className="mx-auto mt-3 max-w-3xl text-sm leading-6 text-slate-600 sm:text-[15px] sm:leading-7">
               Reach out to our team for AI solutions, enterprise software,
-              research collaboration, digital transformation and professional
-              training services.
+              research paper &amp; deep learning collaboration, digital
+              transformation, and professional training services.
             </p>
-
-            {/* Contact Information */}
-
-            <div className="mt-12 grid gap-8 text-left lg:grid-cols-2">
-
-              {/* Hyderabad Office */}
-
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-
-                <div className="flex items-center gap-3 text-[#C8A44D]">
-
-                  <FaMapMarkerAlt />
-
-                  <h3 className="text-lg font-bold">
-                    South India Office
-                  </h3>
-
-                </div>
-
-                <p className="mt-4 leading-7 text-slate-300">
-                  Webhead Technologies
-                  <br />
-                  Bazaar Ghat Road,
-                  <br />
-                  Nampally,
-                  <br />
-                  Hyderabad - 500001
-                  <br />
-                  Telangana, India
-                </p>
-
-              </div>
-
-              {/* Srinagar Office */}
-
-              <div className="rounded-2xl border border-white/10 bg-white/5 p-6">
-
-                <div className="flex items-center gap-3 text-[#C8A44D]">
-
-                  <FaMapMarkerAlt />
-
-                  <h3 className="text-lg font-bold">
-                    North India Office
-                  </h3>
-
-                </div>
-
-                <p className="mt-4 leading-7 text-slate-300">
-                  Webhead Technologies
-                  <br />
-                  Kawoosa Plaza,
-                  <br />
-                  Nowhatta Chowk,
-                  <br />
-                  Srinagar - 190002
-                  <br />
-                  Jammu & Kashmir, India
-                </p>
-
-              </div>
-
-            </div>
-
-            {/* Contact Details */}
-
-            <div className="mt-12 grid gap-8 text-left md:grid-cols-2">
-
-              <div>
-
-                <div className="mb-4 flex items-center gap-3 text-[#C8A44D]">
-
-                  <FaPhoneAlt />
-
-                  <h3 className="font-bold">
-                    Phone Numbers
-                  </h3>
-
-                </div>
-
-                <a
-                  href="tel:+919103554208"
-                  className="block text-slate-300 hover:text-white"
-                >
-                  +91 9103554208
-                </a>
-
-                <a
-                  href="tel:+97455043779"
-                  className="block mt-2 text-slate-300 hover:text-white"
-                >
-                  +974 5504 3779
-                </a>
-
-                <a
-                  href="tel:+916006901165"
-                  className="block mt-2 text-slate-300 hover:text-white"
-                >
-                  +91 60069 01165
-                </a>
-
-              </div>
-
-              <div>
-
-                <div className="mb-4 flex items-center gap-3 text-[#C8A44D]">
-
-                  <FaEnvelope />
-
-                  <h3 className="font-bold">
-                    Email Address
-                  </h3>
-
-                </div>
-
-                <a
-                  href="mailto:info@webhead.co.in"
-                  className="block text-slate-300 hover:text-white"
-                >
-                  info@webhead.co.in
-                </a>
-
-                <a
-                  href="mailto:jobs@webhead.co.in"
-                  className="block mt-2 text-slate-300 hover:text-white"
-                >
-                  jobs@webhead.co.in
-                </a>
-
-                <a
-                  href="mailto:enquiry@webhead.co.in"
-                  className="block mt-2 text-slate-300 hover:text-white"
-                >
-                  enquiry@webhead.co.in
-                </a>
-
-              </div>
-
-            </div>
-
-            {/* Buttons */}
-
-            <div className="mt-14 flex flex-col items-center justify-center gap-5 sm:flex-row">
-
-              <Link
-                to="/contact"
-                className="
-                  inline-flex
-                  items-center
-                  gap-3
-                  rounded-2xl
-                  bg-gradient-to-r
-                  from-[#003A99]
-                  to-[#0A4CC9]
-                  px-8
-                  py-4
-                  font-semibold
-                  text-white
-                  shadow-xl
-                  transition-all
-                  duration-300
-                  hover:-translate-y-1
-                  hover:shadow-2xl
-                "
-              >
-                Schedule Consultation
-                <FaArrowRight />
-              </Link>
-
-              <Link
-                to="/solutions"
-                className="
-                  inline-flex
-                  items-center
-                  rounded-2xl
-                  border
-                  border-white/20
-                  px-8
-                  py-4
-                  font-semibold
-                  text-white
-                  transition-all
-                  duration-300
-                  hover:border-[#C8A44D]
-                  hover:text-[#C8A44D]
-                "
-              >
-                Explore Solutions
-              </Link>
-
-            </div>
-
           </div>
 
+          {/* Offices */}
+          <div className="mt-8 grid gap-5 lg:grid-cols-2">
+            {offices.map((office) => (
+              <div
+                key={office.badge}
+                className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-xl border text-sm ${office.tone}`}
+                  >
+                    <FaMapMarkerAlt />
+                  </span>
+                  <h3 className="font-display text-base font-bold text-slate-900">
+                    {office.badge}
+                  </h3>
+                </div>
+
+                <p className="mt-3 text-sm leading-6 text-slate-600">
+                  {office.lines.map((line, i) => (
+                    <span key={line}>
+                      {line}
+                      {i < office.lines.length - 1 && <br />}
+                    </span>
+                  ))}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          {/* Phones & Emails */}
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5">
+              <div className="flex items-center gap-2.5 text-sm font-bold text-slate-900">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-300 bg-[#DFF2FF] text-xs text-[#0369A1]">
+                  <FaPhoneAlt />
+                </span>
+                <span>Phone Numbers</span>
+              </div>
+
+              <div className="mt-3 space-y-1.5 text-sm">
+                {phones.map((phone) => (
+                  <a
+                    key={phone.href}
+                    href={phone.href}
+                    className="block font-medium text-slate-700 transition hover:text-[#F26522]"
+                  >
+                    {phone.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-5">
+              <div className="flex items-center gap-2.5 text-sm font-bold text-slate-900">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-orange-300 bg-orange-50 text-xs text-[#F26522]">
+                  <FaEnvelope />
+                </span>
+                <span>Email Addresses</span>
+              </div>
+
+              <div className="mt-3 space-y-1.5 text-sm">
+                {emails.map((mail) => (
+                  <a
+                    key={mail.href}
+                    href={mail.href}
+                    className="block font-medium text-slate-700 transition hover:text-[#0369A1]"
+                  >
+                    {mail.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="mt-8 flex flex-col items-center justify-center gap-3.5 sm:flex-row">
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new Event("open-consultation"))}
+              className="group inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#F26522] to-[#EA580C] px-7 py-3 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(242,101,34,0.32)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(242,101,34,0.44)] sm:w-auto"
+            >
+              <span>Schedule Consultation</span>
+              <FaArrowRight className="text-xs transition-transform duration-200 group-hover:translate-x-1" />
+            </button>
+
+            <Link
+              to="/solutions"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full border-2 border-slate-300 bg-[#F8FAFC] px-7 py-3 text-sm font-semibold text-slate-800 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0369A1] hover:bg-white hover:text-[#0369A1] sm:w-auto"
+            >
+              <span>Explore Solutions</span>
+            </Link>
+          </div>
         </motion.div>
-
-      </div>
-
+      </Container>
     </section>
   );
 };

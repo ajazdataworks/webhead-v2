@@ -1,249 +1,82 @@
+import { motion } from "framer-motion";
 import Container from "../common/Container";
-import SectionBackground from "../ui/SectionBackground";
-import SectionDivider from "../ui/SectionDivider";
-import SectionHeading from "../common/SectionHeading";
-
-import FeaturedTestimonial from "./FeaturedTestimonial";
 import TestimonialCard from "./TestimonialCard";
 import testimonialsData from "./testimonialsData";
 
+const trustCategories = [
+  "Academic Institutions",
+  "Enterprise Organizations",
+  "Research Collaborations",
+  "Technology Professionals",
+];
+
 const Testimonials = () => {
-  const featured = testimonialsData.find(
-    (item) => item.featured
-  );
-
-  const testimonials = testimonialsData.filter(
-    (item) => !item.featured
-  );
-
   return (
-    <SectionBackground>
+    <section
+      id="testimonials"
+      className="relative overflow-hidden border-t border-slate-200/80 bg-gradient-to-b from-[#EEF2F7] via-[#F8FAFC] to-[#EEF2F7] py-16 lg:py-20"
+    >
+      {/* Subtle Ambient Accents */}
+      <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-sky-200/45 blur-3xl" />
+      <div className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-orange-200/40 blur-3xl" />
 
-      <section
-        className="
-          relative
-          overflow-hidden
-          bg-gradient-to-br
-          from-[#081528]
-          via-[#0F2D67]
-          to-[#081528]
-          py-20
-          lg:py-28
-        "
-      >
+      <Container className="relative z-10">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+          className="mx-auto mb-10 max-w-2xl text-center lg:mb-12"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full border border-sky-300/80 bg-[#DFF2FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0369A1]">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#F26522]" />
+            Expert Success Stories
+          </span>
 
-        {/* Background Glow */}
+          <h2 className="font-display mt-3 text-3xl font-bold leading-[1.15] tracking-[-0.025em] text-slate-900 sm:text-4xl">
+            Trusted by{" "}
+            <span className="bg-gradient-to-r from-[#F26522] to-[#EA580C] bg-clip-text text-transparent">
+              Industry &amp; Academic Leaders
+            </span>
+          </h2>
 
-        <div className="absolute inset-0">
+          <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-[15px]">
+            Real experiences shared by researchers, enterprise leaders, academic
+            professionals, and technology experts collaborating with Webhead
+            Technologies.
+          </p>
+        </motion.div>
 
-          <div
-            className="
-              absolute
-              -left-40
-              top-0
-              h-[520px]
-              w-[520px]
-              rounded-full
-              bg-blue-500/15
-              blur-[170px]
-            "
-          />
-
-          <div
-            className="
-              absolute
-              right-0
-              bottom-0
-              h-[450px]
-              w-[450px]
-              rounded-full
-              bg-[#C8A44D]/10
-              blur-[170px]
-            "
-          />
-
-          <div
-            className="
-              absolute
-              left-1/2
-              top-1/2
-              h-72
-              w-72
-              -translate-x-1/2
-              -translate-y-1/2
-              rounded-full
-              bg-blue-400/5
-              blur-[150px]
-            "
-          />
-
+        {/* Symmetrical 3 x 2 Grid (All 6 Testimonials) */}
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {testimonialsData.map((testimonial, index) => (
+            <TestimonialCard
+              key={testimonial.id}
+              testimonial={testimonial}
+              index={index}
+            />
+          ))}
         </div>
 
-        <Container>
-
-          <SectionHeading
-            badge="CLIENT SUCCESS STORIES"
-            title="Trusted by"
-            highlight="Industry Leaders"
-            subtitle="Real experiences shared by researchers, enterprise leaders, academic professionals and technology experts who have collaborated with Webhead Technologies."
-            dark
-          />
-
-          <SectionDivider
-            width="sm"
-            icon
-            className="py-10"
-          />
-
-          {/* Featured Testimonial */}
-
-          <div
-            className="
-              mx-auto
-              max-w-6xl
-            "
-          >
-
-            <FeaturedTestimonial
-              testimonial={featured}
-            />
-
+        {/* Distinct Trust Strip */}
+        <div className="mt-10 rounded-2xl border border-slate-300/90 bg-white px-5 py-4 shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+          <div className="grid grid-cols-2 gap-3 text-center md:grid-cols-4">
+            {trustCategories.map((item) => (
+              <div
+                key={item}
+                className="flex items-center justify-center gap-2 rounded-xl border border-slate-200/80 bg-[#F8FAFC] px-3 py-2"
+              >
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#F26522]" />
+                <span className="text-xs font-semibold text-slate-700">
+                  {item}
+                </span>
+              </div>
+            ))}
           </div>
-
-          {/* Testimonials Grid */}
-
-        {/* Testimonials Grid */}
-
-<div
-  className="
-    mt-16
-    grid
-    gap-8
-    sm:grid-cols-2
-    xl:grid-cols-3
-  "
->
-
-  {testimonials.map((testimonial) => (
-
-    <TestimonialCard
-      key={testimonial.id}
-      testimonial={testimonial}
-    />
-
-  ))}
-
-</div>
-
-          
-          {/* Trust Strip */}
-
-          <div
-            className="
-              relative
-              mt-20
-              overflow-hidden
-              rounded-3xl
-              border
-              border-white/10
-              bg-white/5
-              px-8
-              py-8
-              backdrop-blur-xl
-            "
-          >
-
-            {/* Gold Glow */}
-
-            <div
-              className="
-                absolute
-                -right-16
-                -top-16
-                h-40
-                w-40
-                rounded-full
-                bg-[#C8A44D]/15
-                blur-[100px]
-              "
-            />
-
-            <div
-              className="
-                relative
-                grid
-                gap-8
-                text-center
-                md:grid-cols-4
-              "
-            >
-
-              {[
-                "Academic Institutions",
-                "Enterprise Organizations",
-                "Research Collaborations",
-                "Technology Professionals",
-              ].map((item) => (
-
-                <div
-                  key={item}
-                  className="
-                    flex
-                    items-center
-                    justify-center
-                    gap-3
-                  "
-                >
-
-                  <div
-                    className="
-                      h-3
-                      w-3
-                      rounded-full
-                      bg-[#F4D06F]
-                      shadow-[0_0_15px_rgba(244,208,111,.8)]
-                    "
-                  />
-
-                  <span
-                    className="
-                      font-semibold
-                      tracking-wide
-                      text-blue-100
-                    "
-                  >
-                    {item}
-                  </span>
-
-                </div>
-
-              ))}
-
-            </div>
-
-          </div>
-
-        </Container>
-
-        {/* Bottom Golden Divider */}
-
-        <div
-          className="
-            absolute
-            bottom-0
-            left-0
-            h-px
-            w-full
-            bg-gradient-to-r
-            from-transparent
-            via-[#C8A44D]
-            to-transparent
-          "
-        />
-
-      </section>
-
-    </SectionBackground>
+        </div>
+      </Container>
+    </section>
   );
 };
 

@@ -1,174 +1,85 @@
 import { motion } from "framer-motion";
 import { FaArrowRight } from "react-icons/fa";
 
-const IndustryCard = ({ industry, index }) => {
-  const Icon = industry.icon;
+const toneMap = [
+  {
+    icon: "border-orange-300 bg-orange-50 text-[#F26522] group-hover:bg-[#F26522] group-hover:text-white",
+    bar: "from-[#F26522] via-[#EA580C] to-[#C81E2B]",
+    dot: "bg-[#F26522]",
+  },
+  {
+    icon: "border-sky-300 bg-[#DFF2FF] text-[#0369A1] group-hover:bg-[#0369A1] group-hover:text-white",
+    bar: "from-[#0369A1] via-sky-500 to-blue-600",
+    dot: "bg-[#0369A1]",
+  },
+  {
+    icon: "border-rose-300 bg-rose-50 text-[#C81E2B] group-hover:bg-[#C81E2B] group-hover:text-white",
+    bar: "from-[#C81E2B] via-rose-500 to-[#F26522]",
+    dot: "bg-[#C81E2B]",
+  },
+];
+
+const IndustryCard = ({ industry, index = 0 }) => {
+  const Icon = industry?.icon;
+  const tone = toneMap[index % toneMap.length];
+  const isFeatured = Boolean(industry?.featured || index === 0);
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 35 }}
+      initial={{ opacity: 0, y: 12 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{
-        duration: 0.55,
-        delay: index * 0.06,
-      }}
-      whileHover={{
-        y: -10,
-      }}
-      className="group relative h-full"
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.3, delay: index * 0.03, ease: "easeOut" }}
+      whileHover={{ y: -3 }}
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.07)] transition-all duration-200 hover:shadow-[0_14px_32px_rgba(15,23,42,0.12)] ${
+        isFeatured
+          ? "border-[#C81E2B]"
+          : "border-slate-300 hover:border-[#0369A1]"
+      }`}
     >
-      <div
-        className="
-          relative
-          flex
-          h-full
-          flex-col
-          overflow-hidden
-          rounded-[30px]
-          border
-          border-slate-200
-          bg-white
-          p-8
-          shadow-[0_18px_45px_rgba(15,23,42,.08)]
-          transition-all
-          duration-500
-          hover:border-blue-300
-          hover:shadow-[0_35px_80px_rgba(37,99,235,.16)]
-        "
-      >
-        {/* Premium Background Glow */}
+      <div className={`h-1.5 w-full bg-gradient-to-r ${tone.bar}`} />
 
-        <div
-          className="
-            absolute
-            -right-20
-            -top-20
-            h-48
-            w-48
-            rounded-full
-            bg-blue-100/70
-            blur-3xl
-            opacity-0
-            transition-all
-            duration-500
-            group-hover:opacity-100
-          "
-        />
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-[#F8FAFC] px-5 py-3.5">
+        <div className="flex min-w-0 items-center gap-3">
+          {Icon && (
+            <div
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors duration-200 ${tone.icon}`}
+            >
+              <Icon className="text-base" />
+            </div>
+          )}
 
-        {/* Gold Accent */}
-
-        <div
-          className="
-            absolute
-            top-0
-            left-8
-            h-1
-            w-20
-            rounded-full
-            bg-gradient-to-r
-            from-[#1D4ED8]
-            to-[#C8A44D]
-            transition-all
-            duration-500
-            group-hover:w-32
-          "
-        />
-
-        {/* Icon */}
-
-        <div
-          className="
-            relative
-            z-10
-            flex
-            h-18
-            w-18
-            items-center
-            justify-center
-            rounded-3xl
-            bg-gradient-to-br
-            from-blue-50
-            via-white
-            to-blue-100
-            text-[34px]
-            text-blue-700
-            shadow-[0_15px_35px_rgba(29,78,216,.18)]
-            transition-all
-            duration-300
-            group-hover:scale-110
-            group-hover:-rotate-6
-            group-hover:bg-blue-700
-            group-hover:text-white
-          "
-        >
-          <Icon />
+          <h3 className="font-display text-[15px] font-bold leading-snug text-slate-900">
+            {industry?.title || industry?.name}
+          </h3>
         </div>
 
-        {/* Title */}
+        {isFeatured && (
+          <span className="shrink-0 rounded-md bg-[#C81E2B] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+            Priority
+          </span>
+        )}
+      </div>
 
-        <h3
-          className="
-            mt-8
-            text-[30px]
-            font-bold
-            leading-tight
-            tracking-[-0.03em]
-            text-slate-900
-          "
-        >
-          {industry.title}
-        </h3>
-
-        {/* Description */}
-
-        <p
-          className="
-            mt-5
-            flex-grow
-            text-[16px]
-            leading-8
-            text-slate-600
-          "
-        >
-          {industry.description}
+      <div className="flex-grow px-5 py-4">
+        <p className="text-[13.5px] leading-6 text-slate-600">
+          {industry?.description}
         </p>
+      </div>
 
-        {/* Divider */}
+      <div className="flex items-center justify-between border-t border-slate-200 bg-[#F8FAFC]/80 px-5 py-2.5">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("open-consultation"))}
+          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#0369A1] transition-colors group-hover:text-[#F26522]"
+        >
+          <span>Explore Use Cases</span>
+          <FaArrowRight className="text-[10px] transition-transform duration-200 group-hover:translate-x-1" />
+        </button>
 
-        <div className="mt-8 border-t border-slate-100 pt-6">
-
-          <button
-            className="
-              flex
-              items-center
-              gap-3
-              font-semibold
-              tracking-wide
-              text-blue-700
-              transition-all
-              duration-300
-              group-hover:gap-5
-            "
-          >
-            Explore Solutions
-
-            <FaArrowRight />
-          </button>
-
-        </div>
-
-        {/* Inner Border */}
-
-        <div
-          className="
-            pointer-events-none
-            absolute
-            inset-[1px]
-            rounded-[29px]
-            border
-            border-white/70
-          "
+        <span
+          aria-hidden="true"
+          className={`h-2.5 w-2.5 rounded-full ${tone.dot}`}
         />
       </div>
     </motion.article>

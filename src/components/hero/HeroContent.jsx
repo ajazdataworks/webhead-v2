@@ -1,146 +1,79 @@
 import { motion } from "framer-motion";
-import { FaArrowRight } from "react-icons/fa";
+import { FaArrowRight, FaCheckCircle } from "react-icons/fa";
 
 const HeroContent = () => {
+  const scrollToServices = () => {
+    const el = document.getElementById("services");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+
   return (
     <motion.div
-      initial={{ opacity: 0, x: -40 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.8 }}
-      className="max-w-[620px]"
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, ease: "easeOut" }}
+      className="max-w-xl"
     >
-      {/* Premium Badge */}
-
-     <div
-  className="
-    inline-flex
-    items-center
-    rounded-full
-    border
-    border-[#4F7DFF]/40
-    bg-white/10
-    backdrop-blur-xl
-    px-7
-    py-3
-    text-[11px]
-    font-semibold
-    uppercase
-    tracking-[0.22em]
-    text-[#E9EEF8]
-    shadow-[0_10px_40px_rgba(37,99,235,.18)]
-  "
->
-        AI • CLOUD • CYBERSECURITY • WORKFORCE • EDUCATION • RESEARCH
+      {/* Eyebrow Badge */}
+      <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-[#DFF2FF]/70 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0369A1]">
+        <span className="h-2 w-2 rounded-full bg-[#F26522]" />
+        AI • Cloud • Cybersecurity • Education • Research
       </div>
 
-      {/* Heading */}
-
-     <h1
-  className="
-    mt-8
-    text-[58px]
-    font-black
-    leading-[0.95]
-    lg:text-[82px]
-   bg-gradient-to-b
-  from-[#FFF9DD]
-  via-[#F4D06F]
-  to-[#C8A44D]
-    bg-clip-text
-    text-transparent
-    drop-shadow-[0_0_20px_rgba(244,208,111,.25)]
-  "
->
-        Empowering
-        <br />
-        Organizations
-        <br />
-        Through
-        <br />
-
-       <span className="text-white">
-          Technology,
-          <br />
-          Talent &
-          <br />
-          Innovation
+      {/* Main Heading */}
+      <h1 className="font-display mt-5 text-3xl font-extrabold leading-[1.12] tracking-[-0.03em] text-slate-900 sm:text-4xl lg:text-[46px]">
+        Empowering Organizations Through{" "}
+        <span className="bg-gradient-to-r from-[#F26522] to-[#EA580C] bg-clip-text text-transparent">
+          Technology, Talent &amp; Innovation
         </span>
       </h1>
 
-      {/* Description */}
-
-      <p
-        className="
-          mt-8
-          max-w-[560px]
-          text-lg
-          leading-8
-          text-slate-100/90
-        "
-      >
-        Helping organizations across India and the GCC transform
-        through Artificial Intelligence, Enterprise Software,
-        Cloud Computing, Cybersecurity, Workforce Solutions,
-        Professional Education and Applied Research.
+      {/* Subtitle */}
+      <p className="mt-4 text-[15px] leading-7 text-slate-600 sm:text-base">
+        Helping enterprises, universities, and institutions across India and the
+        GCC transform through Artificial Intelligence, Enterprise Software,
+        Cloud Computing, Cybersecurity, Workforce Solutions, and Applied
+        Research.
       </p>
 
-     
-{/* CTA Buttons */}
-<div className="mt-10 flex flex-wrap gap-5">
-  <motion.button
-    type="button"
-    onClick={() =>
-      window.dispatchEvent(new Event("open-consultation"))
-    }
-    whileHover={{ scale: 1.05, y: -2 }}
-    whileTap={{ scale: 0.98 }}
-    className="
-      rounded-xl
-      bg-blue-700
-      px-8
-      py-4
-      font-semibold
-      text-white
-      shadow-lg
-      transition-all
-      hover:bg-blue-800
-    "
-  >
-    Schedule Consultation
-  </motion.button>
+      {/* Action Buttons */}
+      <div className="mt-7 flex flex-wrap items-center gap-3.5">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("open-consultation"))}
+          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#F26522] to-[#EA580C] px-6 py-3 text-sm font-semibold text-white shadow-[0_8px_22px_rgba(242,101,34,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(242,101,34,0.45)]"
+        >
+          Schedule Consultation
+          <FaArrowRight className="text-xs" />
+        </button>
 
-  <motion.button
-    type="button"
-    onClick={() =>
-      document.getElementById("services")?.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      })
-    }
-    whileHover={{ scale: 1.05, y: -2 }}
-    whileTap={{ scale: 0.98 }}
-    className="
-      flex
-      items-center
-      gap-3
-      rounded-xl
-      border
-      border-slate-300
-      bg-white
-      px-8
-      py-4
-      font-semibold
-      text-slate-700
-      transition-all
-      hover:border-blue-600
-      hover:text-blue-700
-    "
-  >
-    Explore Solutions
-    <FaArrowRight />
-  </motion.button>
-</div>
+        <button
+          type="button"
+          onClick={scrollToServices}
+          className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-slate-800 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#0369A1] hover:text-[#0369A1]"
+        >
+          Explore Solutions
+          <FaArrowRight className="text-xs" />
+        </button>
+      </div>
 
+      {/* Quick Trust Highlights */}
+      <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-slate-600">
+        <span className="inline-flex items-center gap-1.5">
+          <FaCheckCircle className="text-[#F26522]" />
+          250+ Enterprise Clients
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <FaCheckCircle className="text-[#0369A1]" />
+          India &amp; GCC Delivery
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <FaCheckCircle className="text-emerald-600" />
+          10K+ Professionals Trained
+        </span>
+      </div>
     </motion.div>
   );
 };

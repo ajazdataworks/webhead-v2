@@ -1,187 +1,98 @@
 import { motion } from "framer-motion";
 import { FaArrowRight } from "react-icons/fa";
 
+const defaultTone = {
+  icon: "border-sky-300 bg-[#DFF2FF] text-[#0369A1] group-hover:bg-[#0369A1] group-hover:text-white",
+  bar: "from-[#0369A1] via-[#F26522] to-[#C81E2B]",
+  dot: "bg-[#F26522]",
+};
+
 const DomainCard = ({
   icon,
   title,
   description,
   skills = [],
+  featured = false,
+  badge = "Flagship",
+  tone = defaultTone,
+  index = 0,
 }) => {
+  const IconComponent = typeof icon === "function" ? icon : null;
+  const resolvedTone = { ...defaultTone, ...tone };
+
   return (
     <motion.article
-      whileHover={{
-        y: -10,
-      }}
-      transition={{
-        duration: 0.3,
-      }}
-      className="group relative h-full"
+      whileHover={{ y: -3 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.07)] transition-all duration-200 hover:shadow-[0_14px_32px_rgba(15,23,42,0.12)] ${
+        featured
+          ? "border-[#C81E2B]"
+          : "border-slate-300 hover:border-[#0369A1]"
+      }`}
     >
+      {/* Top Accent Strip */}
       <div
-        className="
-          relative
-          flex
-          h-full
-          flex-col
-          overflow-hidden
-          rounded-[30px]
-          border
-          border-white/70
-          bg-white/90
-          p-8
-          shadow-[0_20px_55px_rgba(15,23,42,.08)]
-          backdrop-blur-xl
-          transition-all
-          duration-300
-          hover:border-blue-300
-          hover:shadow-[0_35px_75px_rgba(29,78,216,.18)]
-        "
-      >
+        aria-hidden="true"
+        className={`h-1.5 w-full bg-gradient-to-r ${resolvedTone.bar}`}
+      />
 
-        {/* Top Accent */}
+      {/* Card Header */}
+      <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-[#F8FAFC] px-5 py-3.5">
+        <div className="flex min-w-0 items-center gap-3">
+          <div
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-base transition-colors duration-200 ${resolvedTone.icon}`}
+          >
+            {IconComponent ? <IconComponent /> : icon}
+          </div>
 
-        <div
-          className="
-            absolute
-            left-8
-            top-0
-            h-1
-            w-16
-            rounded-full
-            bg-gradient-to-r
-            from-[#1D4ED8]
-            to-[#C8A44D]
-            transition-all
-            duration-300
-            group-hover:w-28
-          "
-        />
-
-        {/* Glow */}
-
-        <div
-          className="
-            absolute
-            -right-14
-            -top-14
-            h-40
-            w-40
-            rounded-full
-            bg-blue-200/30
-            blur-3xl
-            opacity-0
-            transition-all
-            duration-500
-            group-hover:opacity-100
-          "
-        />
-
-        {/* Icon */}
-
-        <div
-          className="
-            relative
-            z-10
-            mb-8
-            flex
-            h-16
-            w-16
-            items-center
-            justify-center
-            rounded-2xl
-            bg-gradient-to-br
-            from-blue-50
-            via-white
-            to-blue-100
-            text-[30px]
-            text-blue-700
-            shadow-[0_15px_35px_rgba(29,78,216,.18)]
-            transition-all
-            duration-300
-            group-hover:scale-110
-            group-hover:bg-blue-700
-            group-hover:text-white
-          "
-        >
-          {icon}
+          <h3 className="font-display text-[15px] font-bold leading-snug text-slate-900">
+            {title}
+          </h3>
         </div>
 
-        {/* Title */}
+        {featured && (
+          <span className="shrink-0 rounded-md bg-[#C81E2B] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+            {badge}
+          </span>
+        )}
+      </div>
 
-        <h3 className="text-3xl font-bold tracking-[-0.03em] text-slate-900">
-          {title}
-        </h3>
-
-        {/* Description */}
-
-        <p className="mt-5 text-[17px] leading-8 text-slate-600">
+      {/* Card Body */}
+      <div className="flex flex-1 flex-col px-5 py-4">
+        <p className="text-[13.5px] leading-6 text-slate-600">
           {description}
         </p>
 
-        {/* Skills */}
-
-        <div className="mt-8 flex flex-wrap gap-3">
-
-          {skills.map((skill) => (
-
-            <span
-              key={skill}
-              className="
-                rounded-full
-                border
-                border-blue-100
-                bg-blue-50
-                px-4
-                py-2
-                text-sm
-                font-semibold
-                text-blue-700
-              "
-            >
-              {skill}
-            </span>
-
-          ))}
-
-        </div>
-
-        {/* Footer */}
-
-        <div className="mt-auto flex items-center justify-between pt-10">
-
-          <span
-            className="
-              text-sm
-              font-bold
-              uppercase
-              tracking-[0.22em]
-              text-blue-700
-            "
-          >
-            Learn More
-          </span>
-
-          <div
-            className="
-              flex
-              h-12
-              w-12
-              items-center
-              justify-center
-              rounded-full
-              bg-blue-50
-              text-blue-700
-              transition-all
-              duration-300
-              group-hover:bg-blue-700
-              group-hover:text-white
-            "
-          >
-            <FaArrowRight />
+        {skills.length > 0 && (
+          <div className="mt-4 flex flex-wrap gap-1.5">
+            {skills.map((skill) => (
+              <span
+                key={skill}
+                className="rounded-full border border-sky-200 bg-[#DFF2FF]/75 px-2.5 py-0.5 text-[11px] font-semibold text-[#0369A1]"
+              >
+                {skill}
+              </span>
+            ))}
           </div>
+        )}
+      </div>
 
-        </div>
+      {/* Card Footer */}
+      <div className="flex items-center justify-between border-t border-slate-200 bg-[#F8FAFC]/80 px-5 py-2.5">
+        <button
+          type="button"
+          onClick={() => window.dispatchEvent(new Event("open-consultation"))}
+          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#0369A1] transition-colors group-hover:text-[#F26522]"
+        >
+          <span>Learn More</span>
+          <FaArrowRight className="text-[10px] transition-transform duration-200 group-hover:translate-x-1" />
+        </button>
 
+        <span
+          aria-hidden="true"
+          data-index={index}
+          className={`h-2.5 w-2.5 rounded-full transition-transform duration-200 group-hover:scale-125 ${resolvedTone.dot}`}
+        />
       </div>
     </motion.article>
   );

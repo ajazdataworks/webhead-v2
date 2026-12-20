@@ -1,9 +1,8 @@
-import PageHero from "../components/common/pageHero";
+import PageHero from "../components/common/PageHero";
 
 import {
   SolutionsOverview,
   SolutionsGrid,
-  WhyChooseSolutions,
   EnterpriseBenefits,
 } from "../components/solutions";
 
@@ -11,36 +10,24 @@ import CTA from "../components/cta";
 
 const Solutions = () => {
   return (
-    <>
-      {/* Hero */}
-
+    <div className="mt-0 pt-0">
       <PageHero
         badge="ENTERPRISE SOLUTIONS"
         title="Technology That"
         highlight="Drives Business Growth"
         description="Helping organizations across India and the GCC transform through Artificial Intelligence, Enterprise Software, Cloud Computing, Cybersecurity, Workforce Solutions and Strategic Consulting."
+        image="/portraits/Robot.jpg"
+        imageAlt="Robotics and enterprise AI systems at Webhead Technologies"
       />
-
-      {/* Overview */}
 
       <SolutionsOverview />
 
-      {/* Services */}
-
       <SolutionsGrid />
-
-      {/* Why Choose Webhead */}
-
-      <WhyChooseSolutions />
-
-      {/* Enterprise Benefits */}
 
       <EnterpriseBenefits />
 
-      {/* CTA */}
-
       <CTA />
-    </>
+    </div>
   );
 };
 

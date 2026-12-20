@@ -11,222 +11,171 @@ const stats = [
     icon: FaProjectDiagram,
     value: "250+",
     title: "Projects Delivered",
-    description: "Enterprise software, AI and cloud solutions successfully implemented.",
+    description:
+      "Enterprise software, AI and cloud solutions successfully implemented.",
+    featured: true,
+    badge: "Impact",
+    valueTone: "text-[#F26522]",
+    iconTone:
+      "border-orange-300 bg-orange-50 text-[#F26522] group-hover:border-[#F26522] group-hover:bg-[#F26522] group-hover:text-white",
+    bar: "from-[#F26522] via-[#EA580C] to-[#C81E2B]",
+    dot: "bg-[#F26522]",
   },
   {
     icon: FaBuilding,
     value: "18+",
     title: "Industries Served",
-    description: "Digital transformation across multiple business sectors worldwide.",
+    description:
+      "Digital transformation across multiple business sectors worldwide.",
+    valueTone: "text-[#0369A1]",
+    iconTone:
+      "border-sky-300 bg-[#DFF2FF] text-[#0369A1] group-hover:border-[#0369A1] group-hover:bg-[#0369A1] group-hover:text-white",
+    bar: "from-[#0369A1] via-sky-500 to-blue-600",
+    dot: "bg-[#0369A1]",
   },
   {
     icon: FaUsers,
     value: "98%",
     title: "Client Satisfaction",
-    description: "Long-term partnerships built on trust, innovation and measurable results.",
+    description:
+      "Long-term partnerships built on trust, innovation and measurable results.",
+    valueTone: "text-[#C81E2B]",
+    iconTone:
+      "border-rose-300 bg-rose-50 text-[#C81E2B] group-hover:border-[#C81E2B] group-hover:bg-[#C81E2B] group-hover:text-white",
+    bar: "from-[#C81E2B] via-rose-500 to-[#F26522]",
+    dot: "bg-[#C81E2B]",
   },
   {
     icon: FaAward,
     value: "24×7",
     title: "Technical Support",
-    description: "Continuous monitoring, maintenance and enterprise-grade support services.",
+    description:
+      "Continuous monitoring, maintenance and enterprise-grade support services.",
+    valueTone: "text-emerald-700",
+    iconTone:
+      "border-emerald-300 bg-emerald-50 text-emerald-700 group-hover:border-emerald-600 group-hover:bg-emerald-600 group-hover:text-white",
+    bar: "from-emerald-600 via-teal-500 to-[#0369A1]",
+    dot: "bg-emerald-600",
   },
 ];
 
 const IndustryStats = () => {
   return (
-    <section className="relative overflow-hidden bg-white py-28">
+    <section className="relative overflow-hidden border-t border-slate-200/90 bg-gradient-to-b from-[#E6F0FA] via-[#F8FAFC] to-[#EEF2F7] py-10 lg:py-12">
+      {/* Subtle Ambient Glows */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-sky-200/45 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-orange-200/40 blur-3xl"
+      />
 
-      {/* Background Glow */}
-
-      <div className="absolute -left-32 top-0 h-96 w-96 rounded-full bg-blue-100/30 blur-[130px]" />
-
-      <div className="absolute -right-32 bottom-0 h-96 w-96 rounded-full bg-[#C8A44D]/10 blur-[130px]" />
-
-      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
-
-        {/* Heading */}
-
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        {/* Compact Heading */}
         <motion.div
-          initial={{ opacity: 0, y: 25 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          className="mx-auto mb-20 max-w-4xl text-center"
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className="mx-auto mb-7 max-w-3xl text-center"
         >
-          <span
-            className="
-              inline-flex
-              rounded-full
-              bg-blue-50
-              px-5
-              py-2
-              text-sm
-              font-bold
-              uppercase
-              tracking-[0.22em]
-              text-blue-700
-            "
-          >
-            BUSINESS IMPACT
+          <span className="inline-flex items-center gap-2 rounded-full border border-sky-300/80 bg-[#DFF2FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0369A1]">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-[#F26522]"
+            />
+            Business Impact
           </span>
 
-          <h2
-            className="
-              mt-7
-              text-4xl
-              md:text-5xl
-              font-black
-              tracking-[-0.03em]
-              text-slate-900
-            "
-          >
-            Delivering Measurable
-            <span className="block text-blue-700">
+          <h2 className="font-display mt-3 text-3xl font-extrabold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl">
+            Delivering Measurable{" "}
+            <span className="bg-gradient-to-r from-[#F26522] via-[#EA580C] to-[#C81E2B] bg-clip-text text-transparent">
               Results Across Industries
             </span>
           </h2>
 
-          <p
-            className="
-              mt-7
-              text-lg
-              leading-9
-              text-slate-600
-            "
-          >
-            Every engagement is focused on innovation, scalability,
-            security and long-term business value.
+          <p className="mt-2.5 text-sm leading-6 text-slate-600 sm:text-[15px]">
+            Every engagement is focused on innovation, scalability, security, and
+            long-term business value.
           </p>
         </motion.div>
 
         {/* Statistics Grid */}
-
-        <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
-
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4 lg:gap-5">
           {stats.map((item, index) => {
             const Icon = item.icon;
+            const isFeatured = Boolean(item.featured);
 
             return (
-              <motion.div
+              <motion.article
                 key={item.title}
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
+                viewport={{ once: true, amount: "some" }}
                 transition={{
-                  duration: 0.5,
-                  delay: index * 0.08,
+                  duration: 0.3,
+                  delay: index * 0.03,
+                  ease: "easeOut",
                 }}
-                whileHover={{
-                  y: -8,
-                }}
-                className="
-                  group
-                  relative
-                  overflow-hidden
-                  rounded-[30px]
-                  border
-                  border-slate-200
-                  bg-white
-                  p-8
-                  shadow-[0_18px_45px_rgba(15,23,42,.08)]
-                  transition-all
-                  duration-500
-                  hover:border-blue-300
-                  hover:shadow-[0_35px_80px_rgba(37,99,235,.16)]
-                "
+                whileHover={{ y: -3 }}
+                className={`group flex h-full flex-col overflow-hidden rounded-2xl border-2 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.07)] transition-all duration-200 hover:shadow-[0_14px_32px_rgba(15,23,42,0.12)] ${
+                  isFeatured
+                    ? "border-[#C81E2B]"
+                    : "border-slate-300 hover:border-[#0369A1]"
+                }`}
               >
+                <div className={`h-1.5 w-full bg-gradient-to-r ${item.bar}`} />
 
-                {/* Accent */}
+                {/* Header Strip */}
+                <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-[#F8FAFC] px-4 py-3">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <div
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border text-base transition-colors duration-200 ${item.iconTone}`}
+                    >
+                      <Icon />
+                    </div>
+                    <h3 className="font-display truncate text-sm font-bold text-slate-900">
+                      {item.title}
+                    </h3>
+                  </div>
 
-                <div
-                  className="
-                    absolute
-                    left-8
-                    top-0
-                    h-1
-                    w-20
-                    rounded-full
-                    bg-gradient-to-r
-                    from-[#1D4ED8]
-                    to-[#C8A44D]
-                  "
-                />
-
-                {/* Icon */}
-
-                <div
-                  className="
-                    flex
-                    h-16
-                    w-16
-                    items-center
-                    justify-center
-                    rounded-2xl
-                    bg-gradient-to-br
-                    from-blue-50
-                    to-blue-100
-                    text-3xl
-                    text-blue-700
-                    shadow-lg
-                    transition-all
-                    duration-300
-                    group-hover:scale-110
-                    group-hover:-rotate-6
-                    group-hover:bg-blue-700
-                    group-hover:text-white
-                  "
-                >
-                  <Icon />
+                  {isFeatured && (
+                    <span className="shrink-0 rounded-md bg-[#C81E2B] px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-white">
+                      {item.badge}
+                    </span>
+                  )}
                 </div>
 
-                {/* Number */}
+                {/* Metric Body */}
+                <div className="flex flex-1 flex-col justify-between px-4 py-4">
+                  <p
+                    className={`font-display text-4xl font-black tracking-tight ${item.valueTone}`}
+                  >
+                    {item.value}
+                  </p>
 
-                <h3
-                  className="
-                    mt-8
-                    text-5xl
-                    font-black
-                    text-blue-700
-                  "
-                >
-                  {item.value}
-                </h3>
+                  <p className="mt-2 text-xs leading-5 text-slate-600 sm:text-[13px]">
+                    {item.description}
+                  </p>
+                </div>
 
-                {/* Title */}
-
-                <h4
-                  className="
-                    mt-4
-                    text-xl
-                    font-bold
-                    text-slate-900
-                  "
-                >
-                  {item.title}
-                </h4>
-
-                {/* Description */}
-
-                <p
-                  className="
-                    mt-4
-                    text-[16px]
-                    leading-7
-                    text-slate-600
-                  "
-                >
-                  {item.description}
-                </p>
-
-              </motion.div>
+                {/* Footer Strip */}
+                <div className="flex items-center justify-between border-t border-slate-200 bg-[#F8FAFC]/80 px-4 py-2">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">
+                    Verified Metric
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={`h-2 w-2 rounded-full ${item.dot}`}
+                  />
+                </div>
+              </motion.article>
             );
           })}
-
         </div>
-
       </div>
-
     </section>
   );
 };

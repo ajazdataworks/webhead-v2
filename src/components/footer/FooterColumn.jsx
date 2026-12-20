@@ -1,141 +1,62 @@
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { FaChevronRight } from "react-icons/fa";
 
-const FooterColumn = ({
-  title,
-  links,
-  isRoute = false,
-}) => {
+const formatContactHref = (value) => {
+  if (value.includes("@")) return `mailto:${value}`;
+  const digits = value.replace(/[^\d+]/g, "");
+  if (digits.length >= 8) return `tel:${digits}`;
+  return null;
+};
+
+const FooterColumn = ({ title, links = [], isRoute = false }) => {
   return (
-    <motion.div
-      initial={{
-        opacity: 0,
-        y: 30,
-      }}
-      whileInView={{
-        opacity: 1,
-        y: 0,
-      }}
-      viewport={{
-        once: true,
-      }}
-      transition={{
-        duration: 0.6,
-      }}
-    >
-      {/* Title */}
-
-      <h3
-        className="
-          relative
-          inline-block
-          pb-4
-          text-2xl
-          font-bold
-          text-white
-        "
-      >
+    <div>
+      <h3 className="font-display flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#C81E2B]">
+        <span className="h-3.5 w-1 rounded-full bg-[#C81E2B]" />
         {title}
-
-        <span
-          className="
-            absolute
-            bottom-0
-            left-0
-            h-[3px]
-            w-16
-            rounded-full
-            bg-gradient-to-r
-            from-[#1D4ED8]
-            to-[#C8A44D]
-          "
-        />
       </h3>
 
-      {/* Links */}
+      <ul className="mt-3.5 space-y-1.5">
+        {links.map((item) => {
+          const label = typeof item === "string" ? item : item.name;
 
-      <ul className="mt-8 space-y-4">
-
-        {links.map((item, index) => {
-
-          // Route Links
-
-          if (
-            isRoute &&
-            typeof item === "object"
-          ) {
+          if (isRoute && typeof item === "object") {
             return (
-              <li key={item.name}>
-
+              <li key={label}>
                 <Link
                   to={item.path}
-                  className="
-                    group
-                    inline-flex
-                    items-center
-                    gap-3
-                    text-slate-300
-                    transition-all
-                    duration-300
-                    hover:text-white
-                  "
+                  className="group inline-flex items-center gap-1.5 rounded-md py-0.5 text-[13px] font-medium text-slate-600 transition-colors hover:text-[#C81E2B]"
                 >
-
-                  <FaChevronRight
-                    className="
-                      text-xs
-                      text-[#C8A44D]
-                      transition-transform
-                      duration-300
-                      group-hover:translate-x-1
-                    "
-                  />
-
-                  {item.name}
-
+                  <FaChevronRight className="text-[9px] text-sky-500 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-[#F26522]" />
+                  <span>{label}</span>
                 </Link>
-
               </li>
             );
           }
 
-          // Text Items
+          const href = formatContactHref(label);
 
           return (
-            <li
-              key={index}
-              className="
-                flex
-                items-start
-                gap-3
-                text-slate-300
-                leading-7
-              "
-            >
-
-              <span
-                className="
-                  mt-[10px]
-                  h-2
-                  w-2
-                  rounded-full
-                  bg-[#C8A44D]
-                "
-              />
-
-              <span className="transition hover:text-white">
-                {item}
-              </span>
-
+            <li key={label}>
+              {href ? (
+                <a
+                  href={href}
+                  className="group inline-flex items-center gap-2 rounded-md py-0.5 text-[13px] font-medium text-slate-600 transition-colors hover:text-[#C81E2B]"
+                >
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F26522]" />
+                  <span className="break-all">{label}</span>
+                </a>
+              ) : (
+                <span className="inline-flex items-center gap-2 py-0.5 text-[13px] font-medium text-slate-600">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-sky-500" />
+                  <span>{label}</span>
+                </span>
+              )}
             </li>
           );
-
         })}
-
       </ul>
-
-    </motion.div>
+    </div>
   );
 };
 

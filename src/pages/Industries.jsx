@@ -14,13 +14,9 @@ const Industries = () => {
 
       <IndustryGrid />
 
-      <WhyIndustries />
-
       <TechnologyStack />
 
-      <TransformationTimeline />
-
-      <IndustryStats />
+       <IndustryStats />
 
       <IndustriesCTA />
 

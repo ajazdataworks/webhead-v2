@@ -1,25 +1,47 @@
 @import "tailwindcss";
 
-html {
-  scroll-behavior: smooth;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #f8fafc;
+    color: #0f172a;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  button {
+    cursor: pointer;
+  }
 }
 
-body {
-  margin: 0;
-  padding: 0;
-  background: #f8fafc;
-  color: #0f172a;
-  font-family: Inter, Arial, sans-serif;
-}
+@layer components {
+  .page-section {
+    @apply py-9 sm:py-10 lg:py-12;
+  }
 
-* {
-  box-sizing: border-box;
-}
+  .page-section-compact {
+    @apply py-7 sm:py-8 lg:py-9;
+  }
 
-a {
-  text-decoration: none;
-}
-
-button {
-  cursor: pointer;
+  .section-header {
+    @apply mb-6 lg:mb-8;
+  }
 }

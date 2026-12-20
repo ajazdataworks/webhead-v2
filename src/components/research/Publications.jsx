@@ -1,272 +1,158 @@
 import { motion } from "framer-motion";
 import {
   FaBookOpen,
-  FaFileAlt,
-  FaGlobe,
-  FaCode,
-  FaChalkboardTeacher,
+  FaCheckCircle,
   FaArrowRight,
+  FaAward,
 } from "react-icons/fa";
+import Container from "../common/Container";
 
-const publications = [
+const featuredWorks = [
   {
-    icon: <FaBookOpen />,
-    title: "Research Papers",
-    description:
-      "Peer-reviewed publications presenting innovative research findings, scientific discoveries and technological advancements.",
-    badge: "Journal Publications",
+    domain: "Remote Sensing & LULC",
+    venue: "IEEE / Earth Observation Track",
+    title:
+      "Multi-Scale Attention U-Net & Swin Transformer Fusion for High-Resolution Land Use and Land Cover (LULC) Classification",
+    highlights: ["Sentinel-2 & Landsat", "96%+ OA Benchmark", "Spatio-Temporal Change"],
   },
   {
-    icon: <FaFileAlt />,
-    title: "White Papers",
-    description:
-      "Technical reports covering enterprise AI, digital transformation, cloud computing and emerging technologies.",
-    badge: "Enterprise Research",
+    domain: "Medical AI & Neuro-Imaging",
+    venue: "Biomedical Signal & Image Processing",
+    title:
+      "Explainable Hybrid CNN-Vision Transformer Framework for Multi-Modal MRI Brain Tumor Segmentation and Grading",
+    highlights: ["BraTS Benchmark", "3D Segmentation", "Grad-CAM Explainability"],
   },
   {
-    icon: <FaChalkboardTeacher />,
-    title: "Conference Papers",
-    description:
-      "Research contributions presented at national and international conferences across multiple technology domains.",
-    badge: "Global Conferences",
+    domain: "Geoscience & Climate AI",
+    venue: "Geoinformatics & Environmental Modeling",
+    title:
+      "Deep Spatio-Temporal Neural Networks for Terrain Vulnerability, Flood Susceptibility, and Geospatial Hazard Mapping",
+    highlights: ["GIS & DEM Fusion", "ConvLSTM Architecture", "Uncertainty Quantification"],
   },
   {
-    icon: <FaCode />,
-    title: "Open Source Projects",
-    description:
-      "Research-driven frameworks, AI models and developer tools shared with the global technology community.",
-    badge: "Open Innovation",
+    domain: "Interdisciplinary Deep Learning",
+    venue: "Scopus / SCI Indexed Journals",
+    title:
+      "Custom Machine Learning & Deep Learning Architectures for Master's Dissertations & PhD Scholars Across Any Domain",
+    highlights: ["Custom Datasets", "Complete Python Code", "End-to-End Paper Support"],
   },
-  {
-    icon: <FaGlobe />,
-    title: "Case Studies",
-    description:
-      "Industry success stories demonstrating measurable impact through AI, automation and enterprise transformation.",
-    badge: "Industry Solutions",
-  },
-  {
-    icon: <FaArrowRight />,
-    title: "Technical Reports",
-    description:
-      "Comprehensive documentation covering research methodology, experimentation and implementation outcomes.",
-    badge: "Technical Documentation",
-  },
+];
+
+const targetVenues = [
+  "IEEE Transactions & Conferences",
+  "Elsevier & Springer Journals",
+  "SCI / SCIE (Q1 & Q2) Indexed",
+  "Scopus & ACM Digital Library",
 ];
 
 const Publications = () => {
   return (
-    <section className="relative overflow-hidden bg-white py-28">
-
-      {/* Background */}
-
-      <div className="absolute inset-0 bg-gradient-to-b from-white via-blue-50/40 to-white" />
-
-      <div className="absolute -left-24 top-10 h-80 w-80 rounded-full bg-blue-200/20 blur-[130px]" />
-
-      <div className="absolute -right-24 bottom-10 h-72 w-72 rounded-full bg-[#C8A44D]/10 blur-[130px]" />
-
-      <div className="relative mx-auto max-w-[1450px] px-6 lg:px-10">
-
-        {/* Heading */}
-
+    <section
+      id="publications"
+      className="relative overflow-hidden border-t border-slate-200/90 bg-gradient-to-b from-[#EEF2F7] via-[#F8FAFC] to-[#E6F0FA] py-10 lg:py-12"
+    >
+      <Container className="relative z-10">
+        {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 35 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.7 }}
-          className="mx-auto max-w-4xl text-center"
+          viewport={{ once: true, amount: "some" }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className="mx-auto mb-7 max-w-3xl text-center"
         >
-
-          <span
-            className="
-              inline-flex
-              rounded-full
-              border
-              border-blue-200
-              bg-blue-50
-              px-5
-              py-2
-              text-sm
-              font-semibold
-              uppercase
-              tracking-[0.25em]
-              text-blue-700
-            "
-          >
-            Publications
+          <span className="inline-flex items-center gap-2 rounded-full border border-sky-300/80 bg-[#DFF2FF] px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-[#0369A1]">
+            <FaBookOpen className="text-xs text-[#F26522]" />
+            Research Output &amp; Publication Tracks
           </span>
 
-          <h2
-            className="
-              mt-6
-              text-5xl
-              font-black
-              tracking-[-0.03em]
-              text-slate-900
-            "
-          >
-            Advancing Knowledge Through
-            <span className="block text-blue-700">
-              Research Publications
-            </span>
+          <h2 className="font-display mt-3 text-3xl font-extrabold leading-[1.14] tracking-[-0.025em] text-slate-900 sm:text-4xl">
+            Proven{" "}
+            <span className="bg-gradient-to-r from-[#F26522] via-[#EA580C] to-[#C81E2B] bg-clip-text text-transparent">
+              Research Contributions
+            </span>{" "}
+            &amp; Scholar Support
           </h2>
 
-          <p
-            className="
-              mt-6
-              text-lg
-              leading-8
-              text-slate-600
-            "
-          >
-            We publish high-quality scientific research, technical
-            documentation and industry insights that accelerate
-            innovation across academia and enterprise.
+          <p className="mt-2.5 text-sm leading-6 text-slate-600 sm:text-[15px]">
+            Representative research tracks demonstrating our capabilities in
+            geospatial AI, medical diagnostics, and custom scholar publications.
           </p>
-
         </motion.div>
 
-        {/* Publication Cards */}
-
-        <div className="mt-20 grid gap-8 md:grid-cols-2 xl:grid-cols-3">
-
-          {publications.map((item, index) => (
-
-            <motion.div
-              key={item.title}
-              initial={{
-                opacity: 0,
-                y: 35,
-              }}
-              whileInView={{
-                opacity: 1,
-                y: 0,
-              }}
-              viewport={{
-                once: true,
-              }}
+        {/* 2x2 Research Works Grid */}
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:gap-5">
+          {featuredWorks.map((work, index) => (
+            <motion.article
+              key={work.title}
+              initial={{ opacity: 0, y: 12 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: "some" }}
               transition={{
-                duration: 0.55,
-                delay: index * 0.08,
+                duration: 0.3,
+                delay: index * 0.04,
+                ease: "easeOut",
               }}
-              whileHover={{
-                y: -10,
-              }}
-              className="group"
+              whileHover={{ y: -3 }}
+              className="flex flex-col justify-between overflow-hidden rounded-2xl border-2 border-slate-300 bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.06)] transition-all duration-200 hover:border-[#0369A1] hover:shadow-[0_14px_32px_rgba(15,23,42,0.11)]"
             >
-
-              <div
-                className="
-                  relative
-                  h-full
-                  overflow-hidden
-                  rounded-[30px]
-                  border
-                  border-white/70
-                  bg-white/90
-                  p-8
-                  shadow-[0_20px_55px_rgba(15,23,42,.08)]
-                  backdrop-blur-xl
-                  transition-all
-                  duration-300
-                  hover:border-blue-300
-                  hover:shadow-[0_35px_80px_rgba(29,78,216,.16)]
-                "
-              >
-
-                {/* Top Accent */}
-
-                <div
-                  className="
-                    absolute
-                    left-8
-                    top-0
-                    h-1
-                    w-16
-                    rounded-full
-                    bg-gradient-to-r
-                    from-[#1D4ED8]
-                    to-[#C8A44D]
-                    transition-all
-                    duration-300
-                    group-hover:w-28
-                  "
-                />
-
-                {/* Icon */}
-
-                <div
-                  className="
-                    mb-8
-                    flex
-                    h-20
-                    w-20
-                    items-center
-                    justify-center
-                    rounded-3xl
-                    bg-gradient-to-br
-                    from-blue-600
-                    to-blue-800
-                    text-4xl
-                    text-white
-                    shadow-xl
-                    transition-all
-                    duration-300
-                    group-hover:scale-110
-                  "
-                >
-                  {item.icon}
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="rounded-full bg-[#DFF2FF] px-3 py-0.5 text-[11px] font-bold text-[#0369A1]">
+                    {work.domain}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md bg-[#C81E2B] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-white">
+                    <FaAward className="text-[9px]" />
+                    {work.venue}
+                  </span>
                 </div>
 
-                <h3
-                  className="
-                    text-2xl
-                    font-bold
-                    text-slate-900
-                  "
-                >
-                  {item.title}
+                <h3 className="font-display mt-3 text-base font-bold leading-snug text-slate-900 sm:text-[17px]">
+                  {work.title}
                 </h3>
-
-                <p
-                  className="
-                    mt-5
-                    text-[16px]
-                    leading-8
-                    text-slate-600
-                  "
-                >
-                  {item.description}
-                </p>
-
-                <div
-                  className="
-                    mt-8
-                    inline-flex
-                    rounded-full
-                    border
-                    border-blue-200
-                    bg-blue-50
-                    px-4
-                    py-2
-                    text-sm
-                    font-semibold
-                    text-blue-700
-                  "
-                >
-                  {item.badge}
-                </div>
-
               </div>
 
-            </motion.div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {work.highlights.map((tag) => (
+                    <span
+                      key={tag}
+                      className="rounded-md border border-slate-200 bg-[#F8FAFC] px-2 py-0.5 text-[11px] font-medium text-slate-700"
+                    >
+                      {tag}
+                    </span>
+                  ))}
+                </div>
 
+                <button
+                  type="button"
+                  onClick={() =>
+                    window.dispatchEvent(new Event("open-consultation"))
+                  }
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#F26522] hover:text-[#C81E2B]"
+                >
+                  <span>Request Similar</span>
+                  <FaArrowRight className="text-[10px]" />
+                </button>
+              </div>
+            </motion.article>
           ))}
-
         </div>
 
-      </div>
-
+        {/* Target Venues Strip */}
+        <div className="mt-6 rounded-2xl border-2 border-slate-300/90 bg-white px-5 py-4 shadow-xs">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {targetVenues.map((venue) => (
+              <div
+                key={venue}
+                className="flex items-center gap-2 text-xs font-semibold text-slate-800"
+              >
+                <FaCheckCircle className="shrink-0 text-emerald-600" />
+                <span>{venue}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </Container>
     </section>
   );
 };

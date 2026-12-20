@@ -1,327 +1,118 @@
-import {
-  FaQuoteLeft,
-  FaArrowRight,
-} from "react-icons/fa";
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { FaQuoteLeft, FaStar } from "react-icons/fa";
 
-import GlassCard from "../ui/GlassCard";
+const TestimonialCard = ({ testimonial, index = 0 }) => {
+  const isFeatured = Boolean(testimonial.featured);
+  const [imageLoaded, setImageLoaded] = useState(false);
 
-const TestimonialCard = ({ testimonial }) => {
-  const isGold = testimonial.id % 2 !== 0;
   return (
-   <GlassCard
-   variant="custom"
-   border={false}
-  className={`
-    group
-    relative
-    flex
-    h-full
-    flex-col
-    overflow-hidden
-    p-6
-    border
-    transition-all
-    duration-500
+    <motion.article
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.4, delay: index * 0.05, ease: "easeOut" }}
+      whileHover={{ y: -3 }}
+      className="group h-full"
+    >
+      <div
+        className={`
+          relative
+          flex
+          h-full
+          flex-col
+          justify-between
+          overflow-hidden
+          rounded-2xl
+          border
+          p-5
+          transition-all
+          duration-300
+          ${
+            isFeatured
+              ? "border-sky-500/35 bg-gradient-to-b from-[#13203B] to-[#0E172A] shadow-[0_14px_34px_rgba(14,165,233,0.12)]"
+              : "border-slate-800/90 bg-[#0F172A] shadow-[0_10px_28px_rgba(0,0,0,0.28)] hover:border-sky-500/35 hover:bg-[#131E36]"
+          }
+        `}
+      >
+        {/* Subtle Top Accent Line on Featured Card */}
+        {isFeatured && (
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-sky-400 to-transparent" />
+        )}
 
-    ${
-      isGold
-        ? `
-        border-[#F4D06F]/60
-        bg-gradient-to-br
-       from-[#E6C15A]
-        via-[#C8A44D]
-        to-[#8A5A00]
-        `
-        : `
-        border-blue-400/20
-        bg-gradient-to-br
-       from-[#071B45]
-        via-[#0B4DB8]
-        to-[#021024]
-                `
-    }
+        {/* Top Bar: Quote Icon + Stars / Featured Pill */}
+        <div>
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-400/20 bg-sky-500/10 text-xs text-sky-300">
+                <FaQuoteLeft />
+              </div>
 
-    hover:-translate-y-2
-    hover:shadow-[0_30px_80px_rgba(200,164,77,.35)]
-  `}
-  
->
- {/* Premium Shine */}
+              {isFeatured && (
+                <span className="rounded-full border border-sky-400/30 bg-sky-400/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-sky-300">
+                  Featured
+                </span>
+              )}
+            </div>
 
-<div
-  className="
-    absolute
-    inset-0
-    bg-gradient-to-br
-    from-white/10
-    via-transparent
-    to-transparent
-    pointer-events-none
-  "
-/>
+            <div className="flex items-center gap-0.5 text-amber-400">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <FaStar key={i} className="text-[11px]" />
+              ))}
+            </div>
+          </div>
 
-{/* Decorative Quote */}
+          {/* Quote Copy */}
+          <p className="mt-3.5 text-[13px] leading-6 text-slate-300">
+            &ldquo;{testimonial.testimonial}&rdquo;
+          </p>
+        </div>
 
-<div
-  className="
-    absolute
-    right-6
-    top-4
-    text-7xl
-    font-black
-    text-white/10
-    pointer-events-none
-  "
->
-  "
-</div>
-
-      {/* Premium Gold Glow */}
-
-     <div
-  className={`
-    absolute
-    -right-10
-    -top-10
-    h-28
-    w-28
-    rounded-full
-    blur-3xl
-
-    ${
-      isGold
-        ? "bg-[#F6D87A]/20"
-        : "bg-blue-400/15"
-    }
-  `}
-/>
-
-      {/* Quote Icon */}
-
-     <div
-  className={`
-    relative
-    flex
-    h-12
-    w-12
-    items-center
-    justify-center
-    rounded-xl
-    transition-all
-    duration-300
-    group-hover:scale-110
-
-    ${
-      isGold
-        ? `
-          bg-white/15
-          border border-white/20
-          text-white
-          shadow-lg
-        `
-        : `
-          bg-gradient-to-br
-          from-[#F4D06F]
-          to-[#E3B23C]
-          text-[#003A99]
-          shadow-lg
-          shadow-[#C8A44D]/30
-        `
-    }
-  `}
->
-  <FaQuoteLeft size={18} />
-</div>
-        
-      {/* Rating */}
-
-      <div className="relative mt-4 flex gap-1">
-
-        {Array.from({ length: 5 }).map((_, index) => (
-
-          <span
-            key={index}
-            className="
-              text-base
-              text-[#C8A44D]
-            "
-          >
-            ★
-          </span>
-
-        ))}
-
-      </div>
-
-        {/* Profile Image */}
-
-       <div className="relative mx-auto mt-7 mb-8 w-fit">
-
-            <div
-              className="
-                absolute
-                -inset-1
-                rounded-full
-                bg-gradient-to-br
-                from-[#C8A44D]
-                via-[#F6D87A]
-                to-[#C8A44D]
-                opacity-70
-                blur-[2px]
-              "
-            />
-
+        {/* Author Row */}
+        <div className="mt-4 flex items-center gap-3 border-t border-slate-800 pt-3.5">
+          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full border border-slate-700 bg-slate-800 ring-2 ring-sky-500/20">
+            {!imageLoaded && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 animate-pulse bg-slate-700/70"
+              />
+            )}
             <img
               src={testimonial.image}
               alt={testimonial.name}
-              className="
-                relative
-                h-24
-                w-24
+              width={44}
+              height={44}
+              decoding="async"
+              fetchPriority={isFeatured || index < 3 ? "high" : "auto"}
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setImageLoaded(true)}
+              className={`
+                h-full
+                w-full
                 rounded-full
-                border-4
-                border-white
                 object-cover
-                shadow-lg
-                transition-all
+                object-top
+                transition-opacity
                 duration-300
-                group-hover:scale-105
-              "
+                ${imageLoaded ? "opacity-100" : "opacity-0"}
+              `}
             />
-
           </div>
 
-      {/* Testimonial */}
-
-      <p
-        className="
-          relative
-          mt-7
-          flex-1
-          text-[15px]
-          leading-7
-          text-white/95
-        "
-      >
-        "{testimonial.testimonial}"
-      </p>
-
-      {/* Divider */}
-
-      <div
-       className={`
-my-8
-h-px
-bg-gradient-to-r
-
-${
-isGold
-?
-"from-white via-[#FFF1B8] to-transparent"
-:
-"from-[#F4D06F] via-white/60 to-transparent"
-}
-`}
-      />
-
-      {/* Author */}
-
-    <div className="relative mt-2 flex items-center justify-between gap-4">
-
-       <div className="flex flex-1 justify-center">
-
-      
-
-          {/* Author Details */}
-
-          <div className="flex-1 text-center">
-
-            <h3
-              className="
-                text-lg
-                font-bold
-                leading-6
-                text-white
-              "
-            >
+          <div className="min-w-0">
+            <h3 className="truncate text-sm font-semibold text-white">
               {testimonial.name}
             </h3>
-
-            <p
-              className="
-                mt-1
-                text-sm
-                font-semibold
-                text-[#C8A44D]
-              "
-            >
+            <p className="truncate text-xs font-medium text-sky-300">
               {testimonial.designation}
             </p>
-
-            <p
-              className="
-                mt-1
-                text-sm
-                text-white/80
-              "
-            >
+            <p className="truncate text-[11px] text-slate-400">
               {testimonial.organization}
             </p>
-
           </div>
-
         </div>
-
-        {/* Arrow */}
-
-        <div
-        className={`
-flex
-h-11
-w-11
-items-center
-justify-center
-rounded-full
-transition-all
-duration-300
-shadow-md
-
-${
-isGold
-? `
-bg-white/15
-border
-border-white/20
-`
-: `
-bg-gradient-to-br
-from-[#F6D87A]
-to-[#E3B23C]
-`
-}
-`}
-        >
-
-          <FaArrowRight
-           className={`
-text-sm
-transition-all
-duration-300
-group-hover:translate-x-1
-
-${
-isGold
-? "text-white"
-: "text-[#003A99]"
-}
-`}
-          />
-
-        </div>
-
       </div>
-
-      </GlassCard>
+    </motion.article>
   );
 };
 

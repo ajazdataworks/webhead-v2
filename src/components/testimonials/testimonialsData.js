@@ -9,7 +9,6 @@ const testimonialsData = [
     testimonial:
       "Webhead Technologies demonstrates exceptional professionalism in delivering technology-driven solutions and academic support. Their commitment to innovation, quality and continuous improvement makes them a trusted partner for institutions and organizations seeking sustainable digital transformation.",
   },
-
   {
     id: 2,
     featured: false,
@@ -20,7 +19,6 @@ const testimonialsData = [
     testimonial:
       "The team at Webhead Technologies combines technical expertise with a practical understanding of modern industry requirements. Their structured approach, timely execution and commitment to excellence make every collaboration productive and valuable.",
   },
-
   {
     id: 3,
     featured: false,
@@ -31,7 +29,6 @@ const testimonialsData = [
     testimonial:
       "Webhead Technologies consistently delivers reliable and forward-thinking solutions. Their ability to integrate research, technology and workforce development creates meaningful value for educational institutions and enterprise organizations alike.",
   },
-
   {
     id: 4,
     featured: false,
@@ -42,18 +39,16 @@ const testimonialsData = [
     testimonial:
       "What distinguishes Webhead Technologies is their client-centric approach. They invest time in understanding business objectives before proposing solutions, ensuring technology genuinely supports organizational growth.",
   },
-
   {
     id: 5,
     featured: false,
     image: "/faculty/Siva Krishna.jpg",
     name: "Dr. G. Siva Krishna",
-    designation: "Assistant Professorr",
+    designation: "Assistant Professor",
     organization: "PhD, M.Tech, B.Tech in Computer Science",
     testimonial:
       "Their focus on professional education, innovation and collaborative research reflects a strong commitment to building future-ready institutions. Webhead Technologies is a dependable partner for long-term academic initiatives.",
   },
-
   {
     id: 6,
     featured: false,

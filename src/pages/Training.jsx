@@ -16,17 +16,11 @@ const Training = () => {
 
       <TrainingDomains />
 
-      <LearningJourney />
-
       <DeliveryModels />
 
       <CertificationSection />
 
-      <CorporateTraining />
-
-      <TrainingStats />
-
-      <TrainingCTA />
+       <TrainingCTA />
     </>
   );
 };
