@@ -19,7 +19,7 @@ const HeroContent = () => {
       {/* Eyebrow Badge */}
       <div className="inline-flex items-center gap-2 rounded-full border border-sky-200 bg-[#DFF2FF]/70 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[#0369A1]">
         <span className="h-2 w-2 rounded-full bg-[#F26522]" />
-        AI • Cloud • Cybersecurity • Education • Research
+        AI • Cloud • Research • Patents &amp; IP • Conferences
       </div>
 
       {/* Main Heading */}
@@ -34,8 +34,15 @@ const HeroContent = () => {
       <p className="mt-4 text-[15px] leading-7 text-slate-600 sm:text-base">
         Helping enterprises, universities, and institutions across India and the
         GCC transform through Artificial Intelligence, Enterprise Software,
-        Cloud Computing, Cybersecurity, Workforce Solutions, and Applied
-        Research.
+        Cloud Computing, Cybersecurity, Workforce Solutions, Applied Research,{" "}
+        <strong className="font-semibold text-slate-800">
+          Patent &amp; Copyright Writing/Support
+        </strong>
+        , and{" "}
+        <strong className="font-semibold text-slate-800">
+          Conferences, Workshops, Seminars &amp; Webinars
+        </strong>
+        .
       </p>
 
       {/* Action Buttons */}
@@ -72,6 +79,14 @@ const HeroContent = () => {
         <span className="inline-flex items-center gap-1.5">
           <FaCheckCircle className="text-emerald-600" />
           10K+ Professionals Trained
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <FaCheckCircle className="text-purple-600" />
+          Patent &amp; Copyright Writing/Support
+        </span>
+        <span className="inline-flex items-center gap-1.5">
+          <FaCheckCircle className="text-teal-600" />
+          Conferences, Workshops, Seminars &amp; Webinars
         </span>
       </div>
     </motion.div>

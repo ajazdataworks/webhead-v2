@@ -6,6 +6,8 @@ import {
   FaLaptopCode,
   FaGraduationCap,
   FaFlask,
+  FaFileSignature,
+  FaChalkboardTeacher,
 } from "react-icons/fa";
 import Container from "../common/Container";
 import HeroContent from "./HeroContent";
@@ -55,6 +57,20 @@ const hubItems = [
     card: "border-amber-200/90 bg-amber-50/55 hover:border-amber-500/60",
     accent: "text-amber-600 bg-white border-amber-200",
   },
+  {
+    icon: FaFileSignature,
+    title: "Patent & Copyright",
+    subtitle: "IP Writing & Filing Support",
+    card: "border-purple-200/90 bg-purple-50/55 hover:border-purple-500/60",
+    accent: "text-purple-600 bg-white border-purple-200",
+  },
+  {
+    icon: FaChalkboardTeacher,
+    title: "Conferences & Events",
+    subtitle: "Workshops, Seminars & Webinars",
+    card: "border-teal-200/90 bg-teal-50/55 hover:border-teal-500/60",
+    accent: "text-teal-600 bg-white border-teal-200",
+  },
 ];
 
 const Hero = () => {
@@ -89,13 +105,13 @@ const Hero = () => {
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {hubItems.map((item) => {
                   const Icon = item.icon;
                   return (
                     <div
                       key={item.title}
-                      className={`group flex items-center gap-3 rounded-2xl border p-3.5 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-md ${item.card}`}
+                      className={`group flex items-center gap-3 rounded-2xl border p-3 transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:shadow-md ${item.card}`}
                     >
                       <div
                         className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border text-base shadow-xs ${item.accent}`}
