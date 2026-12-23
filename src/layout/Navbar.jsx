@@ -91,7 +91,7 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* Floating Clean Light Header Bar */}
+       {/* Floating Clean Light Header Bar */}
         <div className="mx-auto max-w-6xl px-4 pt-1 pb-1 sm:px-6 lg:px-8">
           <div
             className={`flex h-[76px] items-center justify-between rounded-2xl border px-4 transition-all duration-300 sm:px-6 ${
@@ -119,7 +119,6 @@ const Navbar = () => {
                   Technologies
                 </span>
               </div>
-            </Link>
             </Link>
 
             {/* Desktop Links */}
