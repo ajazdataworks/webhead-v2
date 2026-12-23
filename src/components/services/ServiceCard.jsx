@@ -7,6 +7,7 @@ const ServiceCard = ({ service, index = 0 }) => {
   const Icon = service.icon;
   const isFlagship = service.id === 1 || Boolean(service.featured);
   const [imgFailed, setImgFailed] = useState(false);
+  const [imgLoaded, setImgLoaded] = useState(false);
 
   return (
     <motion.article
@@ -23,13 +24,26 @@ const ServiceCard = ({ service, index = 0 }) => {
     >
       <div className="relative h-36 w-full overflow-hidden border-b border-slate-200 bg-slate-900">
         {service.portrait && !imgFailed ? (
-          <img
-            src={service.portrait}
-            alt={`${service.title} track`}
-            loading="lazy"
-            onError={() => setImgFailed(true)}
-            className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
-          />
+          <>
+            {!imgLoaded && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 animate-pulse bg-slate-800/80"
+              />
+            )}
+            <img
+              src={service.portrait}
+              alt={`${service.title} track`}
+              width={400}
+              height={144}
+              decoding="async"
+              onLoad={() => setImgLoaded(true)}
+              onError={() => setImgFailed(true)}
+              className={`h-full w-full object-cover object-top transition-all duration-500 group-hover:scale-105 ${
+                imgLoaded ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          </>
         ) : (
           <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-[#0F172A] via-[#0369A1] to-[#F26522] text-white/85">
             {Icon && <Icon className="text-4xl" />}
