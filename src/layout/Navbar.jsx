@@ -94,7 +94,7 @@ const Navbar = () => {
         {/* Floating Clean Light Header Bar */}
         <div className="mx-auto max-w-6xl px-4 pt-1 pb-1 sm:px-6 lg:px-8">
           <div
-            className={`flex h-[68px] items-center justify-between rounded-2xl border px-4 transition-all duration-300 sm:px-6 ${
+            className={`flex h-[76px] items-center justify-between rounded-2xl border px-4 transition-all duration-300 sm:px-6 ${
               scrolled
                 ? "border-slate-200/90 bg-white/95 shadow-[0_12px_32px_rgba(15,23,42,0.10)] backdrop-blur-xl"
                 : "border-slate-200/70 bg-[#F8FAFC]/95 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-md"
@@ -104,13 +104,22 @@ const Navbar = () => {
             <Link
               to="/"
               aria-label="Webhead Technologies Home"
-              className="flex items-center"
+              className="group flex shrink-0 items-center gap-3"
             >
               <img
                 src={logo}
                 alt="Webhead Technologies"
-                className="h-10 w-auto select-none object-contain sm:h-11"
+                className="h-14 w-auto select-none object-contain transition-transform duration-200 group-hover:scale-105 sm:h-[60px]"
               />
+              <div className="leading-tight">
+                <span className="font-display block text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">
+                  Webhead
+                </span>
+                <span className="block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#F26522]">
+                  Technologies
+                </span>
+              </div>
+            </Link>
             </Link>
 
             {/* Desktop Links */}
