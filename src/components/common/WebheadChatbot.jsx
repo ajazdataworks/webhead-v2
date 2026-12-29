@@ -1064,29 +1064,104 @@ const WebheadChatbot = () => {
         )}
       </AnimatePresence>
 
-      {/* Floating Launcher Button */}
-      <button
-        type="button"
-        onClick={() => (isOpen ? setIsOpen(false) : handleOpenChat())}
-        aria-label={
-          isOpen ? "Close Advisor Chat" : "Chat with Zara — Webhead Advisor"
-        }
-        className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#0B1730] via-[#0369A1] to-[#0284C7] px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(11,23,48,0.34)] transition-all duration-200 hover:-translate-y-0.5 hover:from-[#F26522] hover:via-[#EA580C] hover:to-[#C81E2B] hover:shadow-[0_14px_34px_rgba(242,101,34,0.42)]"
-      >
-        <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
-          {isOpen ? (
-            <FaTimes className="text-sm" />
-          ) : (
-            <FaComments className="text-sm" />
-          )}
+     {/* Animated Floating Launcher Button */}
+      <div className="relative">
+        {/* Soft Expanding Sonar Ring (only when closed) */}
+        {!isOpen && (
+          <motion.span
+            aria-hidden="true"
+            animate={{
+              scale: [1, 1.18, 1.24],
+              opacity: [0.45, 0.15, 0],
+            }}
+            transition={{
+              duration: 2.6,
+              repeat: Infinity,
+              ease: "easeOut",
+            }}
+            className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#F26522]"
+          />
+        )}
+
+        <motion.button
+          type="button"
+          onClick={() => (isOpen ? setIsOpen(false) : handleOpenChat())}
+          aria-label={
+            isOpen ? "Close Advisor Chat" : "Chat with Zara — Webhead Advisor"
+          }
+          animate={
+            isOpen
+              ? { y: 0, scale: 1 }
+              : {
+                  y: [0, -4, 0],
+                }
+          }
+          transition={
+            isOpen
+              ? { duration: 0.2 }
+              : {
+                  duration: 3.2,
+                  repeat: Infinity,
+                  repeatDelay: 2.5,
+                  ease: "easeInOut",
+                }
+          }
+          whileHover={{ scale: 1.04, y: -2 }}
+          whileTap={{ scale: 0.97 }}
+          className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-gradient-to-r from-[#0B1730] via-[#0369A1] to-[#0284C7] px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(11,23,48,0.36)] transition-colors duration-200 hover:from-[#F26522] hover:via-[#EA580C] hover:to-[#C81E2B] hover:shadow-[0_14px_34px_rgba(242,101,34,0.45)]"
+        >
+          {/* Periodic Diagonal Shimmer Sweep */}
           {!isOpen && (
-            <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0B1730] bg-emerald-400" />
+            <motion.span
+              aria-hidden="true"
+              animate={{ x: ["-140%", "240%"] }}
+              transition={{
+                duration: 1.3,
+                repeat: Infinity,
+                repeatDelay: 3.8,
+                ease: "easeInOut",
+              }}
+              className="pointer-events-none absolute inset-y-0 w-12 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            />
           )}
-        </span>
-        <span className="hidden sm:inline">
-          {isOpen ? "Close Chat" : `Chat with ${ADVISOR_NAME}`}
-        </span>
-      </button>
+
+          {/* Icon Badge with Subtle Wave + Live Green Dot */}
+          <motion.span
+            animate={
+              isOpen
+                ? { rotate: 0 }
+                : { rotate: [0, -12, 12, -6, 0] }
+            }
+            transition={
+              isOpen
+                ? { duration: 0.2 }
+                : {
+                    duration: 0.9,
+                    repeat: Infinity,
+                    repeatDelay: 4.8,
+                    ease: "easeInOut",
+                  }
+            }
+            className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/15"
+          >
+            {isOpen ? (
+              <FaTimes className="text-sm" />
+            ) : (
+              <FaComments className="text-sm" />
+            )}
+            {!isOpen && (
+              <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full border-2 border-[#0B1730] bg-emerald-400" />
+              </span>
+            )}
+          </motion.span>
+
+          <span className="relative z-10 hidden sm:inline">
+            {isOpen ? "Close Chat" : `Chat with ${ADVISOR_NAME}`}
+          </span>
+        </motion.button>
+      </div>
     </div>
   );
 };
