@@ -7,8 +7,8 @@ import SeoHead from "../components/common/SeoHead";
 
 // Inside Home return (...):
 <SeoHead
-  title="Webhead Technologies | AI Research, Publications & Training"
-  description="Trusted India & Gulf Partner for PhD/Master's AI research, IEEE/Scopus/SCI journal publications, certified IT training programs & enterprise software."
+  title="Webhead Technologies | Applied AI, Research & Enterprise"
+  description="Pioneering applied AI, deep learning research, peer-reviewed publications, and enterprise cloud solutions—powering universities and enterprises worldwide."
   path="/"
 />
 const Home = () => {
