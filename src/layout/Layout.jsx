@@ -3,6 +3,7 @@ import Footer from "../components/footer/Footer";
 import ScrollToTop from "../components/common/ScrollToTop";
 import ScrollRestoration from "../components/common/ScrollRestoration";
 import TrainingPopupBanner from "../components/common/TrainingPopupBanner";
+import WhatsAppFloat from "../components/common/WhatsAppFloat";
 
 const Layout = ({ children }) => {
   return (
@@ -19,7 +20,10 @@ const Layout = ({ children }) => {
       {/* Global Footer */}
       <Footer />
 
-      {/* Floating Scroll To Top Button */}
+      {/* Floating WhatsApp CTA (Bottom-Left) */}
+      <WhatsAppFloat />
+
+      {/* Floating Scroll To Top Button (Bottom-Right) */}
       <ScrollToTop />
 
       {/* Global Training & Research Announcement Popup */}

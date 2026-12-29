@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import VisitorCounter from "../common/VisitorCounter";
 
 const FooterBottom = () => {
   const year = new Date().getFullYear();
@@ -12,6 +13,8 @@ const FooterBottom = () => {
         </span>
         . All rights reserved.
       </p>
+
+      <VisitorCounter />
 
       <div className="flex flex-wrap items-center justify-center gap-5 font-medium">
         <Link to="/privacy-policy" className="transition hover:text-[#0369A1]">
