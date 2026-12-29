@@ -75,7 +75,7 @@ const hubItems = [
 
 const Hero = () => {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#E3F1FF] via-[#F8FAFC] to-[#FFF3EB] pt-20 pb-12 sm:pt-28 lg:pt-[108px] lg:pb-14">
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#E3F1FF] via-[#F8FAFC] to-[#FFF3EB] pt-[118px] pb-10 sm:pt-[124px] lg:pt-[128px] lg:pb-12">
       <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-200/50 blur-3xl" />
       <div className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-orange-200/45 blur-3xl" />
 
