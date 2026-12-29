@@ -10,6 +10,7 @@ import {
 } from "react-icons/fa";
 
 const ADVISOR_NAME = "Zara";
+const WHATSAPP_NUMBER = "919103554208"; // +91 91035 54208 (digits-only for wa.me)
 
 const REGION_OPTIONS = [
   "India",
@@ -99,20 +100,11 @@ function getRegionBucket(regionRaw) {
   return "global";
 }
 
-function getWhatsAppConfig(regionRaw) {
+function getDeskLabel(regionRaw) {
   const bucket = getRegionBucket(regionRaw);
-  if (bucket === "gcc") {
-    return {
-      number: "97455043779",
-      display: "+974 5504 3779",
-      deskLabel: "GCC / Qatar Desk",
-    };
-  }
-  return {
-    number: "919103554208",
-    display: "+91 91035 54208",
-    deskLabel: bucket === "india" ? "India Advisor Desk" : "Global Advisor Desk",
-  };
+  if (bucket === "gcc") return "GCC Advisor Desk";
+  if (bucket === "india") return "India Advisor Desk";
+  return "Global Advisor Desk";
 }
 
 function buildTailoredIntro(name, region, interestObj) {
@@ -278,9 +270,9 @@ const WebheadChatbot = () => {
         {
           id: `bot-${Date.now()}`,
           sender: "bot",
-          text: `${visitorName}, our live AI desk connects on the deployed site—meanwhile, tap WhatsApp below to connect directly with our ${
-            getWhatsAppConfig(visitorRegion).deskLabel
-          }!`,
+          text: `${visitorName}, tap WhatsApp below to connect directly with our ${getDeskLabel(
+            visitorRegion
+          )} right away!`,
           showWhatsAppPrompt: true,
         },
       ]);
@@ -301,7 +293,6 @@ const WebheadChatbot = () => {
     } else if (step === "ask_region") {
       handleRegionSelect(val);
     } else if (step === "ask_interest") {
-      // Allow typing a custom interest directly too
       const customObj = {
         id: "research",
         label: val,
@@ -333,7 +324,7 @@ const WebheadChatbot = () => {
     }, 100);
   };
 
-  const waConfig = getWhatsAppConfig(visitorRegion);
+  const deskLabel = getDeskLabel(visitorRegion);
   const lastUserQuestion =
     step === "chat"
       ? [...messages].reverse().find((m) => m.sender === "user")?.text
@@ -352,7 +343,7 @@ const WebheadChatbot = () => {
     .filter(Boolean)
     .join("\n");
 
-  const whatsappUrl = `https://wa.me/${waConfig.number}?text=${encodeURIComponent(
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     waPrefillLines
   )}`;
 
@@ -456,9 +447,8 @@ const WebheadChatbot = () => {
                           Ready for a personalized plan, {visitorName}?
                         </p>
                         <p className="mt-0.5 text-[11px] text-emerald-800">
-                          Connect directly with our {waConfig.deskLabel} (
-                          {waConfig.display}) for a quick WhatsApp call or chat
-                          with your details pre-filled.
+                          Connect directly with our {deskLabel} on WhatsApp for
+                          a quick call or chat with your details pre-filled.
                         </p>
                         <a
                           href={whatsappUrl}
@@ -510,7 +500,7 @@ const WebheadChatbot = () => {
                 </div>
               )}
 
-              {/* Step 4: Follow-Up Q&A Chips (shown right after tailored intro) */}
+              {/* Step 4: Follow-Up Q&A Chips */}
               {step === "chat" &&
                 qaCount === 0 &&
                 !isLoading &&
@@ -596,7 +586,9 @@ const WebheadChatbot = () => {
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        aria-label={isOpen ? "Close Advisor Chat" : "Chat with Zara — Webhead Advisor"}
+        aria-label={
+          isOpen ? "Close Advisor Chat" : "Chat with Zara — Webhead Advisor"
+        }
         className="group inline-flex items-center gap-2.5 rounded-full bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#0369A1] px-4 py-3 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(3,105,161,0.38)] transition-all duration-200 hover:-translate-y-0.5 hover:from-[#F26522] hover:via-[#EA580C] hover:to-[#C81E2B] hover:shadow-[0_14px_32px_rgba(242,101,34,0.42)]"
       >
         <span className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/15">
