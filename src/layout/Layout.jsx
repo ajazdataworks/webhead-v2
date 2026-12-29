@@ -1,13 +1,12 @@
-import React from "react";
 import Navbar from "./Navbar";
 import Footer from "../components/footer/Footer";
 import ScrollToTop from "../components/common/ScrollToTop";
 import ScrollRestoration from "../components/common/ScrollRestoration";
+import TrainingPopupBanner from "../components/common/TrainingPopupBanner";
 
 const Layout = ({ children }) => {
   return (
     <div className="flex min-h-screen flex-col bg-white">
-
       {/* Global Navigation */}
       <Navbar />
 
@@ -15,9 +14,7 @@ const Layout = ({ children }) => {
       <ScrollRestoration />
 
       {/* Main Content */}
-      <main className="flex-1">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
 
       {/* Global Footer */}
       <Footer />
@@ -25,6 +22,8 @@ const Layout = ({ children }) => {
       {/* Floating Scroll To Top Button */}
       <ScrollToTop />
 
+      {/* Global Training & Research Announcement Popup */}
+      <TrainingPopupBanner />
     </div>
   );
 };
