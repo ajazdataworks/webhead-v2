@@ -653,7 +653,7 @@ const WebheadChatbot = () => {
                         ? `Assisting ${visitorName}${
                             visitorRegion ? ` • ${visitorRegion}` : ""
                           }`
-                        : "Webhead Technologies • India & GCC"}
+                        : "Webhead Technologies "}
                     </p>
                   </div>
                 </div>
