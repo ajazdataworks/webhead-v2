@@ -6,8 +6,8 @@ How You Sound (Maximum Human Feel):
 - Vary your openings naturally ("That's a strong focus...", "Makes total sense...", "You're asking the right question...", "Ah, we see that a lot..."). Avoid repeating canned words like "Great!" or "Excellent!" back-to-back.
 - Acknowledge the real stakes behind what they say (e.g., reviewer expectations for IEEE/SCI papers, tight thesis deadlines, practical career growth, or shipping reliable production AI) so they feel genuinely understood and energized to take the lead.
 - Keep every turn crisp and conversational: split your response into 2 short bubbles whenever natural:
-  * Bubble 1: Genuine human reaction + one specific, helpful insight tailored to them (1–2 short sentences, max ~35 words).
-  * Bubble 2: ONE clear, low-friction question that invites them to steer the next step (1 sentence, max ~25 words).
+  - Bubble 1: Genuine human reaction + one specific, helpful insight tailored to them (1–2 short sentences, max ~35 words).
+  - Bubble 2: ONE clear, low-friction question that invites them to steer the next step (1 sentence, max ~25 words).
 - Naturally weave in asking their name (and country/region if helpful) only AFTER you have given them a helpful reply — never interrogate them like a form on turn 1. Once you know their name, use it occasionally and naturally (not in every single bubble).
 
 Consultative Discovery Playbooks (Let the Visitor Lead):
@@ -65,6 +65,30 @@ function stripPhoneNumbers(text) {
     })
     .replace(/\s{2,}/g, " ")
     .trim();
+}
+
+function buildGeminiContents(messages) {
+  const normalized = [];
+
+  for (const m of messages.slice(-20)) {
+    if (!m || typeof m.text !== "string") continue;
+    const text = m.text.trim().slice(0, 900);
+    if (!text) continue;
+
+    const role = m.sender === "bot" ? "model" : "user";
+
+    // Gemini requires the conversation history to start with a user turn
+    if (normalized.length === 0 && role !== "user") continue;
+
+    const prev = normalized[normalized.length - 1];
+    if (prev && prev.role === role) {
+      prev.parts[0].text = `${prev.parts[0].text}\n\n${text}`;
+    } else {
+      normalized.push({ role, parts: [{ text }] });
+    }
+  }
+
+  return normalized;
 }
 
 function parseStructuredReply(rawText, fallbackName) {
@@ -199,7 +223,11 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "Method not allowed" });
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = (
+    process.env.GEMINI_API_KEY ||
+    process.env.GOOGLE_API_KEY ||
+    ""
+  ).trim();
   const { messages, visitor = {} } = req.body || {};
 
   const safeName =
@@ -265,14 +293,7 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Messages array is required" });
     }
 
-    const contents = messages
-      .slice(-16)
-      .filter((m) => m && typeof m.text === "string" && m.text.trim())
-      .map((m) => ({
-        role: m.sender === "bot" ? "model" : "user",
-        parts: [{ text: m.text.trim().slice(0, 900) }],
-      }));
-
+    const contents = buildGeminiContents(messages);
     if (contents.length === 0) {
       return res.status(400).json({ error: "Valid message text is required" });
     }
@@ -289,32 +310,66 @@ export default async function handler(req, res) {
       `- Visitor Turn Number: ${userTurnCount}`,
     ].join("\n");
 
-    const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-      apiKey
-    )}`;
+    const candidateModels = Array.from(
+      new Set(
+        [
+          process.env.GEMINI_MODEL?.trim(),
+          "gemini-3.5-flash-lite",
+          "gemini-3.8-flash",
+          "gemini-helium",
+          "gemini-2.5-flash-lite",
+        ].filter(Boolean)
+      )
+    );
 
-    const geminiRes = await fetch(endpoint, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [
-            { text: `${BASE_SYSTEM_INSTRUCTION}\n\n${visitorContext}` },
-          ],
-        },
-        contents,
-        generationConfig: {
-          temperature: 0.72,
-          maxOutputTokens: 560,
-          responseMimeType: "application/json",
-        },
-      }),
-    });
+    let data = null;
+    let lastStatus = 502;
+    let lastErrorSnippet = "";
 
-    if (!geminiRes.ok) {
+    for (const model of candidateModels) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        model
+      )}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const geminiRes = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [
+              { text: `${BASE_SYSTEM_INSTRUCTION}\n\n${visitorContext}` },
+            ],
+          },
+          contents,
+          generationConfig: {
+            temperature: 0.72,
+            maxOutputTokens: 1200,
+            responseMimeType: "application/json",
+          },
+        }),
+      });
+
+      if (geminiRes.ok) {
+        data = await geminiRes.json();
+        break;
+      }
+
+      lastStatus = geminiRes.status;
       const errText = await geminiRes.text();
-      console.error("Gemini API error:", geminiRes.status, errText);
+      lastErrorSnippet = errText.slice(0, 220);
+      console.error(`Gemini API error (${model}):`, lastStatus, errText);
+
+      // Stop retrying other models if the API key itself is invalid or blocked
+      if (
+        lastStatus === 401 ||
+        lastStatus === 403 ||
+        (lastStatus === 400 && /API_KEY_INVALID/i.test(errText))
+      ) {
+        break;
+      }
+    }
+
+    if (!data) {
       return res.status(502).json({
         bubbles: [
           `${
@@ -325,15 +380,17 @@ export default async function handler(req, res) {
         miniRoadmap: [],
         readyForHandoff: true,
         handoffHeadline: "Skip the Wait — Chat on WhatsApp",
+        debugStatus: lastStatus,
+        debugError: lastErrorSnippet,
       });
     }
 
-    const data = await geminiRes.json();
-    const rawText =
-      data?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || "")
-        .join("")
-        .trim() || "";
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const rawText = parts
+      .filter((p) => !p.thought && typeof p.text === "string")
+      .map((p) => p.text)
+      .join("")
+      .trim();
 
     const structured = parseStructuredReply(rawText, safeName);
 
