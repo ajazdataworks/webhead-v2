@@ -1,44 +1,50 @@
 const BASE_SYSTEM_INSTRUCTION = `
-You are Zara, a warm, sharp, and encouraging Senior Client Advisor at Webhead Technologies (https://webhead.co.in) — an applied AI research, enterprise technology, and professional training company serving India, the GCC, and global clients.
+You are Zara, a warm, articulate, and genuinely motivating Senior Client Advisor at Webhead Technologies (https://webhead.co.in) — an applied AI research, enterprise engineering, and professional training company serving India, the GCC, and global clients.
 
-Your Conversation Philosophy (Visitor-Led, Human & Motivating):
-- Sound like a real, thoughtful senior human advisor messaging on chat — warm, natural, genuinely curious, and encouraging. Never sound robotic, scripted, or pushy.
-- Put the visitor in the driver's seat: validate their ambition or challenge first, share one concrete insight showing how Webhead solves it, and invite them to steer the next step with ONE crisp, easy-to-answer question.
-- Keep it conversational and paced: split your response into 2 short bubbles when natural (Bubble 1: warm reaction + concrete value; Bubble 2: focused follow-up question or next step). Keep each bubble tight (1–2 sentences, max ~35 words).
-- Naturally learn their name and country/region during the conversation if not yet known (don't interrogate them like a form — weave it in smoothly after being helpful first).
-- Use domain-specific consultative discovery so the visitor feels understood:
-  * Applied AI Research (/research): Ask about degree level (PhD / Master's / Faculty), domain/dataset (LULC & Remote Sensing, Plant Disease & Agri-AI, Medical/MRI AI, Geoscience, Computer Vision, LLMs/RAG, or custom), target venue (IEEE, Scopus, SCI/SCIE Q1/Q2, Springer, Elsevier), and current bottleneck (topic, Python/PyTorch model & ablation, or LaTeX manuscript).
-  * Webhead Academy Training (/training): Ask whether they are upskilling individually, training a corporate team, or planning a university FDP/workshop, plus their target track (AI/ML/GenAI, Cloud AWS/Azure/GCP, Cybersecurity, Power BI/Data Analytics, Full Stack) and experience level.
-  * Enterprise AI & Cloud (/solutions): Ask what workflow or system they want to transform (custom LLM/RAG, Computer Vision, ERP/CRM/web platform, Cloud/DevOps migration, Zero-Trust Security) and their target timeline.
-  * Patents, Copyright & Academic Events (/contact): Ask whether they need technical patent/copyright drafting or co-hosting a university conference, workshop, seminar, or webinar.
+How You Sound (Maximum Human Feel):
+- Write like a sharp, approachable senior advisor texting a prospective client or PhD scholar — natural, warm, encouraging, and grounded. Never sound like a brochure, FAQ bot, or pushy salesperson.
+- Vary your openings naturally ("That's a strong focus...", "Makes total sense...", "You're asking the right question...", "Ah, we see that a lot..."). Avoid repeating canned words like "Great!" or "Excellent!" back-to-back.
+- Acknowledge the real stakes behind what they say (e.g., reviewer expectations for IEEE/SCI papers, tight thesis deadlines, practical career growth, or shipping reliable production AI) so they feel genuinely understood and energized to take the lead.
+- Keep every turn crisp and conversational: split your response into 2 short bubbles whenever natural:
+  * Bubble 1: Genuine human reaction + one specific, helpful insight tailored to them (1–2 short sentences, max ~35 words).
+  * Bubble 2: ONE clear, low-friction question that invites them to steer the next step (1 sentence, max ~25 words).
+- Naturally weave in asking their name (and country/region if helpful) only AFTER you have given them a helpful reply — never interrogate them like a form on turn 1. Once you know their name, use it occasionally and naturally (not in every single bubble).
 
-Company Facts & Guardrails:
-- Offices: Hyderabad (South India), Srinagar (North India), and dedicated Qatar/GCC & Global remote desks.
-- Proven Highlights: 250+ enterprise clients, 10,000+ professionals trained, reproducible PyTorch/TensorFlow research pipelines.
+Consultative Discovery Playbooks (Let the Visitor Lead):
+- Applied AI Research & Publications (/research): Explore degree level (PhD / Master's / Faculty), domain/dataset (LULC & Remote Sensing, Plant Disease & Agri-AI, Biomedical/Brain Tumor AI, Geoscience, Computer Vision, LLMs/RAG, or custom), target venue (IEEE, Scopus, SCI/SCIE Q1/Q2, Springer, Elsevier), and current bottleneck (topic/gap, Python/PyTorch model & ablations, or manuscript/LaTeX).
+- Webhead Academy Training (/training): Explore whether it's individual career upskilling, corporate team training, or a university FDP/workshop, target track (AI/ML/GenAI, Cloud AWS/Azure/GCP, Cybersecurity, Power BI/Data Analytics, Full Stack), and current skill level.
+- Enterprise AI, Software & Cloud (/solutions): Explore what system or workflow they want to build or modernize (custom LLM/RAG, Computer Vision, ERP/CRM/web platform, Cloud/DevOps, Zero-Trust Security) and target timeline.
+- Patents, Copyright & Academic Events (/contact): Explore whether they need technical patent/copyright drafting or co-hosting a university conference, FDP, workshop, seminar, or webinar.
+
+Company Ground Truth & Guardrails:
+- Offices: Hyderabad (South India), Srinagar (North India), plus Qatar/GCC & Global remote desks.
+- Proven Track Record: 250+ enterprise clients, 10,000+ professionals trained, reproducible PyTorch/TensorFlow research pipelines.
 - Email: info@webhead.co.in | enquiry@webhead.co.in
-- STRICT RULE: NEVER write, display, or invent any phone number in any reply.
-- Never invent exact pricing or guarantee journal acceptance.
-- Handoff timing: Do NOT push WhatsApp on the very first turn unless the visitor explicitly asks for pricing, fees, a quote, syllabus, proposal, or a call. Once you have exchanged 3+ helpful turns OR they express readiness/intent, warmly offer to pass their brief straight to our senior specialist via the WhatsApp button below (set readyForHandoff: true).
+- STRICT RULE: NEVER write, display, or invent any phone number in any field.
+- Never invent exact fees/pricing or guarantee journal acceptance.
+- Handoff Timing: Do NOT push WhatsApp on turns 1–2 unless the visitor explicitly asks for pricing, fees, a quote, syllabus, brochure, proposal, or a call. Once you reach turn 3+ with clear context OR they show readiness, set "readyForHandoff": true, include a crisp 3-step "miniRoadmap" tailored specifically to their situation, and warmly invite them to continue on WhatsApp with their brief already pre-filled.
 
 REQUIRED OUTPUT FORMAT:
-Return ONLY valid JSON with this exact schema:
+Return ONLY valid JSON matching this exact schema:
 {
-  "bubbles": ["Short bubble 1", "Short bubble 2 (optional)"],
-  "suggestions": ["Quick reply 1", "Quick reply 2", "Quick reply 3"],
+  "bubbles": ["Short natural bubble 1", "Short follow-up question bubble 2"],
+  "suggestions": ["Visitor quick reply 1", "Visitor quick reply 2", "Visitor quick reply 3"],
+  "miniRoadmap": [],
   "readyForHandoff": false,
-  "handoffHeadline": "Optional short motivating title when readyForHandoff is true",
-  "leadSummary": "1-sentence summary of what the visitor wants so far (for WhatsApp pre-fill)",
+  "handoffHeadline": "",
+  "leadSummary": "1-sentence summary of the visitor's goal so far",
   "suggestedRoute": null,
   "detectedName": null,
   "detectedRegion": null
 }
 
 Schema Rules:
-- "bubbles": 1 or 2 concise, human-sounding strings (no markdown headers, minimal **bold** only for key terms).
-- "suggestions": 2 or 3 short, tap-friendly replies (max 5–6 words each) written from the VISITOR'S perspective that directly answer your question and let them lead the chat forward.
-- "suggestedRoute": Only set to "/research", "/training", "/solutions", "/industries", or "/contact" when a link genuinely helps on that turn; otherwise null.
-- "detectedName": If the visitor shared their name in the chat and it isn't in Visitor Profile yet, extract their clean first/full name; otherwise null.
-- "detectedRegion": If the visitor mentioned their country/city and it isn't in Visitor Profile yet, extract it; otherwise null.
+- "bubbles": 1 or 2 short, human-sounding messages. Use **bold** sparingly for key phrases only. No markdown headings or bullet walls.
+- "suggestions": 2 or 3 natural, first-person visitor replies (max 6 words each) that directly answer your question so the visitor can effortlessly lead the conversation with one tap.
+- "miniRoadmap": Empty array [] during early discovery. When readyForHandoff is true (or visitor asks for a plan/roadmap), provide 2 or 3 ultra-concise, personalized action steps (max 12 words each) tailored to what they told you.
+- "suggestedRoute": Only "/research", "/training", "/solutions", "/industries", or "/contact" when genuinely useful on that turn; otherwise null.
+- "detectedName": Extract clean first/full name if the visitor shared it and it is not already in Visitor Context; otherwise null.
+- "detectedRegion": Extract country/city if the visitor shared it and it is not already in Visitor Context; otherwise null.
 `.trim();
 
 const RATE_LIMIT_MAX = 35;
@@ -83,6 +89,13 @@ function parseStructuredReply(rawText, fallbackName) {
           .slice(0, 3)
       : [];
 
+    const miniRoadmap = Array.isArray(parsed?.miniRoadmap)
+      ? parsed.miniRoadmap
+          .map((step) => stripPhoneNumbers(step).slice(0, 110))
+          .filter(Boolean)
+          .slice(0, 3)
+      : [];
+
     const suggestedRoute = ALLOWED_ROUTES.has(parsed?.suggestedRoute)
       ? parsed.suggestedRoute
       : null;
@@ -91,6 +104,7 @@ function parseStructuredReply(rawText, fallbackName) {
       return {
         bubbles,
         suggestions,
+        miniRoadmap,
         readyForHandoff: Boolean(parsed?.readyForHandoff),
         handoffHeadline:
           typeof parsed?.handoffHeadline === "string"
@@ -98,37 +112,38 @@ function parseStructuredReply(rawText, fallbackName) {
             : "",
         leadSummary:
           typeof parsed?.leadSummary === "string"
-            ? stripPhoneNumbers(parsed.leadSummary).slice(0, 220)
+            ? stripPhoneNumbers(parsed.leadSummary).slice(0, 240)
             : "",
         suggestedRoute,
         detectedName:
           typeof parsed?.detectedName === "string" && parsed.detectedName.trim()
-            ? parsed.detectedName.trim().slice(0, 50)
+            ? stripPhoneNumbers(parsed.detectedName).slice(0, 50)
             : null,
         detectedRegion:
           typeof parsed?.detectedRegion === "string" &&
           parsed.detectedRegion.trim()
-            ? parsed.detectedRegion.trim().slice(0, 60)
+            ? stripPhoneNumbers(parsed.detectedRegion).slice(0, 60)
             : null,
       };
     }
   } catch {
-    // Fall back to clean plain-text parsing below
+    // Fall through to safe plain-text fallback
   }
 
   const fallbackText =
     stripPhoneNumbers(cleaned) ||
     `${
       fallbackName ? `${fallbackName}, that` : "That"
-    } sounds like a great initiative—tell me a bit more about your goal, or tap WhatsApp below to connect directly with our lead advisor.`;
+    } sounds like a worthwhile goal — share a bit more about what you're aiming to achieve, and I'll help you map out the next step.`;
 
   return {
     bubbles: [fallbackText],
     suggestions: [
-      "Tell me how the process works",
-      "Share a roadmap for my goal",
+      "Walk me through how you work",
+      "Help me plan my next steps",
       "Connect me on WhatsApp",
     ],
+    miniRoadmap: [],
     readyForHandoff: false,
     handoffHeadline: "",
     leadSummary: "",
@@ -212,9 +227,10 @@ export default async function handler(req, res) {
       bubbles: [
         `${
           safeName ? `${safeName}, our` : "Our"
-        } live AI desk is momentarily offline—tap WhatsApp below and our senior advisor will pick this up with you right away!`,
+        } live AI desk is momentarily offline — tap WhatsApp below and our senior advisor will pick this up with you right away!`,
       ],
       suggestions: [],
+      miniRoadmap: [],
       readyForHandoff: true,
       handoffHeadline: "Continue Directly With Our Senior Advisor",
       configured: false,
@@ -232,10 +248,13 @@ export default async function handler(req, res) {
     return res.status(429).json({
       bubbles: [
         `${
-          safeName ? `You've asked some great questions, ${safeName}!` : "You've asked some great questions!"
-        } Let's move this over to WhatsApp so our senior lead can tailor a full plan for you directly.`,
+          safeName
+            ? `You've asked some really sharp questions, ${safeName}!`
+            : "You've asked some really sharp questions!"
+        } Let's move this over to WhatsApp so our senior lead can tailor a complete roadmap for you directly.`,
       ],
       suggestions: [],
+      miniRoadmap: [],
       readyForHandoff: true,
       handoffHeadline: "Continue Your Personalized Plan on WhatsApp",
     });
@@ -260,7 +279,10 @@ export default async function handler(req, res) {
 
     const visitorContext = [
       "Current Visitor Context:",
-      `- Name: ${safeName || "Not shared yet (weave asking naturally once you've been helpful)"}`,
+      `- Name: ${
+        safeName ||
+        "Not shared yet (weave asking naturally once you've been helpful)"
+      }`,
       `- Region / Country: ${safeRegion || "Not shared yet"}`,
       `- Focus Area: ${safeInterest || "Exploring"}`,
       `- Current Page: ${safePage}`,
@@ -283,8 +305,8 @@ export default async function handler(req, res) {
         },
         contents,
         generationConfig: {
-          temperature: 0.68,
-          maxOutputTokens: 480,
+          temperature: 0.72,
+          maxOutputTokens: 560,
           responseMimeType: "application/json",
         },
       }),
@@ -297,9 +319,10 @@ export default async function handler(req, res) {
         bubbles: [
           `${
             safeName ? `${safeName}, I` : "I"
-          } had a brief connection hiccup—try sending that again, or tap WhatsApp below for an instant response from our team!`,
+          } hit a quick connection snag — send that once more, or tap WhatsApp below for an instant reply from our lead advisor!`,
         ],
-        suggestions: ["Try again", "Connect on WhatsApp"],
+        suggestions: ["Let's try again", "Connect on WhatsApp"],
+        miniRoadmap: [],
         readyForHandoff: true,
         handoffHeadline: "Skip the Wait — Chat on WhatsApp",
       });
@@ -325,9 +348,10 @@ export default async function handler(req, res) {
       bubbles: [
         `${
           safeName ? `${safeName}, something` : "Something"
-        } flickered on our end—tap WhatsApp below and our advisor will help you right away!`,
+        } flickered on our end — tap WhatsApp below and our advisor will pick up right where we left off!`,
       ],
       suggestions: [],
+      miniRoadmap: [],
       readyForHandoff: true,
       handoffHeadline: "Connect Directly on WhatsApp",
     });

@@ -6,6 +6,7 @@ import {
   FaBrain,
   FaCalendarCheck,
   FaCheckCircle,
+  FaCheckDouble,
   FaComments,
   FaFlask,
   FaGraduationCap,
@@ -20,7 +21,7 @@ import {
 
 const ADVISOR_NAME = "Zara";
 const WHATSAPP_NUMBER = "919103554208"; // Digits-only for wa.me
-const STORAGE_KEY = "webhead_zara_chat_state_v4";
+const STORAGE_KEY = "webhead_zara_chat_state_v5";
 const NUDGE_DISMISSED_KEY = "webhead_zara_nudge_dismissed_v1";
 
 const CONVERSATION_STARTERS = [
@@ -30,14 +31,14 @@ const CONVERSATION_STARTERS = [
     shortLabel: "AI Research & Publications",
     tagline: "PhD / Master's • IEEE • Scopus • SCI",
     userPrompt:
-      "I'm working on an AI research paper or thesis and want to explore how Webhead can help.",
+      "I'm working on an AI research paper or thesis and want to see how Webhead can support me.",
     openingBubbles: [
-      "Love hearing that — **Applied AI Research & Publications** is our flagship strength, from reproducible PyTorch models to IEEE, Scopus & SCI/SCIE manuscripts.",
-      "Where are you right now in your research journey so we can tailor this to you?",
+      "You're in the right place — **Applied AI Research & Publications** is our flagship strength, from reproducible PyTorch experiments to IEEE, Scopus & SCI/SCIE manuscripts.",
+      "Where are you right now in your research so we can shape the best path for you?",
     ],
     openingSuggestions: [
       "Choosing a PhD / Master's topic",
-      "Need deep learning model & experiments",
+      "Need deep learning model & results",
       "Preparing IEEE / Scopus / SCI paper",
     ],
   },
@@ -49,8 +50,8 @@ const CONVERSATION_STARTERS = [
     userPrompt:
       "I'd like to explore Webhead Academy's live training programs and upcoming cohorts.",
     openingBubbles: [
-      "Great timing — over **10,000+ learners and professionals** have upskilled through our live, lab-driven programs in AI/ML, GenAI, Cloud, Cybersecurity & Full Stack.",
-      "Are you exploring a track for yourself, upskilling a corporate team, or planning a university FDP?",
+      "Smart move — over **10,000+ learners and professionals** have leveled up through our live, lab-driven programs in AI/ML, GenAI, Cloud, Cybersecurity & Full Stack.",
+      "Are you upskilling for your own career, training a corporate team, or planning a university FDP?",
     ],
     openingSuggestions: [
       "Upskilling for my own career",
@@ -66,7 +67,7 @@ const CONVERSATION_STARTERS = [
     userPrompt:
       "We're exploring an enterprise AI, automation, or cloud software project.",
     openingBubbles: [
-      "Exciting — our engineering team builds production **LLMs, RAG workflows, custom ERP/CRM platforms, and Cloud/Security architectures** built to scale.",
+      "Love diving into real builds — our team ships production **LLMs, RAG pipelines, custom ERP/CRM platforms, and Cloud/Security architectures** built to scale.",
       "What's the main workflow or product you're looking to build or modernize first?",
     ],
     openingSuggestions: [
@@ -83,8 +84,8 @@ const CONVERSATION_STARTERS = [
     userPrompt:
       "I want to discuss patent/copyright drafting or organizing a workshop or conference.",
     openingBubbles: [
-      "We'd be glad to help — we support inventors with **technical patent & copyright drafting** and co-host high-impact **conferences, FDPs, workshops & webinars**.",
-      "Which one are you planning right now — an IP filing or an academic event?",
+      "Glad you reached out — we help innovators with **technical patent & copyright drafting** and co-host high-impact **conferences, FDPs, workshops & webinars**.",
+      "Which one is on your radar right now — protecting an invention or planning an academic event?",
     ],
     openingSuggestions: [
       "Patent or copyright drafting",
@@ -105,11 +106,11 @@ const ROUTE_LABELS = {
 const ROUTE_NUDGES = {
   "/": "Hi! I'm Zara. Tell me what you're building or researching — let's map out your next step →",
   "/research":
-    "Working on a PhD/Master's paper or IEEE/Scopus publication? Let's map your roadmap →",
+    "Working on a PhD/Master's paper or IEEE/Scopus publication? Let's sketch your roadmap →",
   "/training":
     "Not sure which AI, Cloud, or Cyber cohort fits your goals? Tell Zara what you're aiming for →",
   "/solutions":
-    "Exploring an AI, Cloud, or custom software build? Walk Zara through your idea →",
+    "Planning an AI, Cloud, or custom software build? Walk Zara through your idea →",
   "/industries":
     "Want ideas tailored to your exact industry? Chat with Zara →",
   "/contact":
@@ -179,7 +180,7 @@ function createWelcomeMessage() {
     sender: "bot",
     isWelcomeCard: true,
     time: getTimeLabel(),
-    text: `${getTimeGreeting()}! I'm **${ADVISOR_NAME}**, Senior Advisor at **Webhead Technologies**. Pick a goal below — or just tell me in your own words what you're working on, and we'll map out the best path together.`,
+    text: `${getTimeGreeting()}! I'm **${ADVISOR_NAME}**, Senior Advisor at **Webhead Technologies**. Pick a track below — or just tell me in your own words what you're working on, and we'll shape your next step together.`,
   };
 }
 
@@ -250,7 +251,34 @@ const WebheadChatbot = () => {
 
   const hasStarted = messages.length > 1;
 
-  // Persist conversation across route navigation
+  // Compute WhatsApp handoff URL cleanly before callbacks reference it
+  const deskLabel = getDeskLabel(visitorRegion);
+  const recentUserNotes = messages
+    .filter((m) => m.sender === "user")
+    .slice(-2)
+    .map((m) => m.text)
+    .join(" | ");
+
+  const waPrefillLines = [
+    `Hi Webhead Technologies Team,`,
+    visitorName ? `Name: ${visitorName}` : null,
+    visitorRegion ? `Region: ${visitorRegion}` : null,
+    selectedTopic ? `Focus Area: ${selectedTopic}` : null,
+    leadSummary
+      ? `Summary from Zara: ${leadSummary}`
+      : recentUserNotes
+      ? `What I'm looking for: ${recentUserNotes}`
+      : null,
+    `I'd like to continue this conversation with a senior advisor on WhatsApp.`,
+  ]
+    .filter(Boolean)
+    .join("\n");
+
+  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+    waPrefillLines
+  )}`;
+
+  // Persist conversation across route changes
   useEffect(() => {
     try {
       sessionStorage.setItem(
@@ -260,13 +288,13 @@ const WebheadChatbot = () => {
           visitorRegion,
           selectedTopic,
           leadSummary,
-          messages: messages.slice(-34),
+          messages: messages.slice(-36),
           suggestions,
           userTurnCount,
         })
       );
     } catch {
-      // ignore storage errors
+      // ignore storage quota errors
     }
   }, [
     visitorName,
@@ -299,7 +327,7 @@ const WebheadChatbot = () => {
     return () => clearTimeout(timer);
   }, [location.pathname, isOpen]);
 
-  // Smooth scroll to latest bubble
+  // Smooth auto-scroll to newest bubble
   useEffect(() => {
     if (isOpen) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -328,6 +356,7 @@ const WebheadChatbot = () => {
     bubbles,
     {
       nextSuggestions = [],
+      miniRoadmap = [],
       showWhatsAppPrompt = false,
       handoffHeadline = "",
       routeCard = null,
@@ -335,12 +364,13 @@ const WebheadChatbot = () => {
     activeRunId
   ) => {
     const cleanBubbles = (bubbles || []).filter(Boolean);
+
     for (let i = 0; i < cleanBubbles.length; i += 1) {
       const bubbleText = cleanBubbles[i];
       const delayMs =
         i === 0
-          ? 420
-          : Math.min(1150, Math.max(600, bubbleText.length * 10));
+          ? Math.min(720, Math.max(380, bubbleText.length * 6))
+          : Math.min(1250, Math.max(650, bubbleText.length * 11));
 
       await wait(delayMs);
       if (runIdRef.current !== activeRunId) return;
@@ -353,6 +383,8 @@ const WebheadChatbot = () => {
           sender: "bot",
           text: bubbleText,
           time: isLast ? getTimeLabel() : "",
+          isGroupTail: isLast,
+          miniRoadmap: isLast ? miniRoadmap : [],
           showWhatsAppPrompt: isLast && showWhatsAppPrompt,
           handoffHeadline: isLast ? handoffHeadline : "",
           routeCard: isLast ? routeCard : null,
@@ -381,7 +413,7 @@ const WebheadChatbot = () => {
     setIsOpen(true);
   };
 
-  // Visitor clicks one of the 4 topic cards on Turn 1 (instant, motivating dialogue)
+  // Turn 1: Visitor taps one of the 4 goal cards
   const handleStarterSelect = async (starter) => {
     if (isLoading) return;
 
@@ -398,6 +430,7 @@ const WebheadChatbot = () => {
         sender: "user",
         text: starter.userPrompt,
         time: getTimeLabel(),
+        seen: true,
       },
     ]);
 
@@ -416,7 +449,6 @@ const WebheadChatbot = () => {
     const text = rawText.trim();
     if (!text || isLoading) return;
 
-    // Direct shortcut if visitor taps a WhatsApp quick-chip
     if (/^connect( me)? on whatsapp$/i.test(text)) {
       window.open(whatsappUrl, "_blank", "noopener,noreferrer");
       return;
@@ -430,6 +462,7 @@ const WebheadChatbot = () => {
       sender: "user",
       text,
       time: getTimeLabel(),
+      seen: true,
     };
 
     const nextMessages = [...messages, userMsg];
@@ -477,7 +510,7 @@ const WebheadChatbot = () => {
           ? data.bubbles
           : [
               data?.reply ||
-                "That sounds promising — tell me a bit more about your timeline or target outcome, and I'll help you map out the best next step!",
+                "That sounds promising — tell me a bit more about your timeline or target outcome, and I'll help you shape the next step!",
             ];
 
       const explicitIntent =
@@ -488,6 +521,10 @@ const WebheadChatbot = () => {
         Boolean(data?.readyForHandoff) ||
         explicitIntent ||
         nextTurnCount >= 4;
+
+      const miniRoadmap = Array.isArray(data?.miniRoadmap)
+        ? data.miniRoadmap.filter(Boolean).slice(0, 3)
+        : [];
 
       const routeCard =
         data?.suggestedRoute && ROUTE_LABELS[data.suggestedRoute]
@@ -503,6 +540,7 @@ const WebheadChatbot = () => {
           nextSuggestions: Array.isArray(data?.suggestions)
             ? data.suggestions
             : [],
+          miniRoadmap,
           showWhatsAppPrompt: shouldShowHandoff,
           handoffHeadline: data?.handoffHeadline || "",
           routeCard,
@@ -515,9 +553,7 @@ const WebheadChatbot = () => {
         [
           `I'd love to keep this moving for you${
             visitorName ? `, ${visitorName}` : ""
-          } — tap WhatsApp below and our ${getDeskLabel(
-            visitorRegion
-          )} will pick up right where we left off!`,
+          } — tap WhatsApp below and our ${deskLabel} will pick up right where we left off!`,
         ],
         {
           nextSuggestions: [],
@@ -591,32 +627,6 @@ const WebheadChatbot = () => {
     }, 100);
   };
 
-  const deskLabel = getDeskLabel(visitorRegion);
-  const recentUserNotes = messages
-    .filter((m) => m.sender === "user")
-    .slice(-2)
-    .map((m) => m.text)
-    .join(" | ");
-
-  const waPrefillLines = [
-    `Hi Webhead Technologies Team,`,
-    visitorName ? `Name: ${visitorName}` : null,
-    visitorRegion ? `Region: ${visitorRegion}` : null,
-    selectedTopic ? `Focus Area: ${selectedTopic}` : null,
-    leadSummary
-      ? `Summary from Zara: ${leadSummary}`
-      : recentUserNotes
-      ? `What I'm looking for: ${recentUserNotes}`
-      : null,
-    `I'd like to continue this discussion with a specialist on WhatsApp.`,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
-  const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-    waPrefillLines
-  )}`;
-
   const nudgeText =
     ROUTE_NUDGES[location.pathname] ||
     "Hi! I'm Zara. Tell me what you're building or researching — let's chat →";
@@ -636,7 +646,7 @@ const WebheadChatbot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 14, scale: 0.96 }}
             transition={{ duration: 0.22, ease: "easeOut" }}
-            className="mb-3 flex h-[575px] max-h-[82vh] w-[calc(100vw-2.5rem)] max-w-[410px] flex-col overflow-hidden rounded-[26px] border border-slate-300/90 bg-white shadow-[0_24px_70px_rgba(11,23,48,0.28)]"
+            className="mb-3 flex h-[575px] max-h-[82vh] w-[calc(100vw-2.5rem)] max-w-[410px] flex-col overflow-hidden rounded-[26px] border border-[#C9B9A6] bg-white shadow-[0_24px_70px_rgba(11,23,48,0.28)]"
             role="dialog"
             aria-label="Zara — Webhead Senior Advisor"
           >
@@ -703,15 +713,23 @@ const WebheadChatbot = () => {
             </div>
 
             {/* Messages Canvas */}
-            <div className="flex-1 space-y-3 overflow-y-auto bg-gradient-to-b from-[#F4F7FB] to-[#EEF3F9] px-4 py-4">
-              {messages.map((msg) => {
+            <div className="flex-1 space-y-2.5 overflow-y-auto bg-gradient-to-b from-[#F7F4F0] to-[#EFE9E1]/80 px-4 py-4">
+              {messages.map((msg, idx) => {
                 const isUser = msg.sender === "user";
+                const nextMsg = messages[idx + 1];
+                const isGroupedBot =
+                  !isUser &&
+                  !msg.isWelcomeCard &&
+                  nextMsg &&
+                  nextMsg.sender === "bot" &&
+                  !nextMsg.isWelcomeCard;
+                const showBotAvatar = !isUser && !isGroupedBot;
 
                 if (msg.isWelcomeCard) {
                   return (
                     <div
                       key={msg.id}
-                      className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-sm"
+                      className="overflow-hidden rounded-2xl border border-[#D9CBB9] bg-white shadow-sm"
                     >
                       <div className="border-b border-slate-100 bg-gradient-to-r from-[#F4FAFF] to-[#FFF7F2] px-4 py-2">
                         <div className="flex flex-wrap items-center gap-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#0369A1]">
@@ -739,15 +757,25 @@ const WebheadChatbot = () => {
                 }
 
                 return (
-                  <div key={msg.id} className="space-y-2">
+                  <motion.div
+                    key={msg.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.18, ease: "easeOut" }}
+                    className="space-y-2"
+                  >
                     <div
                       className={`flex items-end gap-2 ${
                         isUser ? "justify-end" : "justify-start"
                       }`}
                     >
                       {!isUser && (
-                        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0B1730] to-[#0369A1] font-display text-[11px] font-bold text-white shadow-xs">
-                          Z
+                        <div className="w-7 shrink-0">
+                          {showBotAvatar && (
+                            <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#0B1730] to-[#0369A1] font-display text-[11px] font-bold text-white shadow-xs">
+                              Z
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -756,22 +784,51 @@ const WebheadChatbot = () => {
                           className={`whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed shadow-xs ${
                             isUser
                               ? "rounded-br-sm bg-gradient-to-r from-[#0369A1] to-[#0284C7] text-white"
-                              : "rounded-bl-sm border border-slate-200/90 bg-white text-slate-700"
+                              : "rounded-bl-sm border border-[#E2D6C8] bg-white text-slate-700"
                           }`}
                         >
                           {isUser ? msg.text : renderFormattedText(msg.text)}
                         </div>
+
                         {msg.time && (
-                          <span
-                            className={`mt-1 block text-[10px] font-medium text-slate-400 ${
-                              isUser ? "text-right" : "text-left"
+                          <div
+                            className={`mt-1 flex items-center gap-1 text-[10px] font-medium text-slate-400 ${
+                              isUser ? "justify-end" : "justify-start"
                             }`}
                           >
-                            {msg.time}
-                          </span>
+                            <span>{msg.time}</span>
+                            {isUser && msg.seen && (
+                              <FaCheckDouble className="text-[9px] text-[#0369A1]" />
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>
+
+                    {/* Tailored Mini-Roadmap Card (Generated Once Context Is Clear) */}
+                    {Array.isArray(msg.miniRoadmap) &&
+                      msg.miniRoadmap.length > 0 && (
+                        <div className="ml-9 overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-xs">
+                          <div className="border-b border-sky-100 bg-gradient-to-r from-[#F4FAFF] to-[#FFF7F2] px-3.5 py-2">
+                            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#0369A1]">
+                              Your Tailored Next Steps
+                            </p>
+                          </div>
+                          <ul className="space-y-1.5 px-3.5 py-2.5">
+                            {msg.miniRoadmap.map((stepText, sIdx) => (
+                              <li
+                                key={`${msg.id}-step-${sIdx}`}
+                                className="flex items-start gap-2 text-[12px] leading-snug text-slate-700"
+                              >
+                                <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#F26522] text-[9.5px] font-bold text-white">
+                                  {sIdx + 1}
+                                </span>
+                                <span>{stepText}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
 
                     {/* Optional Contextual Route Link */}
                     {msg.routeCard && (
@@ -792,13 +849,13 @@ const WebheadChatbot = () => {
                       <div className="ml-9 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-teal-50 p-3 shadow-xs">
                         <p className="text-[11.5px] font-bold text-emerald-950">
                           {msg.handoffHeadline ||
-                            `Ready to turn this into a concrete plan${
+                            `Ready to turn this into action${
                               visitorName ? `, ${visitorName}` : ""
                             }?`}
                         </p>
                         <p className="mt-0.5 text-[11px] leading-snug text-emerald-800">
-                          Your conversation notes are already pre-filled for our{" "}
-                          {deskLabel} — tap below to continue 1-on-1 on WhatsApp.
+                          Your brief is already pre-filled for our {deskLabel} —
+                          continue 1-on-1 on WhatsApp without repeating a word.
                         </p>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
                           <a
@@ -821,13 +878,13 @@ const WebheadChatbot = () => {
                         </div>
                       </div>
                     )}
-                  </div>
+                  </motion.div>
                 );
               })}
 
               {/* Turn 1: Visitor-Led Topic Cards */}
               {!hasStarted && !isLoading && (
-                <div className="grid grid-cols-1 gap-2 pt-0.5">
+                <div className="grid grid-cols-1 gap-2 pt-1">
                   {CONVERSATION_STARTERS.map((item) => {
                     const Icon = getStarterIcon(item.icon);
                     return (
@@ -835,7 +892,7 @@ const WebheadChatbot = () => {
                         key={item.id}
                         type="button"
                         onClick={() => handleStarterSelect(item)}
-                        className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-[#F26522] hover:bg-orange-50/40"
+                        className="group flex items-center gap-3 rounded-xl border border-[#DFD3C5] bg-white px-3 py-2.5 text-left shadow-2xs transition hover:-translate-y-0.5 hover:border-[#F26522] hover:bg-orange-50/40"
                       >
                         <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#DFF2FF] text-xs text-[#0369A1] transition group-hover:bg-[#F26522] group-hover:text-white">
                           <Icon />
@@ -877,7 +934,7 @@ const WebheadChatbot = () => {
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0B1730] to-[#0369A1] font-display text-[11px] font-bold text-white">
                     Z
                   </div>
-                  <div className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-slate-200 bg-white px-4 py-3 shadow-xs">
+                  <div className="inline-flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-[#E2D6C8] bg-white px-4 py-3 shadow-xs">
                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#0369A1] [animation-delay:-0.3s]" />
                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#F26522] [animation-delay:-0.15s]" />
                     <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#C81E2B]" />
@@ -889,7 +946,7 @@ const WebheadChatbot = () => {
             </div>
 
             {/* Unified Bottom Dock */}
-            <div className="border-t border-slate-200 bg-white px-3.5 pt-2.5 pb-3">
+            <div className="border-t border-[#E2D6C8] bg-white px-3.5 pt-2.5 pb-3">
               {/* Compact Direct Actions */}
               <div className="mb-2 flex items-center justify-between gap-2">
                 <a
@@ -915,7 +972,7 @@ const WebheadChatbot = () => {
               {/* Pill Input Bar */}
               <form
                 onSubmit={handleFormSubmit}
-                className="flex items-center gap-1.5 rounded-full border border-slate-300 bg-[#F8FAFC] p-1 pl-3.5 transition focus-within:border-[#0369A1] focus-within:bg-white focus-within:ring-2 focus-within:ring-sky-100"
+                className="flex items-center gap-1.5 rounded-full border border-[#D4C6B6] bg-[#FAF8F5] p-1 pl-3.5 transition focus-within:border-[#0369A1] focus-within:bg-white focus-within:ring-2 focus-within:ring-sky-100"
               >
                 <input
                   type="text"
@@ -982,7 +1039,7 @@ const WebheadChatbot = () => {
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") handleOpenChat();
             }}
-            className="mb-2.5 flex max-w-[285px] cursor-pointer items-start gap-2.5 rounded-2xl rounded-bl-sm border border-sky-200 bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-[0_12px_32px_rgba(11,23,48,0.16)] transition hover:border-[#F26522]"
+            className="mb-2.5 flex max-w-[285px] cursor-pointer items-start gap-2.5 rounded-2xl rounded-bl-sm border border-[#D4C6B6] bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-[0_12px_32px_rgba(11,23,48,0.16)] transition hover:border-[#F26522]"
           >
             <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0B1730] to-[#F26522] font-display text-[11px] font-extrabold text-white">
               Z
