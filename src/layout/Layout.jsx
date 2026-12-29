@@ -7,7 +7,7 @@ import WebheadChatbot from "../components/common/WebheadChatbot";
 
 const Layout = ({ children }) => {
   return (
-    <div className="flex min-h-screen flex-col bg-white">
+    <div className="flex min-h-screen flex-col bg-[#FAF3EB]">
       {/* Global Navigation */}
       <Navbar />
 

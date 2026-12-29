@@ -1,14 +1,22 @@
 @import "tailwindcss";
 
+:root {
+  --milky-choco-base: #faf3eb;
+  --milky-choco-mid: #f4e7da;
+  --milky-choco-deep: #ecdbc9;
+  --milky-choco-border: #e0ccb8;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: var(--milky-choco-base);
   }
 
   body {
     margin: 0;
     padding: 0;
-    background-color: #f8fafc;
+    background-color: var(--milky-choco-base);
     color: #0f172a;
     font-family: "Inter", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -44,4 +52,36 @@
   .section-header {
     @apply mb-6 lg:mb-8;
   }
+}
+
+/* Site-Wide Chocolate Milky White Canvas (Overrides Tailwind v4 Utility Layers on Top-Level Sections Only) */
+main > section,
+main > div > section {
+  background-color: var(--milky-choco-base);
+  background-image: linear-gradient(
+    180deg,
+    var(--milky-choco-base) 0%,
+    var(--milky-choco-mid) 100%
+  );
+  border-color: var(--milky-choco-border);
+}
+
+main > section:nth-of-type(even),
+main > div > section:nth-of-type(even) {
+  background-color: var(--milky-choco-mid);
+  background-image: linear-gradient(
+    180deg,
+    var(--milky-choco-mid) 0%,
+    var(--milky-choco-base) 100%
+  );
+}
+
+footer {
+  background-color: var(--milky-choco-deep);
+  background-image: linear-gradient(
+    180deg,
+    var(--milky-choco-mid) 0%,
+    var(--milky-choco-deep) 100%
+  );
+  border-top-color: var(--milky-choco-border);
 }

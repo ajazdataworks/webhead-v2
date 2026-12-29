@@ -73,31 +73,31 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-[100] bg-[#DFF2FF]/95 backdrop-blur-sm">
-        {/* Top Ice-Blue Announcement Strip */}
-        <div className="border-b border-sky-200/80 bg-[#DFF2FF] px-4 py-1 text-center text-xs font-semibold text-sky-900">
+      <header className="fixed inset-x-0 top-0 z-[100] bg-[#F3E6D8]/95 backdrop-blur-sm">
+        {/* Top Milky-Cocoa Announcement Strip */}
+        <div className="border-b border-[#E0CCB8] bg-[#F3E6D8] px-4 py-1 text-center text-xs font-semibold text-[#5C3A21]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1">
             <span>Enterprise AI &amp; Cloud Solutions</span>
-            <span className="hidden text-sky-400 sm:inline">|</span>
+            <span className="hidden text-[#B89B82] sm:inline">|</span>
             <button
               type="button"
               onClick={openConsultationModal}
-              className="text-[#0369A1] underline decoration-sky-500/60 underline-offset-2 transition hover:text-[#F26522]"
+              className="text-[#7C3F19] underline decoration-[#B89B82] underline-offset-2 transition hover:text-[#F26522]"
             >
               Book Free Enterprise Consultation
             </button>
-            <span className="hidden text-sky-400 md:inline">|</span>
+            <span className="hidden text-[#B89B82] md:inline">|</span>
             <span className="hidden md:inline">Serving India &amp; GCC</span>
           </div>
         </div>
 
-       {/* Floating Clean Light Header Bar */}
+        {/* Floating Warm Cream Header Bar */}
         <div className="mx-auto max-w-6xl px-4 pt-1 pb-1 sm:px-6 lg:px-8">
           <div
             className={`flex h-[76px] items-center justify-between rounded-2xl border px-4 transition-all duration-300 sm:px-6 ${
               scrolled
-                ? "border-slate-200/90 bg-white/95 shadow-[0_12px_32px_rgba(15,23,42,0.10)] backdrop-blur-xl"
-                : "border-slate-200/70 bg-[#F8FAFC]/95 shadow-[0_6px_20px_rgba(15,23,42,0.06)] backdrop-blur-md"
+                ? "border-[#E0CCB8] bg-[#FFFDFB]/95 shadow-[0_12px_32px_rgba(92,58,33,0.10)] backdrop-blur-xl"
+                : "border-[#E6D5C3] bg-[#FFFDFB]/95 shadow-[0_6px_20px_rgba(92,58,33,0.06)] backdrop-blur-md"
             }`}
           >
             {/* Brand Logo */}
@@ -135,7 +135,7 @@ const Navbar = () => {
                     className={`rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-colors ${
                       isActive
                         ? "bg-orange-50 text-[#F26522]"
-                        : "text-slate-700 hover:bg-slate-100 hover:text-slate-950"
+                        : "text-slate-700 hover:bg-[#FAF3EB] hover:text-slate-950"
                     }`}
                   >
                     {item.name}
@@ -148,7 +148,7 @@ const Navbar = () => {
             <div className="hidden items-center gap-4 lg:flex">
               <a
                 href="tel:+919103554208"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition hover:text-[#F26522]"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 underline decoration-[#D4BBA3] underline-offset-4 transition hover:text-[#F26522]"
               >
                 <FaPhoneAlt className="text-[11px] text-[#F26522]" />
                 +91 91035 54208
@@ -169,7 +169,7 @@ const Navbar = () => {
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-xl text-slate-800 hover:border-[#F26522] hover:text-[#F26522] lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E0CCB8] bg-[#FFFDFB] text-xl text-slate-800 hover:border-[#F26522] hover:text-[#F26522] lg:hidden"
             >
               {mobileOpen ? <HiOutlineX /> : <HiOutlineMenu />}
             </button>
@@ -193,9 +193,9 @@ const Navbar = () => {
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              className="fixed right-0 top-0 z-[140] flex h-dvh w-[310px] max-w-[88vw] flex-col bg-white shadow-2xl lg:hidden"
+              className="fixed right-0 top-0 z-[140] flex h-dvh w-[310px] max-w-[88vw] flex-col bg-[#FFFDFB] shadow-2xl lg:hidden"
             >
-              <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+              <div className="flex items-center justify-between border-b border-[#E0CCB8] px-5 py-4">
                 <img
                   src={logo}
                   alt="Webhead Technologies"
@@ -205,7 +205,7 @@ const Navbar = () => {
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close navigation menu"
-                  className="rounded-lg p-1.5 text-xl text-slate-600 hover:bg-slate-100"
+                  className="rounded-lg p-1.5 text-xl text-slate-600 hover:bg-[#FAF3EB]"
                 >
                   <HiOutlineX />
                 </button>
@@ -222,7 +222,7 @@ const Navbar = () => {
                       className={`rounded-xl px-4 py-3 text-sm font-semibold transition ${
                         isActive
                           ? "bg-orange-50 text-[#F26522]"
-                          : "text-slate-700 hover:bg-slate-50"
+                          : "text-slate-700 hover:bg-[#FAF3EB]"
                       }`}
                     >
                       {item.name}
@@ -231,7 +231,7 @@ const Navbar = () => {
                 })}
               </nav>
 
-              <div className="mt-auto border-t border-slate-200 p-5">
+              <div className="mt-auto border-t border-[#E0CCB8] p-5">
                 <button
                   type="button"
                   onClick={openConsultationModal}
@@ -258,7 +258,7 @@ const Navbar = () => {
             <motion.div
               initial={{ opacity: 0, y: 16, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              className="relative my-auto max-h-[calc(100dvh-24px)] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+              className="relative my-auto max-h-[calc(100dvh-24px)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#E0CCB8] bg-white p-6 shadow-2xl"
               role="dialog"
               aria-modal="true"
               aria-labelledby="consultation-title"
@@ -266,7 +266,7 @@ const Navbar = () => {
               <button
                 type="button"
                 onClick={() => setConsultationOpen(false)}
-                className="absolute right-4 top-4 rounded-lg p-1.5 text-xl text-slate-500 hover:bg-slate-100"
+                className="absolute right-4 top-4 rounded-lg p-1.5 text-xl text-slate-500 hover:bg-[#FAF3EB]"
                 aria-label="Close consultation form"
               >
                 <HiOutlineX />
