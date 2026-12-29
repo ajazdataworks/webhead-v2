@@ -3,7 +3,7 @@ import Footer from "../components/footer/Footer";
 import ScrollToTop from "../components/common/ScrollToTop";
 import ScrollRestoration from "../components/common/ScrollRestoration";
 import TrainingPopupBanner from "../components/common/TrainingPopupBanner";
-import WhatsAppFloat from "../components/common/WhatsAppFloat";
+import WebheadChatbot from "../components/common/WebheadChatbot";
 
 const Layout = ({ children }) => {
   return (
@@ -20,8 +20,8 @@ const Layout = ({ children }) => {
       {/* Global Footer */}
       <Footer />
 
-      {/* Floating WhatsApp CTA (Bottom-Left) */}
-      <WhatsAppFloat />
+      {/* Floating Webhead AI Chatbot (Bottom-Left) */}
+      <WebheadChatbot />
 
       {/* Floating Scroll To Top Button (Bottom-Right) */}
       <ScrollToTop />
