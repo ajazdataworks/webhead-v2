@@ -73,9 +73,9 @@ const Navbar = () => {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-[100] bg-[#F3E6D8]/95 backdrop-blur-sm">
-        {/* Top Milky-Cocoa Announcement Strip */}
-        <div className="border-b border-[#E0CCB8] bg-[#F3E6D8] px-4 py-1 text-center text-xs font-semibold text-[#5C3A21]">
+      <header className="fixed inset-x-0 top-0 z-[100] bg-[#E5DBD0]/95 backdrop-blur-sm">
+      {/* Top Milky-Cocoa Announcement Strip */}
+          <div className="border-b border-[#C9B9A6] bg-[#E5DBD0] px-4 py-1 text-center text-xs font-semibold text-[#4A3222]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1">
             <span>Enterprise AI &amp; Cloud Solutions</span>
             <span className="hidden text-[#B89B82] sm:inline">|</span>

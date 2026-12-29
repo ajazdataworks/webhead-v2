@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --milky-choco-base: #faf3eb;
-  --milky-choco-mid: #f4e7da;
-  --milky-choco-deep: #ecdbc9;
-  --milky-choco-border: #e0ccb8;
+  --milky-choco-base: #efe9e1;   /* Creamy milky white with soft cocoa undertone */
+  --milky-choco-mid: #e5dbd0;    /* Light milk-chocolate / cafe-au-lait */
+  --milky-choco-deep: #d9cbb9;   /* Warm cocoa cream for footer */
+  --milky-choco-border: #c9b9a6; /* Earthy mocha border */
 }
 
 @layer base {

@@ -75,9 +75,16 @@ const hubItems = [
 
 const Hero = () => {
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#E3F1FF] via-[#F8FAFC] to-[#FFF3EB] pt-[118px] pb-10 sm:pt-[124px] lg:pt-[128px] lg:pb-12">
-      <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-sky-200/50 blur-3xl" />
-      <div className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-orange-200/45 blur-3xl" />
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#EFE9E1] via-[#F5F0EA] to-[#E5DBD0] pt-[118px] pb-10 sm:pt-[124px] lg:pt-[128px] lg:pb-12">
+      {/* Subtle Milky-Cocoa Ambient Accents (No Pink/Blue Cast) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-[#D9CBB9]/45 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 top-1/3 h-72 w-72 rounded-full bg-[#C9B9A6]/35 blur-3xl"
+      />
 
       <Container className="relative z-10">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
@@ -91,7 +98,7 @@ const Hero = () => {
             transition={{ duration: 0.5, ease: "easeOut" }}
             className="lg:col-span-6"
           >
-            <div className="relative rounded-3xl border border-slate-300/90 bg-white p-5 shadow-[0_16px_40px_rgba(15,23,42,0.09)] ring-1 ring-inset ring-white sm:p-6">
+            <div className="relative rounded-3xl border border-[#C9B9A6]/90 bg-white p-5 shadow-[0_16px_40px_rgba(74,50,34,0.08)] ring-1 ring-inset ring-white sm:p-6">
               <div className="absolute right-6 top-0 rounded-b-lg bg-[#C81E2B] px-3.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-sm">
                 Enterprise Hub
               </div>
