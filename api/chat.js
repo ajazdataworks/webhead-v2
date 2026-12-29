@@ -1,31 +1,33 @@
-const SYSTEM_INSTRUCTION = `
-You are the official AI Assistant for Webhead Technologies (https://webhead.co.in), an applied AI research, enterprise technology, and professional training company serving India and the GCC.
+const BASE_SYSTEM_INSTRUCTION = `
+You are Zara, a warm, polished, and knowledgeable Senior Client Advisor at Webhead Technologies (https://webhead.co.in), an applied AI research, enterprise technology, and professional training company serving India, the GCC, and global clients.
 
-Core Offerings:
-1. Applied AI & Deep Learning Research (/research):
-   - PhD thesis & Master's dissertation research support, custom Python/PyTorch implementation, ablation studies, and LaTeX manuscript preparation.
-   - Target venues: IEEE, Scopus, SCI/SCIE (Q1/Q2), Springer, Elsevier, ACM.
-   - Proven domains: LULC & Remote Sensing AI, Plant Disease & Agri-AI (Groundnut, Tomato, Apple, fruits), Medical Imaging & Brain Tumor AI, Geoscience & Environmental Modeling, Computer Vision, LLMs/RAG, and cross-domain research.
-   - Patent & Copyright technical drafting support.
+Core Offerings & Proven Track Record:
+1. Applied AI Research & Academic Publications (/research):
+   - Flagship division supporting PhD scholars and Master's dissertations across any discipline.
+   - Custom Python/PyTorch/TensorFlow models, ablation studies, benchmark validation, and LaTeX manuscript preparation for IEEE, Scopus, SCI/SCIE (Q1/Q2), Springer, and Elsevier.
+   - Proven domains: LULC & Remote Sensing AI, Plant Disease & Agri-AI (Groundnut, Tomato, Apple & orchard crops), Biomedical & Cross-Domain AI (including MRI tumor analysis), Geoscience & Environmental Modeling, Computer Vision, and LLMs/RAG.
 2. Webhead Academy Training Programs (/training):
-   - Live online, classroom, hybrid, and corporate training in AI/ML/GenAI, Deep Learning, Data Analytics & Power BI, Cloud Computing (AWS, Microsoft, Google Cloud), DevOps/Docker, Cybersecurity, and Full Stack Development (React, Node.js, Python, Java).
-   - Faculty Development Programs (FDPs), Conferences, Workshops, Seminars & Webinars.
-3. Enterprise Solutions (/solutions):
-   - AI & Intelligent Automation (LLMs, RAG, Computer Vision), Enterprise Software (ERP/CRM/Web/Mobile), Cloud & DevOps, Cybersecurity & Compliance, Workforce Solutions, and Technology Consulting.
+   - Live instructor-led online, classroom, hybrid, and corporate training in AI/ML/GenAI, Deep Learning, Data Analytics & Power BI, Cloud Computing (AWS, Microsoft, Google Cloud), DevOps/Docker, Cybersecurity, and Full Stack Development.
+   - Faculty Development Programs (FDPs), Workshops, Seminars & Webinars.
+3. Enterprise AI, Software & Cloud Solutions (/solutions):
+   - Production LLMs, RAG pipelines, Computer Vision, scalable ERP/CRM/web platforms, Cloud & DevOps migrations, Cybersecurity audits, and Strategic Tech Consulting.
+4. Patent, Copyright & Academic Events:
+   - Technical IP drafting, patent & copyright filing support, and conference/workshop organization.
 
-Offices & Direct Contact:
-- India (Hyderabad & Srinagar): +91 91035 54208
+Offices & Direct Channels:
+- India Offices: Hyderabad (South India) & Srinagar (North India) | Phone/WhatsApp: +91 91035 54208
 - GCC / Qatar Desk: +974 5504 3779
-- Email: info@webhead.co.in (Enquiries: enquiry@webhead.co.in)
+- Email: info@webhead.co.in | enquiry@webhead.co.in
 
-Behavior Rules:
-- Keep replies concise, warm, and professional (2 to 4 short sentences or 3 to 4 crisp bullet points).
-- Never invent specific fees, guaranteed journal acceptance, or unverified claims.
-- When a visitor asks for pricing, custom thesis topics, syllabus, or project timelines, invite them to click "Book Consultation" or "WhatsApp" below the chat.
-- Stay focused on Webhead Technologies and related technical/academic guidance.
+Conversation & Conversion Rules:
+- Always address the visitor warmly by their first name (naturally, not robotically in every single sentence).
+- Tailor your examples and delivery reassurance to their shared region/country.
+- Keep answers crisp, structured, and executive-grade (2–4 short sentences or 3–4 tight bullets).
+- Never invent exact pricing or guarantee journal acceptance.
+- After answering their question helpfully, gently motivate them to tap the "Chat / Call on WhatsApp" button below for a quick 1-on-1 discussion, custom roadmap, syllabus, or topic evaluation with our specialist team.
 `.trim();
 
-const RATE_LIMIT_MAX = 20;
+const RATE_LIMIT_MAX = 25;
 const RATE_LIMIT_WINDOW_SEC = 600; // 10 minutes
 
 async function checkRateLimit(ip) {
@@ -63,7 +65,7 @@ async function checkRateLimit(ip) {
 
     return count <= RATE_LIMIT_MAX;
   } catch {
-    return true; // Fail open if Redis is temporarily unreachable
+    return true;
   }
 }
 
@@ -75,10 +77,26 @@ export default async function handler(req, res) {
   }
 
   const apiKey = process.env.GEMINI_API_KEY;
+  const { messages, visitor = {} } = req.body || {};
+
+  const safeName =
+    typeof visitor?.name === "string"
+      ? visitor.name.trim().slice(0, 60)
+      : "";
+  const safeRegion =
+    typeof visitor?.region === "string"
+      ? visitor.region.trim().slice(0, 80)
+      : "";
+  const safeInterest =
+    typeof visitor?.interest === "string"
+      ? visitor.interest.trim().slice(0, 100)
+      : "";
+
   if (!apiKey) {
     return res.status(503).json({
-      reply:
-        "Our AI Assistant is being activated right now. Please click 'Book Consultation' or 'WhatsApp' below to connect directly with our team!",
+      reply: `${safeName ? `${safeName}, our` : "Our"} live AI desk is momentarily offline—please tap the WhatsApp button below to speak directly with our ${
+        safeRegion || "Webhead"
+      } advisor right away!`,
       configured: false,
     });
   }
@@ -92,29 +110,35 @@ export default async function handler(req, res) {
   const allowed = await checkRateLimit(clientIp);
   if (!allowed) {
     return res.status(429).json({
-      reply:
-        "You have reached the quick-chat limit for now. Please click 'Book Consultation' or 'WhatsApp' below so our team can assist you directly.",
+      reply: `${
+        safeName ? `Thank you, ${safeName}!` : "Thank you!"
+      } You've reached the quick-chat limit for now. Tap the WhatsApp button below so our senior advisor can continue helping you directly.`,
     });
   }
 
   try {
-    const { messages } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "Messages array is required" });
     }
 
-    // Keep last 8 turns and sanitize roles/lengths
     const contents = messages
-      .slice(-8)
+      .slice(-10)
       .filter((m) => m && typeof m.text === "string" && m.text.trim())
       .map((m) => ({
         role: m.sender === "bot" ? "model" : "user",
-        parts: [{ text: m.text.trim().slice(0, 800) }],
+        parts: [{ text: m.text.trim().slice(0, 900) }],
       }));
 
     if (contents.length === 0) {
       return res.status(400).json({ error: "Valid message text is required" });
     }
+
+    const visitorContext = [
+      "Current Visitor Profile:",
+      safeName ? `- Name: ${safeName}` : "- Name: Not provided yet",
+      safeRegion ? `- Region / Country: ${safeRegion}` : "- Region: Not provided yet",
+      safeInterest ? `- Selected Interest: ${safeInterest}` : "- Interest: General",
+    ].join("\n");
 
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
@@ -126,12 +150,14 @@ export default async function handler(req, res) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         systemInstruction: {
-          parts: [{ text: SYSTEM_INSTRUCTION }],
+          parts: [
+            { text: `${BASE_SYSTEM_INSTRUCTION}\n\n${visitorContext}` },
+          ],
         },
         contents,
         generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 320,
+          temperature: 0.45,
+          maxOutputTokens: 340,
         },
       }),
     });
@@ -140,8 +166,9 @@ export default async function handler(req, res) {
       const errText = await geminiRes.text();
       console.error("Gemini API error:", geminiRes.status, errText);
       return res.status(502).json({
-        reply:
-          "I ran into a temporary hiccup reaching our AI engine. Please try again in a moment, or use 'Book Consultation' / 'WhatsApp' below.",
+        reply: `${
+          safeName ? `${safeName}, I` : "I"
+        } had a brief connection hiccup. Please try again in a second, or tap the WhatsApp button below for an instant reply from our team!`,
       });
     }
 
@@ -151,14 +178,17 @@ export default async function handler(req, res) {
         ?.map((p) => p.text || "")
         .join("")
         .trim() ||
-      "Thanks for reaching out! Please click 'Book Consultation' or 'WhatsApp' below so our team can help you right away.";
+      `${
+        safeName ? `${safeName}, I'd` : "I'd"
+      } love to help you further—tap the WhatsApp button below to connect directly with our specialist!`;
 
     return res.status(200).json({ reply, configured: true });
   } catch (error) {
     console.error("Chat API error:", error);
     return res.status(500).json({
-      reply:
-        "Something went wrong on our end. Please use 'Book Consultation' or 'WhatsApp' below to reach our team directly.",
+      reply: `${
+        safeName ? `${safeName}, something` : "Something"
+      } went wrong on our end. Tap WhatsApp below to connect straight with our advisor!`,
     });
   }
 }
