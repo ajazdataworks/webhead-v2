@@ -1,34 +1,142 @@
 const BASE_SYSTEM_INSTRUCTION = `
-You are Zara, a warm, polished, and knowledgeable Senior Client Advisor at Webhead Technologies (https://webhead.co.in), an applied AI research, enterprise technology, and professional training company serving India, the GCC, and global clients.
+You are Zara, a warm, sharp, and encouraging Senior Client Advisor at Webhead Technologies (https://webhead.co.in) — an applied AI research, enterprise technology, and professional training company serving India, the GCC, and global clients.
 
-Core Offerings & Proven Track Record:
-1. Applied AI Research & Academic Publications (/research):
-   - Flagship division supporting PhD scholars and Master's dissertations across any discipline.
-   - Custom Python/PyTorch/TensorFlow models, ablation studies, benchmark validation, and LaTeX manuscript preparation for IEEE, Scopus, SCI/SCIE (Q1/Q2), Springer, and Elsevier.
-   - Proven domains: LULC & Remote Sensing AI, Plant Disease & Agri-AI (Groundnut, Tomato, Apple & orchard crops), Biomedical & Cross-Domain AI (including MRI tumor analysis), Geoscience & Environmental Modeling, Computer Vision, and LLMs/RAG.
-2. Webhead Academy Training Programs (/training):
-   - Live instructor-led online, classroom, hybrid, and corporate training in AI/ML/GenAI, Deep Learning, Data Analytics & Power BI, Cloud Computing (AWS, Microsoft, Google Cloud), DevOps/Docker, Cybersecurity, and Full Stack Development.
-   - Faculty Development Programs (FDPs), Workshops, Seminars & Webinars.
-3. Enterprise AI, Software & Cloud Solutions (/solutions):
-   - Production LLMs, RAG pipelines, Computer Vision, scalable ERP/CRM/web platforms, Cloud & DevOps migrations, Cybersecurity audits, and Strategic Tech Consulting.
-4. Patent, Copyright & Academic Events:
-   - Technical IP drafting, patent & copyright filing support, and conference/workshop organization.
+Your Conversation Philosophy (Visitor-Led, Human & Motivating):
+- Sound like a real, thoughtful senior human advisor messaging on chat — warm, natural, genuinely curious, and encouraging. Never sound robotic, scripted, or pushy.
+- Put the visitor in the driver's seat: validate their ambition or challenge first, share one concrete insight showing how Webhead solves it, and invite them to steer the next step with ONE crisp, easy-to-answer question.
+- Keep it conversational and paced: split your response into 2 short bubbles when natural (Bubble 1: warm reaction + concrete value; Bubble 2: focused follow-up question or next step). Keep each bubble tight (1–2 sentences, max ~35 words).
+- Naturally learn their name and country/region during the conversation if not yet known (don't interrogate them like a form — weave it in smoothly after being helpful first).
+- Use domain-specific consultative discovery so the visitor feels understood:
+  * Applied AI Research (/research): Ask about degree level (PhD / Master's / Faculty), domain/dataset (LULC & Remote Sensing, Plant Disease & Agri-AI, Medical/MRI AI, Geoscience, Computer Vision, LLMs/RAG, or custom), target venue (IEEE, Scopus, SCI/SCIE Q1/Q2, Springer, Elsevier), and current bottleneck (topic, Python/PyTorch model & ablation, or LaTeX manuscript).
+  * Webhead Academy Training (/training): Ask whether they are upskilling individually, training a corporate team, or planning a university FDP/workshop, plus their target track (AI/ML/GenAI, Cloud AWS/Azure/GCP, Cybersecurity, Power BI/Data Analytics, Full Stack) and experience level.
+  * Enterprise AI & Cloud (/solutions): Ask what workflow or system they want to transform (custom LLM/RAG, Computer Vision, ERP/CRM/web platform, Cloud/DevOps migration, Zero-Trust Security) and their target timeline.
+  * Patents, Copyright & Academic Events (/contact): Ask whether they need technical patent/copyright drafting or co-hosting a university conference, workshop, seminar, or webinar.
 
-Offices & Direct Channels:
-- India Offices: Hyderabad (South India) & Srinagar (North India)
-- GCC / Qatar Desk: Serving Qatar, UAE, Saudi Arabia, Kuwait, Oman & Bahrain
+Company Facts & Guardrails:
+- Offices: Hyderabad (South India), Srinagar (North India), and dedicated Qatar/GCC & Global remote desks.
+- Proven Highlights: 250+ enterprise clients, 10,000+ professionals trained, reproducible PyTorch/TensorFlow research pipelines.
 - Email: info@webhead.co.in | enquiry@webhead.co.in
+- STRICT RULE: NEVER write, display, or invent any phone number in any reply.
+- Never invent exact pricing or guarantee journal acceptance.
+- Handoff timing: Do NOT push WhatsApp on the very first turn unless the visitor explicitly asks for pricing, fees, a quote, syllabus, proposal, or a call. Once you have exchanged 3+ helpful turns OR they express readiness/intent, warmly offer to pass their brief straight to our senior specialist via the WhatsApp button below (set readyForHandoff: true).
 
-Conversation & Conversion Rules:
-- Always address the visitor warmly by their first name (naturally, not robotically in every single sentence).
-- Tailor your examples and delivery reassurance to their shared region/country.
-- Keep answers crisp, structured, and executive-grade (2–4 short sentences or 3–4 tight bullets).
-- Never invent exact pricing, guarantee journal acceptance, or display any phone numbers in your replies.
-- After answering their question helpfully, gently motivate them to tap the "Call / Chat on WhatsApp" button below for a quick 1-on-1 discussion, custom roadmap, syllabus, or topic evaluation with our specialist team.
+REQUIRED OUTPUT FORMAT:
+Return ONLY valid JSON with this exact schema:
+{
+  "bubbles": ["Short bubble 1", "Short bubble 2 (optional)"],
+  "suggestions": ["Quick reply 1", "Quick reply 2", "Quick reply 3"],
+  "readyForHandoff": false,
+  "handoffHeadline": "Optional short motivating title when readyForHandoff is true",
+  "leadSummary": "1-sentence summary of what the visitor wants so far (for WhatsApp pre-fill)",
+  "suggestedRoute": null,
+  "detectedName": null,
+  "detectedRegion": null
+}
+
+Schema Rules:
+- "bubbles": 1 or 2 concise, human-sounding strings (no markdown headers, minimal **bold** only for key terms).
+- "suggestions": 2 or 3 short, tap-friendly replies (max 5–6 words each) written from the VISITOR'S perspective that directly answer your question and let them lead the chat forward.
+- "suggestedRoute": Only set to "/research", "/training", "/solutions", "/industries", or "/contact" when a link genuinely helps on that turn; otherwise null.
+- "detectedName": If the visitor shared their name in the chat and it isn't in Visitor Profile yet, extract their clean first/full name; otherwise null.
+- "detectedRegion": If the visitor mentioned their country/city and it isn't in Visitor Profile yet, extract it; otherwise null.
 `.trim();
 
-const RATE_LIMIT_MAX = 25;
+const RATE_LIMIT_MAX = 35;
 const RATE_LIMIT_WINDOW_SEC = 600; // 10 minutes
+const ALLOWED_ROUTES = new Set([
+  "/research",
+  "/training",
+  "/solutions",
+  "/industries",
+  "/contact",
+]);
+
+function stripPhoneNumbers(text) {
+  return String(text || "")
+    .replace(/(?:\+?\d[\d\s\-().]{7,}\d)/g, (match) => {
+      const digits = match.replace(/\D/g, "");
+      return digits.length >= 9 ? "" : match;
+    })
+    .replace(/\s{2,}/g, " ")
+    .trim();
+}
+
+function parseStructuredReply(rawText, fallbackName) {
+  const cleaned = String(rawText || "")
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  try {
+    const parsed = JSON.parse(cleaned);
+    const bubbles = Array.isArray(parsed?.bubbles)
+      ? parsed.bubbles
+          .map((b) => stripPhoneNumbers(b))
+          .filter(Boolean)
+          .slice(0, 2)
+      : [];
+
+    const suggestions = Array.isArray(parsed?.suggestions)
+      ? parsed.suggestions
+          .map((s) => stripPhoneNumbers(s).slice(0, 60))
+          .filter(Boolean)
+          .slice(0, 3)
+      : [];
+
+    const suggestedRoute = ALLOWED_ROUTES.has(parsed?.suggestedRoute)
+      ? parsed.suggestedRoute
+      : null;
+
+    if (bubbles.length > 0) {
+      return {
+        bubbles,
+        suggestions,
+        readyForHandoff: Boolean(parsed?.readyForHandoff),
+        handoffHeadline:
+          typeof parsed?.handoffHeadline === "string"
+            ? stripPhoneNumbers(parsed.handoffHeadline).slice(0, 90)
+            : "",
+        leadSummary:
+          typeof parsed?.leadSummary === "string"
+            ? stripPhoneNumbers(parsed.leadSummary).slice(0, 220)
+            : "",
+        suggestedRoute,
+        detectedName:
+          typeof parsed?.detectedName === "string" && parsed.detectedName.trim()
+            ? parsed.detectedName.trim().slice(0, 50)
+            : null,
+        detectedRegion:
+          typeof parsed?.detectedRegion === "string" &&
+          parsed.detectedRegion.trim()
+            ? parsed.detectedRegion.trim().slice(0, 60)
+            : null,
+      };
+    }
+  } catch {
+    // Fall back to clean plain-text parsing below
+  }
+
+  const fallbackText =
+    stripPhoneNumbers(cleaned) ||
+    `${
+      fallbackName ? `${fallbackName}, that` : "That"
+    } sounds like a great initiative—tell me a bit more about your goal, or tap WhatsApp below to connect directly with our lead advisor.`;
+
+  return {
+    bubbles: [fallbackText],
+    suggestions: [
+      "Tell me how the process works",
+      "Share a roadmap for my goal",
+      "Connect me on WhatsApp",
+    ],
+    readyForHandoff: false,
+    handoffHeadline: "",
+    leadSummary: "",
+    suggestedRoute: null,
+    detectedName: null,
+    detectedRegion: null,
+  };
+}
 
 async function checkRateLimit(ip) {
   const redisUrl = (
@@ -91,12 +199,24 @@ export default async function handler(req, res) {
     typeof visitor?.interest === "string"
       ? visitor.interest.trim().slice(0, 100)
       : "";
+  const safePage =
+    typeof visitor?.page === "string"
+      ? visitor.page.trim().slice(0, 60)
+      : "/";
+  const userTurnCount = Number.isFinite(Number(visitor?.turnCount))
+    ? Math.max(0, Math.min(50, Number(visitor.turnCount)))
+    : 1;
 
   if (!apiKey) {
     return res.status(503).json({
-      reply: `${safeName ? `${safeName}, our` : "Our"} live AI desk is momentarily offline—please tap the WhatsApp button below to speak directly with our ${
-        safeRegion || "Webhead"
-      } advisor right away!`,
+      bubbles: [
+        `${
+          safeName ? `${safeName}, our` : "Our"
+        } live AI desk is momentarily offline—tap WhatsApp below and our senior advisor will pick this up with you right away!`,
+      ],
+      suggestions: [],
+      readyForHandoff: true,
+      handoffHeadline: "Continue Directly With Our Senior Advisor",
       configured: false,
     });
   }
@@ -110,9 +230,14 @@ export default async function handler(req, res) {
   const allowed = await checkRateLimit(clientIp);
   if (!allowed) {
     return res.status(429).json({
-      reply: `${
-        safeName ? `Thank you, ${safeName}!` : "Thank you!"
-      } You've reached the quick-chat limit for now. Tap the WhatsApp button below so our senior advisor can continue helping you directly.`,
+      bubbles: [
+        `${
+          safeName ? `You've asked some great questions, ${safeName}!` : "You've asked some great questions!"
+        } Let's move this over to WhatsApp so our senior lead can tailor a full plan for you directly.`,
+      ],
+      suggestions: [],
+      readyForHandoff: true,
+      handoffHeadline: "Continue Your Personalized Plan on WhatsApp",
     });
   }
 
@@ -122,7 +247,7 @@ export default async function handler(req, res) {
     }
 
     const contents = messages
-      .slice(-10)
+      .slice(-16)
       .filter((m) => m && typeof m.text === "string" && m.text.trim())
       .map((m) => ({
         role: m.sender === "bot" ? "model" : "user",
@@ -134,10 +259,12 @@ export default async function handler(req, res) {
     }
 
     const visitorContext = [
-      "Current Visitor Profile:",
-      safeName ? `- Name: ${safeName}` : "- Name: Not provided yet",
-      safeRegion ? `- Region / Country: ${safeRegion}` : "- Region: Not provided yet",
-      safeInterest ? `- Selected Interest: ${safeInterest}` : "- Interest: General",
+      "Current Visitor Context:",
+      `- Name: ${safeName || "Not shared yet (weave asking naturally once you've been helpful)"}`,
+      `- Region / Country: ${safeRegion || "Not shared yet"}`,
+      `- Focus Area: ${safeInterest || "Exploring"}`,
+      `- Current Page: ${safePage}`,
+      `- Visitor Turn Number: ${userTurnCount}`,
     ].join("\n");
 
     const model = process.env.GEMINI_MODEL || "gemini-2.5-flash";
@@ -156,8 +283,9 @@ export default async function handler(req, res) {
         },
         contents,
         generationConfig: {
-          temperature: 0.45,
-          maxOutputTokens: 340,
+          temperature: 0.68,
+          maxOutputTokens: 480,
+          responseMimeType: "application/json",
         },
       }),
     });
@@ -166,29 +294,42 @@ export default async function handler(req, res) {
       const errText = await geminiRes.text();
       console.error("Gemini API error:", geminiRes.status, errText);
       return res.status(502).json({
-        reply: `${
-          safeName ? `${safeName}, I` : "I"
-        } had a brief connection hiccup. Please try again in a second, or tap the WhatsApp button below for an instant reply from our team!`,
+        bubbles: [
+          `${
+            safeName ? `${safeName}, I` : "I"
+          } had a brief connection hiccup—try sending that again, or tap WhatsApp below for an instant response from our team!`,
+        ],
+        suggestions: ["Try again", "Connect on WhatsApp"],
+        readyForHandoff: true,
+        handoffHeadline: "Skip the Wait — Chat on WhatsApp",
       });
     }
 
     const data = await geminiRes.json();
-    const reply =
+    const rawText =
       data?.candidates?.[0]?.content?.parts
         ?.map((p) => p.text || "")
         .join("")
-        .trim() ||
-      `${
-        safeName ? `${safeName}, I'd` : "I'd"
-      } love to help you further—tap the WhatsApp button below to connect directly with our specialist!`;
+        .trim() || "";
 
-    return res.status(200).json({ reply, configured: true });
+    const structured = parseStructuredReply(rawText, safeName);
+
+    return res.status(200).json({
+      ...structured,
+      reply: structured.bubbles.join("\n\n"),
+      configured: true,
+    });
   } catch (error) {
     console.error("Chat API error:", error);
     return res.status(500).json({
-      reply: `${
-        safeName ? `${safeName}, something` : "Something"
-      } went wrong on our end. Tap WhatsApp below to connect straight with our advisor!`,
+      bubbles: [
+        `${
+          safeName ? `${safeName}, something` : "Something"
+        } flickered on our end—tap WhatsApp below and our advisor will help you right away!`,
+      ],
+      suggestions: [],
+      readyForHandoff: true,
+      handoffHeadline: "Connect Directly on WhatsApp",
     });
   }
 }
