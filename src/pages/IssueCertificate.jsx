@@ -1,18 +1,21 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
   FaCheckCircle,
+  FaCloudUploadAlt,
   FaCopy,
   FaExclamationCircle,
   FaExternalLinkAlt,
   FaEye,
   FaEyeSlash,
+  FaImage,
   FaKey,
   FaLock,
   FaMagic,
   FaPlusCircle,
   FaShieldAlt,
+  FaTrashAlt,
 } from "react-icons/fa";
 import Container from "../components/common/Container";
 import logo from "../assets/images/webhead-logo.png";
@@ -50,7 +53,61 @@ function generateRandomCertId() {
   return `WH${yy}${code}`;
 }
 
+function optimizeCertificateImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.onload = () => {
+      const originalDataUrl = String(reader.result || "");
+
+      // Keep small images (< 420 KB) untouched at original quality
+      if (file.size <= 420 * 1024) {
+        resolve({
+          dataUrl: originalDataUrl,
+          sizeKb: Math.max(1, Math.round(file.size / 1024)),
+        });
+        return;
+      }
+
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file."));
+      img.onload = () => {
+        const maxWidth = 1600;
+        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+        const width = Math.round(img.width * scale);
+        const height = Math.round(img.height * scale);
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, width, height);
+        ctx.drawImage(img, 0, 0, width, height);
+
+        let quality = 0.9;
+        let dataUrl = canvas.toDataURL("image/jpeg", quality);
+
+        while (dataUrl.length > 850000 && quality > 0.62) {
+          quality -= 0.08;
+          dataUrl = canvas.toDataURL("image/jpeg", quality);
+        }
+
+        const approxBytes = Math.round((dataUrl.length * 3) / 4);
+        resolve({
+          dataUrl,
+          sizeKb: Math.max(1, Math.round(approxBytes / 1024)),
+        });
+      };
+      img.src = originalDataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 const IssueCertificate = () => {
+  const fileInputRef = useRef(null);
+
   const [adminSecret, setAdminSecret] = useState("");
   const [showSecret, setShowSecret] = useState(false);
 
@@ -61,13 +118,16 @@ const IssueCertificate = () => {
   const [issueDate, setIssueDate] = useState(getTodayFormatted());
   const [division, setDivision] = useState("Enterprise Division");
 
+  const [certificateImage, setCertificateImage] = useState("");
+  const [imageMeta, setImageMeta] = useState(null);
+  const [processingImage, setProcessingImage] = useState(false);
+
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [latestIssued, setLatestIssued] = useState(null);
   const [sessionIssued, setSessionIssued] = useState([]);
   const [copiedId, setCopiedId] = useState("");
 
-  // Keep admin page hidden from search engines
   useEffect(() => {
     const prevTitle = document.title;
     document.title = "Issue Certificate | Webhead Admin";
@@ -93,6 +153,35 @@ const IssueCertificate = () => {
       setTimeout(() => setCopiedId(""), 2500);
     } catch {
       // ignore clipboard restrictions
+    }
+  };
+
+  const handleImageFile = async (file) => {
+    if (!file) return;
+
+    if (!/^image\/(png|jpeg|jpg|webp)$/i.test(file.type)) {
+      setError("Please upload a PNG, JPG, or WebP certificate image.");
+      return;
+    }
+
+    setError("");
+    setProcessingImage(true);
+    try {
+      const { dataUrl, sizeKb } = await optimizeCertificateImage(file);
+      setCertificateImage(dataUrl);
+      setImageMeta({ name: file.name, sizeKb });
+    } catch (err) {
+      setError(err.message || "Failed to process certificate image.");
+    } finally {
+      setProcessingImage(false);
+    }
+  };
+
+  const handleClearImage = () => {
+    setCertificateImage("");
+    setImageMeta(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
     }
   };
 
@@ -134,6 +223,7 @@ const IssueCertificate = () => {
           grade: grade.trim() || "Grade A",
           issueDate: issueDate.trim(),
           division: division.trim() || "Enterprise Division",
+          certificateImage,
         }),
       });
 
@@ -157,10 +247,10 @@ const IssueCertificate = () => {
         ...prev.filter((item) => item.certificateId !== issued.certificateId),
       ]);
 
-      // Reset candidate fields for quick next issuance while keeping adminSecret unlocked
       setCertificateId("");
       setCandidateName("");
       setCourseTitle("");
+      handleClearImage();
     } catch (err) {
       setError(err.message || "Something went wrong while saving.");
     } finally {
@@ -196,7 +286,7 @@ const IssueCertificate = () => {
                 Private Admin Desk
               </span>
               <h1 className="font-display text-xl font-bold tracking-tight text-white sm:text-2xl">
-                Issue &amp; Register Official Certificate
+                Issue &amp; Upload Official Certificate
               </h1>
             </div>
           </div>
@@ -226,7 +316,6 @@ const IssueCertificate = () => {
 
       <Container className="mt-8">
         <div className="mx-auto max-w-3xl space-y-6">
-          {/* Main Issuance Card */}
           <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
@@ -271,11 +360,12 @@ const IssueCertificate = () => {
 
                 <p className="mt-1.5 text-[11px] text-slate-500">
                   Validated directly against Vercel server environment
-                  variables. Never saved to disk or localStorage.
+                  variables. Submitting an existing Certificate ID updates it
+                  immediately.
                 </p>
               </div>
 
-              {/* Certificate ID + Auto-Generator */}
+              {/* Certificate ID + Date */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label
@@ -298,7 +388,7 @@ const IssueCertificate = () => {
                       }
                       required
                       maxLength={32}
-                      placeholder="e.g. WH26X9K4M2"
+                      placeholder="e.g. BKPS38FY2"
                       className="min-w-0 flex-1 rounded-xl border border-[#C9B9A6] bg-[#FAF8F5] px-3.5 py-2.5 font-mono text-sm font-bold uppercase tracking-wider text-[#0B1730] outline-none transition focus:border-[#0369A1] focus:bg-white focus:ring-2 focus:ring-sky-100"
                     />
                     <button
@@ -328,7 +418,7 @@ const IssueCertificate = () => {
                       onChange={(e) => setIssueDate(e.target.value)}
                       required
                       maxLength={40}
-                      placeholder="e.g. 30-12-26"
+                      placeholder="e.g. 12-10-26"
                       className="min-w-0 flex-1 rounded-xl border border-[#C9B9A6] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0369A1] focus:bg-white focus:ring-2 focus:ring-sky-100"
                     />
                     <button
@@ -357,7 +447,7 @@ const IssueCertificate = () => {
                   onChange={(e) => setCandidateName(e.target.value)}
                   required
                   maxLength={100}
-                  placeholder="e.g. Dr Fatima Amer Jid Almahiri"
+                  placeholder="e.g. Dr Fatima Amer Jid Almahri"
                   className="w-full rounded-xl border border-[#C9B9A6] bg-[#FAF8F5] px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#0369A1] focus:bg-white focus:ring-2 focus:ring-sky-100"
                 />
               </div>
@@ -433,6 +523,82 @@ const IssueCertificate = () => {
                 </div>
               </div>
 
+              {/* Certificate Image Upload Box */}
+              <div className="rounded-2xl border border-dashed border-[#C9B9A6] bg-[#FAF8F5] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="cert-image-upload"
+                    className="flex items-center gap-1.5 text-xs font-bold text-[#0B1730]"
+                  >
+                    <FaImage className="text-[#F26522]" />
+                    Upload Certificate Image (PNG / JPG / WebP — Recommended)
+                  </label>
+
+                  {certificateImage && (
+                    <button
+                      type="button"
+                      onClick={handleClearImage}
+                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-[11px] font-bold text-red-700 transition hover:bg-red-50"
+                    >
+                      <FaTrashAlt className="text-[10px]" />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                </div>
+
+                <input
+                  ref={fileInputRef}
+                  id="cert-image-upload"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp"
+                  onChange={(e) => handleImageFile(e.target.files?.[0])}
+                  className="hidden"
+                />
+
+                {!certificateImage ? (
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={processingImage}
+                    className="mt-3 flex w-full flex-col items-center justify-center rounded-xl border border-[#DFD3C5] bg-white px-4 py-6 text-center transition hover:border-[#F26522] hover:bg-orange-50/40"
+                  >
+                    <FaCloudUploadAlt className="text-3xl text-[#0369A1]" />
+                    <span className="mt-2 text-xs font-bold text-slate-800 sm:text-sm">
+                      {processingImage
+                        ? "Optimizing certificate image..."
+                        : "Click to select your generated certificate image"}
+                    </span>
+                    <span className="mt-1 text-[11px] text-slate-500">
+                      Automatically optimized for fast viewing &amp; crisp
+                      candidate downloads on /verify
+                    </span>
+                  </button>
+                ) : (
+                  <div className="mt-3 space-y-2.5">
+                    <div className="overflow-hidden rounded-xl border border-[#C9B9A6] bg-white p-2 shadow-xs">
+                      <img
+                        src={certificateImage}
+                        alt="Uploaded certificate preview"
+                        className="mx-auto max-h-72 w-auto rounded-lg object-contain"
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+                      <span className="font-semibold text-emerald-700">
+                        ✓ Ready to publish ({imageMeta?.name} •{" "}
+                        {imageMeta?.sizeKb} KB)
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="font-bold text-[#0369A1] underline hover:text-[#F26522]"
+                      >
+                        Replace image
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               {/* Error Banner */}
               {error && (
                 <div
@@ -447,20 +613,20 @@ const IssueCertificate = () => {
               {/* Submit Button */}
               <button
                 type="submit"
-                disabled={submitting}
+                disabled={submitting || processingImage}
                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#F26522] to-[#EA580C] px-6 py-3.5 text-sm font-bold uppercase tracking-wider text-white shadow-[0_10px_24px_rgba(242,101,34,0.32)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(242,101,34,0.42)] disabled:opacity-60"
               >
                 <FaPlusCircle className="text-sm" />
                 <span>
                   {submitting
-                    ? "Registering Certificate..."
+                    ? "Uploading & Saving Certificate..."
                     : "Issue & Save Certificate"}
                 </span>
               </button>
             </form>
           </motion.div>
 
-          {/* Immediate Success Card With Direct Verify & Share Link */}
+          {/* Immediate Success Card */}
           {latestIssued && (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
@@ -511,7 +677,7 @@ const IssueCertificate = () => {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-xl border border-orange-300 bg-orange-50 px-4 py-2 text-xs font-bold text-[#EA580C] transition hover:bg-[#F26522] hover:text-white"
                     >
-                      <span>Preview &amp; Download PNG</span>
+                      <span>View &amp; Download Certificate</span>
                       <FaExternalLinkAlt className="text-[10px]" />
                     </Link>
                   </div>
@@ -520,7 +686,7 @@ const IssueCertificate = () => {
             </motion.div>
           )}
 
-          {/* Session Issued Log (Helpful for Batch Issuance) */}
+          {/* Session Issued Log */}
           {sessionIssued.length > 0 && (
             <div className="rounded-2xl border border-[#C9B9A6] bg-white p-5 shadow-xs">
               <h3 className="font-display text-sm font-bold text-[#0B1730]">
@@ -542,6 +708,7 @@ const IssueCertificate = () => {
                       </p>
                       <p className="truncate text-xs text-slate-500">
                         {item.courseTitle} • {item.grade} • {item.issueDate}
+                        {item.certificateImage ? " • Custom Image Attached" : ""}
                       </p>
                     </div>
 
