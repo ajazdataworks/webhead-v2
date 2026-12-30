@@ -12,7 +12,10 @@ import {
 } from "react-icons/fa";
 import Container from "../components/common/Container";
 import logo from "../assets/images/webhead-logo.png";
-import { renderCertificateDataUrl } from "../utils/certificateRenderer";
+import {
+  formatDurationSummary,
+  renderCertificateDataUrl,
+} from "../utils/certificateRenderer";
 
 const Verify = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -40,7 +43,6 @@ const Verify = () => {
     };
   }, []);
 
-  // Render high-res official certificate whenever a verified record loads
   useEffect(() => {
     let cancelled = false;
     if (!certificate) {
@@ -137,9 +139,10 @@ const Verify = () => {
     }
   };
 
+  const durationSummary = certificate ? formatDurationSummary(certificate) : "";
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#EFE9E1] via-[#F7F3ED] to-[#EAE1D6] pt-[130px] pb-16 sm:pt-[138px]">
-      {/* Executive Dark-Navy Banner */}
       <div className="relative overflow-hidden bg-gradient-to-r from-[#0B1730] via-[#0F274A] to-[#0369A1] py-10 text-center text-white shadow-md">
         <div
           aria-hidden="true"
@@ -231,7 +234,6 @@ const Verify = () => {
           )}
         </motion.div>
 
-        {/* Verified Certificate Output */}
         {certificate && (
           <motion.div
             initial={{ opacity: 0, y: 18 }}
@@ -264,6 +266,11 @@ const Verify = () => {
                     </strong>{" "}
                     ({certificate.grade}) on {certificate.issueDate}.
                   </p>
+                  {durationSummary && (
+                    <p className="mt-1 text-xs font-semibold text-[#7C3F19]">
+                      {durationSummary}
+                    </p>
+                  )}
                 </div>
               </div>
 

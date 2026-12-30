@@ -22,8 +22,72 @@ function fitTextFont(ctx, text, baseSize, minSize, maxWidth, fontTemplate) {
   return size;
 }
 
+function drawRoundedRect(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.lineTo(x + w - radius, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+  ctx.lineTo(x + w, y + h - radius);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+  ctx.lineTo(x + radius, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+  ctx.lineTo(x, y + radius);
+  ctx.quadraticCurveTo(x, y, x + radius, y);
+  ctx.closePath();
+}
+
+function cleanDurationValue(raw, unitPattern) {
+  return String(raw || "")
+    .trim()
+    .replace(unitPattern, "")
+    .trim();
+}
+
+export function formatDurationSummary(cert) {
+  if (!cert) return "";
+
+  const type = String(cert.durationType || "").toLowerCase();
+  const startDate = String(cert.startDate || "").trim();
+  const endDate = String(cert.endDate || "").trim();
+  const rawDays = cleanDurationValue(cert.totalDays, /\s*days?$/i);
+  const rawHours = cleanDurationValue(cert.totalHours, /\s*(?:hours?|hrs?)$/i);
+
+  if (type === "monthly") {
+    const parts = [];
+    if (rawDays) {
+      parts.push(
+        `Course Duration: ${rawDays} ${rawDays === "1" ? "Day" : "Days"}`
+      );
+    }
+    if (startDate) {
+      parts.push(`Start Date: ${startDate}`);
+    }
+    return parts.join("   |   ");
+  }
+
+  if (type === "crash") {
+    const parts = [];
+    if (startDate && endDate) {
+      parts.push(`Crash Course: ${startDate} to ${endDate}`);
+    } else if (startDate) {
+      parts.push(`Crash Course: From ${startDate}`);
+    } else if (endDate) {
+      parts.push(`Crash Course: Until ${endDate}`);
+    }
+
+    if (rawHours) {
+      parts.push(
+        `Total Duration: ${rawHours} ${rawHours === "1" ? "Hour" : "Hours"}`
+      );
+    }
+    return parts.join("   |   ");
+  }
+
+  return "";
+}
+
 function drawGuillocheBorder(ctx, width, height) {
-  // Subtle braided outer navy pattern
   ctx.save();
   ctx.strokeStyle = "#2A4A73";
   ctx.lineWidth = 1.6;
@@ -31,7 +95,6 @@ function drawGuillocheBorder(ctx, width, height) {
   const waveAmp = 10;
   const step = 18;
 
-  // Top & Bottom wave chains
   for (let x = pad; x <= width - pad; x += step) {
     const t = ((x - pad) / step) % 2 === 0 ? 1 : -1;
     ctx.beginPath();
@@ -77,7 +140,6 @@ function drawGuillocheBorder(ctx, width, height) {
     }
   }
 
-  // Left & Right wave chains
   for (let y = pad + 18; y <= height - pad - 18; y += step) {
     ctx.beginPath();
     ctx.ellipse(pad + waveAmp, y, waveAmp, step * 0.65, 0, 0, Math.PI * 2);
@@ -97,7 +159,7 @@ function drawGuillocheBorder(ctx, width, height) {
   }
   ctx.restore();
 
-  // Crisp inner triple framing (Navy + Sunset Orange + Gold)
+  // Inner triple framing (Navy + Sunset Orange + Gold)
   ctx.strokeStyle = "#1E3A5F";
   ctx.lineWidth = 5;
   ctx.strokeRect(52, 52, width - 104, height - 104);
@@ -110,7 +172,6 @@ function drawGuillocheBorder(ctx, width, height) {
   ctx.lineWidth = 2;
   ctx.strokeRect(82, 82, width - 164, height - 164);
 
-  // Corner gold brackets
   const corners = [
     [98, 98, 1, 1],
     [width - 98, 98, -1, 1],
@@ -135,7 +196,6 @@ function drawGuillocheBorder(ctx, width, height) {
 function drawGoldSeal(ctx, cx, cy) {
   ctx.save();
 
-  // Left & Right ribbons
   ctx.fillStyle = "#B88924";
   ctx.beginPath();
   ctx.moveTo(cx - 42, cy + 72);
@@ -154,7 +214,6 @@ function drawGoldSeal(ctx, cx, cy) {
   ctx.closePath();
   ctx.fill();
 
-  // Scalloped gold medal edge
   const outerR = 98;
   const innerR = 88;
   const spikes = 24;
@@ -183,7 +242,6 @@ function drawGoldSeal(ctx, cx, cy) {
   ctx.fillStyle = sealGrad;
   ctx.fill();
 
-  // Inner embossed rings
   ctx.strokeStyle = "#FFF7D6";
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -196,7 +254,6 @@ function drawGoldSeal(ctx, cx, cy) {
   ctx.arc(cx, cy, 62, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Clean centered 5-point embossed star (zero distorted micro-text)
   ctx.fillStyle = "#8C6514";
   ctx.beginPath();
   for (let i = 0; i < 10; i += 1) {
@@ -237,81 +294,81 @@ export async function renderCertificateDataUrl(cert) {
   drawGuillocheBorder(ctx, width, height);
 
   // Header: Official WebHead Crest Logo + Brand Lockup
-  const logoSize = 148;
+  const logoSize = 144;
   const lockupLeft = width / 2 - 338;
   if (logoImg) {
-    ctx.drawImage(logoImg, lockupLeft, 128, logoSize, logoSize);
+    ctx.drawImage(logoImg, lockupLeft, 122, logoSize, logoSize);
   }
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#0B1730";
   ctx.font = "800 58px Arial, Helvetica, sans-serif";
-  ctx.fillText("WEBHEAD", lockupLeft + 174, 192);
+  ctx.fillText("WEBHEAD", lockupLeft + 172, 186);
 
   ctx.fillStyle = "#1E3A5F";
   ctx.font = "700 36px Arial, Helvetica, sans-serif";
-  ctx.fillText("TECHNOLOGIES", lockupLeft + 176, 234);
+  ctx.fillText("TECHNOLOGIES", lockupLeft + 174, 228);
 
   ctx.fillStyle = "#2F4F75";
   ctx.font = "600 22px Arial, Helvetica, sans-serif";
   ctx.fillText(
     (cert.division || "Enterprise Division").toUpperCase(),
-    lockupLeft + 178,
-    268
+    lockupLeft + 176,
+    262
   );
 
   // Main Certificate Heading
   ctx.textAlign = "center";
   ctx.fillStyle = "#111827";
-  ctx.font = "700 54px Georgia, 'Times New Roman', serif";
-  ctx.fillText("ENTERPRISE CERTIFICATE OF COMPLETION", width / 2, 392);
+  ctx.font = "700 52px Georgia, 'Times New Roman', serif";
+  ctx.fillText("ENTERPRISE CERTIFICATE OF COMPLETION", width / 2, 378);
 
   // Center Gold Ornamental Rule
   ctx.strokeStyle = "#C5A059";
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(width / 2 - 300, 430);
-  ctx.lineTo(width / 2 + 300, 430);
+  ctx.moveTo(width / 2 - 300, 414);
+  ctx.lineTo(width / 2 + 300, 414);
   ctx.stroke();
 
   ctx.fillStyle = "#C5A059";
   ctx.beginPath();
-  ctx.arc(width / 2, 430, 6, 0, Math.PI * 2);
+  ctx.arc(width / 2, 414, 6, 0, Math.PI * 2);
   ctx.fill();
 
   // "This is to certify that"
   ctx.fillStyle = "#374151";
-  ctx.font = "italic 34px Georgia, 'Times New Roman', serif";
-  ctx.fillText("This is to certify that", width / 2, 505);
+  ctx.font = "italic 33px Georgia, 'Times New Roman', serif";
+  ctx.fillText("This is to certify that", width / 2, 482);
 
-  // Candidate Name — Standard Serif, Reduced & Balanced Size
+  // Candidate Name (Standard Serif, Balanced Size)
   const candidateName = cert.candidateName || "Candidate Name";
   ctx.fillStyle = "#0B1730";
   fitTextFont(
     ctx,
     candidateName,
-    60,
-    38,
+    58,
+    36,
     1320,
     (size) => `700 ${size}px Georgia, 'Times New Roman', serif`
   );
-  ctx.fillText(candidateName, width / 2, 600);
+  ctx.fillText(candidateName, width / 2, 572);
 
   const nameWidth = Math.min(
-    1120,
-    Math.max(620, ctx.measureText(candidateName).width + 90)
+    1100,
+    Math.max(600, ctx.measureText(candidateName).width + 90)
   );
   ctx.strokeStyle = "#C5A059";
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.moveTo(width / 2 - nameWidth / 2, 626);
-  ctx.lineTo(width / 2 + nameWidth / 2, 626);
+  ctx.moveTo(width / 2 - nameWidth / 2, 598);
+  ctx.lineTo(width / 2 + nameWidth / 2, 598);
   ctx.stroke();
 
-  // Certification Connector
+  // Connector Line
   ctx.fillStyle = "#1F2937";
-  ctx.font = "400 32px Arial, Helvetica, sans-serif";
-  ctx.fillText("is certified by WebHead Technologies as", width / 2, 696);
+  ctx.font = "400 31px Arial, Helvetica, sans-serif";
+  ctx.fillText("is certified by WebHead Technologies as", width / 2, 660);
 
   // Course / Program Title
   const courseTitle = cert.courseTitle || "Certification Program";
@@ -319,12 +376,12 @@ export async function renderCertificateDataUrl(cert) {
   fitTextFont(
     ctx,
     courseTitle,
-    46,
-    30,
+    45,
+    29,
     1360,
     (size) => `700 ${size}px Arial, Helvetica, sans-serif`
   );
-  ctx.fillText(courseTitle, width / 2, 770);
+  ctx.fillText(courseTitle, width / 2, 730);
 
   const courseWidth = Math.min(
     1140,
@@ -333,43 +390,73 @@ export async function renderCertificateDataUrl(cert) {
   ctx.strokeStyle = "#F26522";
   ctx.lineWidth = 4;
   ctx.beginPath();
-  ctx.moveTo(width / 2 - courseWidth / 2, 792);
-  ctx.lineTo(width / 2 + courseWidth / 2, 792);
+  ctx.moveTo(width / 2 - courseWidth / 2, 752);
+  ctx.lineTo(width / 2 + courseWidth / 2, 752);
   ctx.stroke();
 
   // Grade Line
   ctx.fillStyle = "#1F2937";
-  ctx.font = "500 34px Arial, Helvetica, sans-serif";
-  ctx.fillText(`with ${cert.grade || "Grade A"}`, width / 2, 856);
+  ctx.font = "500 33px Arial, Helvetica, sans-serif";
+  ctx.fillText(`with ${cert.grade || "Grade A"}`, width / 2, 810);
+
+  // Professional Course Duration / Crash Course Badge
+  const durationLine = formatDurationSummary(cert);
+  if (durationLine) {
+    fitTextFont(
+      ctx,
+      durationLine,
+      25,
+      18,
+      1280,
+      (size) => `600 ${size}px Arial, Helvetica, sans-serif`
+    );
+    const textWidth = ctx.measureText(durationLine).width;
+    const pillW = Math.min(1360, textWidth + 76);
+    const pillH = 54;
+    const pillX = width / 2 - pillW / 2;
+    const pillY = 842;
+
+    ctx.save();
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 27);
+    ctx.fillStyle = "rgba(197, 160, 89, 0.12)";
+    ctx.fill();
+    ctx.strokeStyle = "#C5A059";
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    ctx.fillStyle = "#1E3A5F";
+    ctx.textAlign = "center";
+    ctx.fillText(durationLine, width / 2, pillY + 36);
+    ctx.restore();
+  }
 
   // Embossed Gold Seal (Bottom-Left)
-  drawGoldSeal(ctx, 326, 1082);
+  drawGoldSeal(ctx, 326, 1086);
 
-  // Certificate ID & Issue Date (Center Row)
+  // Certificate ID & Issue Date (Center Metadata Row)
   const certIdText = cert.certificateId || "AUTO-GENERATED";
   const dateText = cert.issueDate || "--";
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#1F2937";
   ctx.font = "400 28px Arial, Helvetica, sans-serif";
-  ctx.fillText("Certificate ID:", 582, 988);
+  ctx.fillText("Certificate ID:", 582, 994);
   ctx.font = "700 28px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#0B1730";
-  ctx.fillText(certIdText, 768, 988);
+  ctx.fillText(certIdText, 768, 994);
 
   ctx.fillStyle = "#1F2937";
   ctx.font = "400 28px Arial, Helvetica, sans-serif";
-  ctx.fillText("Date:", 1088, 988);
+  ctx.fillText("Date:", 1088, 994);
   ctx.font = "700 28px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#0B1730";
-  ctx.fillText(dateText, 1170, 988);
+  ctx.fillText(dateText, 1170, 994);
 
   // Official Signature Block (Bottom-Right — "WebHead Technologies" only)
   const sigCenterX = 1575;
-  const sigLineY = 1152;
+  const sigLineY = 1154;
 
   if (sigImg) {
-    // Crop top 74% to exclude "Chief Executive Officer (CEO)" and multiply-blend white away
     const srcW = sigImg.width;
     const srcH = Math.round(sigImg.height * 0.74);
     const drawW = 390;
@@ -403,7 +490,6 @@ export async function renderCertificateDataUrl(cert) {
   ctx.fillText("WebHead Technologies", sigCenterX, sigLineY + 42);
 
   // Bottom Verification Line
-  ctx.textAlign = "center";
   const prefix = "The Certificate ID can be verified at ";
   const urlPart = "webhead.co.in/verify";
   const suffix = " to check the authenticity of this certificate";
@@ -416,7 +502,7 @@ export async function renderCertificateDataUrl(cert) {
 
   const totalW = w1 + w2 + w3;
   let cursorX = width / 2 - totalW / 2;
-  const footerY = 1296;
+  const footerY = 1298;
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#374151";

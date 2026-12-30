@@ -6,6 +6,11 @@ const SEEDED_CERTIFICATES = {
     grade: "Grade A",
     issueDate: "12-10-26",
     division: "Enterprise Division",
+    durationType: "",
+    startDate: "",
+    endDate: "",
+    totalDays: "",
+    totalHours: "",
     status: "Verified",
     createdAt: "2026-10-12T00:00:00.000Z",
     updatedAt: "2026-10-12T00:00:00.000Z",
@@ -14,6 +19,7 @@ const SEEDED_CERTIFICATES = {
 
 const CERT_KEY_PREFIX = "webhead:cert:";
 const CERT_INDEX_KEY = "webhead:cert:ids";
+const ALLOWED_DURATION_TYPES = new Set(["", "monthly", "crash"]);
 
 function getRedisConfig() {
   const url = (
@@ -112,7 +118,7 @@ async function listAllCertificates() {
         }
       }
     } catch {
-      // Return seeded fallback if Redis index read fails
+      // Fall back to seeded entries if Redis read fails
     }
   }
 
@@ -199,15 +205,32 @@ export default async function handler(req, res) {
       grade = "Grade A",
       issueDate,
       division = "Enterprise Division",
+      durationType = "",
+      startDate = "",
+      endDate = "",
+      totalDays = "",
+      totalHours = "",
     } = req.body || {};
 
     const cleanName = String(candidateName || "").trim().slice(0, 100);
     const cleanCourse = String(courseTitle || "").trim().slice(0, 140);
     const cleanDate = String(issueDate || "").trim().slice(0, 40);
-    const cleanGrade = String(grade || "Grade A").trim().slice(0, 40) || "Grade A";
+    const cleanGrade =
+      String(grade || "Grade A").trim().slice(0, 40) || "Grade A";
     const cleanDivision =
       String(division || "Enterprise Division").trim().slice(0, 60) ||
       "Enterprise Division";
+
+    const rawDurationType = String(durationType || "")
+      .trim()
+      .toLowerCase();
+    const cleanDurationType = ALLOWED_DURATION_TYPES.has(rawDurationType)
+      ? rawDurationType
+      : "";
+    const cleanStartDate = String(startDate || "").trim().slice(0, 40);
+    const cleanEndDate = String(endDate || "").trim().slice(0, 40);
+    const cleanTotalDays = String(totalDays || "").trim().slice(0, 20);
+    const cleanTotalHours = String(totalHours || "").trim().slice(0, 20);
 
     if (!cleanName || !cleanCourse || !cleanDate) {
       return res.status(400).json({
@@ -216,9 +239,27 @@ export default async function handler(req, res) {
       });
     }
 
+    if (cleanDurationType === "monthly" && (!cleanStartDate || !cleanTotalDays)) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Starting Date and Total Days are required for Month-Long courses.",
+      });
+    }
+
+    if (
+      cleanDurationType === "crash" &&
+      (!cleanStartDate || !cleanEndDate || !cleanTotalHours)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message:
+          "Start Date, End Date, and Total Hours are required for Crash Courses.",
+      });
+    }
+
     let cleanId = normalizeCertId(certificateId);
 
-    // For PUT (Edit mode), Certificate ID must be supplied
     if (req.method === "PUT" && cleanId.length < 4) {
       return res.status(400).json({
         success: false,
@@ -226,7 +267,6 @@ export default async function handler(req, res) {
       });
     }
 
-    // Auto-generate a collision-free ID on POST if none was provided
     if (!cleanId) {
       for (let attempt = 0; attempt < 6; attempt += 1) {
         const candidateId = generateAutoCertId();
@@ -256,6 +296,11 @@ export default async function handler(req, res) {
       grade: cleanGrade,
       issueDate: cleanDate,
       division: cleanDivision,
+      durationType: cleanDurationType,
+      startDate: cleanDurationType ? cleanStartDate : "",
+      endDate: cleanDurationType === "crash" ? cleanEndDate : "",
+      totalDays: cleanDurationType === "monthly" ? cleanTotalDays : "",
+      totalHours: cleanDurationType === "crash" ? cleanTotalHours : "",
       status: "Verified",
       createdAt: existing?.createdAt || nowIso,
       updatedAt: nowIso,
