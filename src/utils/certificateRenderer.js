@@ -106,11 +106,9 @@ function createTransparentSignature(sigImg) {
     const saturation = maxChannel - minChannel;
     const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
 
-    // Remove white / off-white / light-grey paper background pixels
     if (luminance > 215 && saturation < 28) {
       data[i + 3] = 0;
     } else if (luminance > 185 && saturation < 28) {
-      // Smooth anti-aliased edge fade so ink strokes stay crisp
       const fade = (215 - luminance) / 30;
       data[i + 3] = Math.round(data[i + 3] * fade);
     }
@@ -226,30 +224,121 @@ function drawGuillocheBorder(ctx, width, height) {
   });
 }
 
+function drawEngravedArcText(ctx, text, cx, cy, radius, isBottom, fontSpec) {
+  ctx.save();
+  ctx.font = fontSpec;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const chars = text.split("");
+  const trackingPx = isBottom ? 2.6 : 2.1;
+  const charWidths = chars.map((ch) => ctx.measureText(ch).width + trackingPx);
+  const totalArcWidth = charWidths.reduce((sum, w) => sum + w, 0);
+  const totalAngle = totalArcWidth / radius;
+
+  let cursorAngle = isBottom
+    ? Math.PI / 2 + totalAngle / 2
+    : -Math.PI / 2 - totalAngle / 2;
+
+  chars.forEach((ch, idx) => {
+    const halfStep = charWidths[idx] / 2 / radius;
+    cursorAngle += isBottom ? -halfStep : halfStep;
+
+    const x = cx + radius * Math.cos(cursorAngle);
+    const y = cy + radius * Math.sin(cursorAngle);
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(isBottom ? cursorAngle - Math.PI / 2 : cursorAngle + Math.PI / 2);
+
+    // Subtle light-gold stamped bevel highlight
+    ctx.fillStyle = "rgba(255, 248, 210, 0.85)";
+    ctx.fillText(ch, 0, 1.2);
+
+    // Deep engraved bronze-gold letterform
+    ctx.fillStyle = "#5B3C09";
+    ctx.fillText(ch, 0, 0);
+    ctx.restore();
+
+    cursorAngle += isBottom ? -halfStep : halfStep;
+  });
+
+  ctx.restore();
+}
+
+function drawEngravedWebheadEmblem(ctx, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  const drawMonogramLayer = (offsetY, strokeColor, fillColor) => {
+    ctx.save();
+    ctx.translate(0, offsetY);
+
+    // Iconic rounded "w" stroke
+    ctx.strokeStyle = strokeColor;
+    ctx.lineWidth = 7.5;
+    ctx.beginPath();
+    ctx.moveTo(-25, -8);
+    ctx.lineTo(-19, 13);
+    ctx.quadraticCurveTo(-15, 22, -8, 13);
+    ctx.lineTo(-1, -4);
+    ctx.lineTo(6, 13);
+    ctx.quadraticCurveTo(13, 22, 18, 12);
+    ctx.lineTo(22, -2);
+    ctx.stroke();
+
+    // Two stacked "i" dots above right stem
+    ctx.fillStyle = fillColor;
+    ctx.beginPath();
+    ctx.arc(23.5, -12, 4.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(27.5, -21.5, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  };
+
+  // Bottom bevel catchlight + deep engraved bronze core
+  drawMonogramLayer(
+    1.5,
+    "rgba(255, 248, 210, 0.85)",
+    "rgba(255, 248, 210, 0.85)"
+  );
+  drawMonogramLayer(0, "#5B3C09", "#5B3C09");
+
+  ctx.restore();
+}
+
 function drawGoldSeal(ctx, cx, cy) {
   ctx.save();
 
+  // Left & Right ribbons
   ctx.fillStyle = "#B88924";
   ctx.beginPath();
-  ctx.moveTo(cx - 42, cy + 72);
-  ctx.lineTo(cx - 70, cy + 168);
-  ctx.lineTo(cx - 26, cy + 144);
-  ctx.lineTo(cx - 4, cy + 170);
+  ctx.moveTo(cx - 44, cy + 76);
+  ctx.lineTo(cx - 74, cy + 174);
+  ctx.lineTo(cx - 28, cy + 148);
+  ctx.lineTo(cx - 4, cy + 176);
   ctx.closePath();
   ctx.fill();
 
   ctx.fillStyle = "#C99A2E";
   ctx.beginPath();
-  ctx.moveTo(cx + 42, cy + 72);
-  ctx.lineTo(cx + 70, cy + 168);
-  ctx.lineTo(cx + 26, cy + 144);
-  ctx.lineTo(cx + 4, cy + 170);
+  ctx.moveTo(cx + 44, cy + 76);
+  ctx.lineTo(cx + 74, cy + 174);
+  ctx.lineTo(cx + 28, cy + 148);
+  ctx.lineTo(cx + 4, cy + 176);
   ctx.closePath();
   ctx.fill();
 
-  const outerR = 98;
-  const innerR = 88;
-  const spikes = 24;
+  // Scalloped gold medal edge
+  const outerR = 104;
+  const innerR = 94;
+  const spikes = 28;
   ctx.beginPath();
   for (let i = 0; i < spikes * 2; i += 1) {
     const r = i % 2 === 0 ? outerR : innerR;
@@ -262,43 +351,82 @@ function drawGoldSeal(ctx, cx, cy) {
   ctx.closePath();
 
   const sealGrad = ctx.createRadialGradient(
-    cx - 24,
-    cy - 24,
+    cx - 26,
+    cy - 26,
     12,
     cx,
     cy,
     outerR
   );
-  sealGrad.addColorStop(0, "#FAF0BE");
-  sealGrad.addColorStop(0.55, "#D9B24C");
+  sealGrad.addColorStop(0, "#FCF3C8");
+  sealGrad.addColorStop(0.55, "#DCB550");
   sealGrad.addColorStop(1, "#9B741B");
   ctx.fillStyle = sealGrad;
   ctx.fill();
 
+  // Outer engraved double border ring
   ctx.strokeStyle = "#FFF7D6";
-  ctx.lineWidth = 3;
+  ctx.lineWidth = 2.8;
   ctx.beginPath();
-  ctx.arc(cx, cy, 74, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 85, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.strokeStyle = "#8C6514";
+  ctx.strokeStyle = "#7D5811";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 82, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Engraved Circular Brand Text ("WEBHEAD TECHNOLOGIES" top + "OFFICIAL SEAL" bottom)
+  drawEngravedArcText(
+    ctx,
+    "WEBHEAD TECHNOLOGIES",
+    cx,
+    cy,
+    67,
+    false,
+    "700 13px Arial, Helvetica, sans-serif"
+  );
+  drawEngravedArcText(
+    ctx,
+    "OFFICIAL SEAL",
+    cx,
+    cy,
+    67,
+    true,
+    "700 12px Arial, Helvetica, sans-serif"
+  );
+
+  // Left & Right engraved separator dots on the circular text track
+  [Math.PI, 0].forEach((dotAngle) => {
+    const dx = cx + 67 * Math.cos(dotAngle);
+    const dy = cy + 67 * Math.sin(dotAngle);
+    ctx.fillStyle = "rgba(255, 248, 210, 0.85)";
+    ctx.beginPath();
+    ctx.arc(dx, dy + 1, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#5B3C09";
+    ctx.beginPath();
+    ctx.arc(dx, dy, 2.6, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Inner medallion recessed ring
+  ctx.strokeStyle = "#7D5811";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+  ctx.arc(cx, cy, 48, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = "#8C6514";
+  ctx.strokeStyle = "rgba(255, 248, 210, 0.8)";
+  ctx.lineWidth = 1.5;
   ctx.beginPath();
-  for (let i = 0; i < 10; i += 1) {
-    const r = i % 2 === 0 ? 34 : 15;
-    const angle = -Math.PI / 2 + (i * Math.PI) / 5;
-    const x = cx + Math.cos(angle) * r;
-    const y = cy + Math.sin(angle) * r;
-    if (i === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  }
-  ctx.closePath();
-  ctx.fill();
+  ctx.arc(cx, cy, 45.5, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Center Engraved Webhead "wi" Monogram
+  drawEngravedWebheadEmblem(ctx, cx, cy);
 
   ctx.restore();
 }
@@ -463,7 +591,7 @@ export async function renderCertificateDataUrl(cert) {
     ctx.restore();
   }
 
-  // Embossed Gold Seal (Bottom-Left)
+  // Embossed Gold Seal With Engraved "WEBHEAD TECHNOLOGIES" (Bottom-Left)
   drawGoldSeal(ctx, 326, 1086);
 
   // Certificate ID & Issue Date (Center Metadata Row)

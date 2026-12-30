@@ -50,11 +50,6 @@ const Verify = () => {
       return undefined;
     }
 
-    if (certificate.certificateImage) {
-      setRenderedImage(certificate.certificateImage);
-      return undefined;
-    }
-
     renderCertificateDataUrl(certificate).then((url) => {
       if (!cancelled) {
         setRenderedImage(url);
