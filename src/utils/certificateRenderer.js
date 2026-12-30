@@ -68,23 +68,56 @@ export function formatDurationSummary(cert) {
 
   if (type === "crash") {
     const parts = [];
-    if (startDate && endDate) {
-      parts.push(`Crash Course: ${startDate} to ${endDate}`);
-    } else if (startDate) {
-      parts.push(`Crash Course: From ${startDate}`);
-    } else if (endDate) {
-      parts.push(`Crash Course: Until ${endDate}`);
+    if (startDate) {
+      parts.push(`Start Date: ${startDate}`);
     }
-
+    if (endDate) {
+      parts.push(`End Date: ${endDate}`);
+    }
     if (rawHours) {
-      parts.push(
-        `Total Duration: ${rawHours} ${rawHours === "1" ? "Hour" : "Hours"}`
-      );
+      parts.push(`Total Hours: ${rawHours}`);
     }
     return parts.join("   |   ");
   }
 
   return "";
+}
+
+function createTransparentSignature(sigImg) {
+  const srcW = sigImg.width;
+  // Crop top 74% to exclude the "Chief Executive Officer (CEO)" text
+  const srcH = Math.round(sigImg.height * 0.74);
+
+  const offscreen = document.createElement("canvas");
+  offscreen.width = srcW;
+  offscreen.height = srcH;
+  const octx = offscreen.getContext("2d");
+  octx.drawImage(sigImg, 0, 0, srcW, srcH, 0, 0, srcW, srcH);
+
+  const imgData = octx.getImageData(0, 0, srcW, srcH);
+  const data = imgData.data;
+
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i];
+    const g = data[i + 1];
+    const b = data[i + 2];
+    const maxChannel = Math.max(r, g, b);
+    const minChannel = Math.min(r, g, b);
+    const saturation = maxChannel - minChannel;
+    const luminance = 0.299 * r + 0.587 * g + 0.114 * b;
+
+    // Remove white / off-white / light-grey paper background pixels
+    if (luminance > 215 && saturation < 28) {
+      data[i + 3] = 0;
+    } else if (luminance > 185 && saturation < 28) {
+      // Smooth anti-aliased edge fade so ink strokes stay crisp
+      const fade = (215 - luminance) / 30;
+      data[i + 3] = Math.round(data[i + 3] * fade);
+    }
+  }
+
+  octx.putImageData(imgData, 0, 0);
+  return offscreen;
 }
 
 function drawGuillocheBorder(ctx, width, height) {
@@ -452,29 +485,23 @@ export async function renderCertificateDataUrl(cert) {
   ctx.fillStyle = "#0B1730";
   ctx.fillText(dateText, 1170, 994);
 
-  // Official Signature Block (Bottom-Right — "WebHead Technologies" only)
+  // Official Signature Block (Bottom-Right — Transparent Ink, "WebHead Technologies" only)
   const sigCenterX = 1575;
   const sigLineY = 1154;
 
   if (sigImg) {
-    const srcW = sigImg.width;
-    const srcH = Math.round(sigImg.height * 0.74);
+    const transparentSig = createTransparentSignature(sigImg);
     const drawW = 390;
-    const drawH = Math.round((srcH / srcW) * drawW);
-    ctx.save();
-    ctx.globalCompositeOperation = "multiply";
+    const drawH = Math.round(
+      (transparentSig.height / transparentSig.width) * drawW
+    );
     ctx.drawImage(
-      sigImg,
-      0,
-      0,
-      srcW,
-      srcH,
+      transparentSig,
       sigCenterX - drawW / 2,
       sigLineY - drawH + 8,
       drawW,
       drawH
     );
-    ctx.restore();
   }
 
   ctx.strokeStyle = "#B8974E";
