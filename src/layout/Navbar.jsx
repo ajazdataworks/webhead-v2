@@ -74,8 +74,8 @@ const Navbar = () => {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-[100] bg-[#E5DBD0]/95 backdrop-blur-sm">
-      {/* Top Milky-Cocoa Announcement Strip */}
-          <div className="border-b border-[#C9B9A6] bg-[#E5DBD0] px-4 py-1 text-center text-xs font-semibold text-[#4A3222]">
+        {/* Top Milky-Cocoa Announcement Strip */}
+        <div className="border-b border-[#C9B9A6] bg-[#E5DBD0] px-4 py-1 text-center text-xs font-semibold text-[#4A3222]">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-6 gap-y-1">
             <span>Enterprise AI &amp; Cloud Solutions</span>
             <span className="hidden text-[#B89B82] sm:inline">|</span>
@@ -144,20 +144,29 @@ const Navbar = () => {
               })}
             </nav>
 
-            {/* Right: Phone + Vibrant Orange Pill CTA */}
+            {/* Right: Stacked Phone Numbers + Vibrant Orange Pill CTA */}
             <div className="hidden items-center gap-4 lg:flex">
-              <a
-                href="tel:+919103554208"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 underline decoration-[#D4BBA3] underline-offset-4 transition hover:text-[#F26522]"
-              >
-                <FaPhoneAlt className="text-[11px] text-[#F26522]" />
-                +91 91035 54208
-              </a>
+              <div className="flex flex-col items-end gap-0.5 leading-tight">
+                <a
+                  href="tel:+919103554208"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-semibold text-slate-700 underline decoration-[#D4BBA3] underline-offset-2 transition hover:text-[#F26522]"
+                >
+                  <FaPhoneAlt className="text-[10px] text-[#F26522]" />
+                  +91 91035 54208
+                </a>
+                <a
+                  href="tel:+917889909308"
+                  className="inline-flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-semibold text-slate-700 underline decoration-[#D4BBA3] underline-offset-2 transition hover:text-[#F26522]"
+                >
+                  <FaPhoneAlt className="text-[10px] text-[#F26522]" />
+                  +91 78899 09308
+                </a>
+              </div>
 
               <button
                 type="button"
                 onClick={openConsultationModal}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#F26522] to-[#EA580C] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(242,101,34,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(242,101,34,0.45)]"
+                className="inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-[#F26522] to-[#EA580C] px-5 py-2.5 text-[13px] font-semibold text-white shadow-[0_6px_18px_rgba(242,101,34,0.35)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_rgba(242,101,34,0.45)]"
               >
                 Consult Now
                 <FaArrowRight className="text-[11px]" />
@@ -231,7 +240,24 @@ const Navbar = () => {
                 })}
               </nav>
 
-              <div className="mt-auto border-t border-[#E0CCB8] p-5">
+              <div className="mt-auto space-y-3 border-t border-[#E0CCB8] p-5">
+                <div className="flex flex-col gap-1.5">
+                  <a
+                    href="tel:+919103554208"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 transition hover:text-[#F26522]"
+                  >
+                    <FaPhoneAlt className="text-[11px] text-[#F26522]" />
+                    +91 91035 54208
+                  </a>
+                  <a
+                    href="tel:+917889909308"
+                    className="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 transition hover:text-[#F26522]"
+                  >
+                    <FaPhoneAlt className="text-[11px] text-[#F26522]" />
+                    +91 78899 09308
+                  </a>
+                </div>
+
                 <button
                   type="button"
                   onClick={openConsultationModal}
