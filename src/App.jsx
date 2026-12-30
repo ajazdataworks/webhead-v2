@@ -11,6 +11,8 @@ import Clients from "./pages/Clients";
 import Careers from "./pages/Careers";
 import HealthcareSolutions from "./pages/HealthcareSolutions";
 import Contact from "./pages/Contact";
+import Verify from "./pages/Verify";
+import IssueCertificate from "./pages/IssueCertificate";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import Terms from "./pages/Terms";
 import CookiePolicy from "./pages/CookiePolicy";
@@ -46,6 +48,10 @@ function App() {
 
         {/* Contact */}
         <Route path="/contact" element={<Contact />} />
+
+        {/* Unlisted Certificate Verification & Private Admin Issuance */}
+        <Route path="/verify" element={<Verify />} />
+        <Route path="/admin/issue-certificate" element={<IssueCertificate />} />
 
         {/* 404 Not Found */}
         <Route path="*" element={<NotFound />} />
