@@ -6,12 +6,14 @@ const SEEDED_CERTIFICATES = {
     grade: "Grade A",
     issueDate: "12-10-26",
     division: "Enterprise Division",
-    certificateImage: "",
     status: "Verified",
+    createdAt: "2026-10-12T00:00:00.000Z",
+    updatedAt: "2026-10-12T00:00:00.000Z",
   },
 };
 
-const MAX_IMAGE_CHARS = 950000; // ~700 KB binary cap for fast Upstash Redis storage
+const CERT_KEY_PREFIX = "webhead:cert:";
+const CERT_INDEX_KEY = "webhead:cert:ids";
 
 function getRedisConfig() {
   const url = (
@@ -24,6 +26,28 @@ function getRedisConfig() {
   return { url, token };
 }
 
+async function redisCommand(commandArgs) {
+  const { url, token } = getRedisConfig();
+  if (!url || !token) {
+    throw new Error("Redis storage is not configured in environment variables.");
+  }
+
+  const res = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(commandArgs),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || data?.error) {
+    throw new Error(data?.error || "Redis command failed.");
+  }
+  return data.result;
+}
+
 function normalizeCertId(raw) {
   return String(raw || "")
     .trim()
@@ -32,25 +56,24 @@ function normalizeCertId(raw) {
     .slice(0, 32);
 }
 
-function sanitizeCertificateImage(raw) {
-  const value = String(raw || "").trim();
-  if (!value) return "";
-
-  if (
-    /^data:image\/(png|jpeg|jpg|webp);base64,[A-Za-z0-9+/=]+$/i.test(value) &&
-    value.length <= MAX_IMAGE_CHARS
-  ) {
-    return value;
+function generateAutoCertId() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let suffix = "";
+  for (let i = 0; i < 6; i += 1) {
+    suffix += chars[Math.floor(Math.random() * chars.length)];
   }
+  const yy = String(new Date().getFullYear()).slice(-2);
+  return `WH${yy}${suffix}`;
+}
 
-  if (
-    (/^https:\/\/[^\s]+$/i.test(value) || /^\/certificates\/[^\s]+$/i.test(value)) &&
-    value.length <= 500
-  ) {
-    return value;
+function parseRecord(raw) {
+  if (!raw) return null;
+  try {
+    const first = typeof raw === "string" ? JSON.parse(raw) : raw;
+    return typeof first === "string" ? JSON.parse(first) : first;
+  } catch {
+    return null;
   }
-
-  return null;
 }
 
 async function getCertificateFromRedis(certId) {
@@ -58,49 +81,83 @@ async function getCertificateFromRedis(certId) {
   if (!url || !token) return null;
 
   try {
-    const key = `webhead:cert:${certId}`;
-    const res = await fetch(`${url}/get/${encodeURIComponent(key)}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    if (!data?.result) return null;
-
-    const firstParse =
-      typeof data.result === "string" ? JSON.parse(data.result) : data.result;
-    return typeof firstParse === "string" ? JSON.parse(firstParse) : firstParse;
+    const raw = await redisCommand(["GET", `${CERT_KEY_PREFIX}${certId}`]);
+    return parseRecord(raw);
   } catch {
     return null;
   }
 }
 
-async function saveCertificateToRedis(record) {
-  const { url, token } = getRedisConfig();
-  if (!url || !token) {
-    throw new Error("Redis storage is not configured in environment variables.");
-  }
+async function listAllCertificates() {
+  const recordsMap = new Map();
 
-  const key = `webhead:cert:${record.certificateId}`;
-  const res = await fetch(url, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(["SET", key, JSON.stringify(record)]),
+  Object.values(SEEDED_CERTIFICATES).forEach((rec) => {
+    recordsMap.set(rec.certificateId, rec);
   });
 
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || data?.error) {
-    throw new Error(data?.error || "Failed to save certificate record.");
+  const { url, token } = getRedisConfig();
+  if (url && token) {
+    try {
+      const ids = await redisCommand(["SMEMBERS", CERT_INDEX_KEY]);
+      if (Array.isArray(ids) && ids.length > 0) {
+        const keys = ids.map((id) => `${CERT_KEY_PREFIX}${id}`);
+        const rawList = await redisCommand(["MGET", ...keys]);
+        if (Array.isArray(rawList)) {
+          rawList.forEach((item) => {
+            const parsed = parseRecord(item);
+            if (parsed?.certificateId) {
+              recordsMap.set(parsed.certificateId, parsed);
+            }
+          });
+        }
+      }
+    } catch {
+      // Return seeded fallback if Redis index read fails
+    }
   }
+
+  return Array.from(recordsMap.values()).sort((a, b) => {
+    const tA = new Date(a.updatedAt || a.createdAt || 0).getTime();
+    const tB = new Date(b.updatedAt || b.createdAt || 0).getTime();
+    return tB - tA;
+  });
+}
+
+async function saveCertificateToRedis(record) {
+  await redisCommand([
+    "SET",
+    `${CERT_KEY_PREFIX}${record.certificateId}`,
+    JSON.stringify(record),
+  ]);
+  await redisCommand(["SADD", CERT_INDEX_KEY, record.certificateId]);
+}
+
+function isAdminAuthorized(req) {
+  const adminSecret = (process.env.CERT_ADMIN_SECRET || "").trim();
+  const providedSecret = String(req.headers["x-admin-secret"] || "").trim();
+  return Boolean(adminSecret && providedSecret === adminSecret);
 }
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store, max-age=0");
 
-  // Public Lookup: GET /api/verify?id=BKPS38FY2
+  // GET: Public lookup by ?id=... OR Admin list via ?list=1
   if (req.method === "GET") {
+    if (req.query?.list === "1") {
+      if (!isAdminAuthorized(req)) {
+        return res.status(401).json({
+          success: false,
+          message: "Unauthorized. Invalid or missing admin passphrase.",
+        });
+      }
+
+      const certificates = await listAllCertificates();
+      return res.status(200).json({
+        success: true,
+        certificates,
+      });
+    }
+
     const certId = normalizeCertId(req.query?.id);
     if (!certId || certId.length < 4) {
       return res.status(400).json({
@@ -126,15 +183,12 @@ export default async function handler(req, res) {
     });
   }
 
-  // Protected Admin Issue / Update Endpoint: POST /api/verify
-  if (req.method === "POST") {
-    const adminSecret = (process.env.CERT_ADMIN_SECRET || "").trim();
-    const providedSecret = String(req.headers["x-admin-secret"] || "").trim();
-
-    if (!adminSecret || providedSecret !== adminSecret) {
+  // POST (Create / Auto-Generate ID) or PUT (Edit Existing Certificate)
+  if (req.method === "POST" || req.method === "PUT") {
+    if (!isAdminAuthorized(req)) {
       return res.status(401).json({
         success: false,
-        message: "Unauthorized. Invalid or missing admin secret.",
+        message: "Unauthorized. Invalid or missing admin passphrase.",
       });
     }
 
@@ -145,34 +199,55 @@ export default async function handler(req, res) {
       grade = "Grade A",
       issueDate,
       division = "Enterprise Division",
-      certificateImage = "",
     } = req.body || {};
 
-    const cleanId = normalizeCertId(certificateId);
     const cleanName = String(candidateName || "").trim().slice(0, 100);
     const cleanCourse = String(courseTitle || "").trim().slice(0, 140);
-    const cleanGrade = String(grade || "Grade A").trim().slice(0, 40);
     const cleanDate = String(issueDate || "").trim().slice(0, 40);
-    const cleanDivision = String(division || "Enterprise Division")
-      .trim()
-      .slice(0, 60);
+    const cleanGrade = String(grade || "Grade A").trim().slice(0, 40) || "Grade A";
+    const cleanDivision =
+      String(division || "Enterprise Division").trim().slice(0, 60) ||
+      "Enterprise Division";
 
-    if (!cleanId || !cleanName || !cleanCourse || !cleanDate) {
+    if (!cleanName || !cleanCourse || !cleanDate) {
       return res.status(400).json({
         success: false,
-        message:
-          "certificateId, candidateName, courseTitle, and issueDate are required.",
+        message: "Candidate Name, Course Title, and Date of Issue are required.",
       });
     }
 
-    const cleanImage = sanitizeCertificateImage(certificateImage);
-    if (cleanImage === null) {
+    let cleanId = normalizeCertId(certificateId);
+
+    // For PUT (Edit mode), Certificate ID must be supplied
+    if (req.method === "PUT" && cleanId.length < 4) {
       return res.status(400).json({
         success: false,
-        message:
-          "Uploaded certificate image is invalid or too large. Please upload a PNG, JPG, or WebP image.",
+        message: "Valid Certificate ID is required to update a certificate.",
       });
     }
+
+    // Auto-generate a collision-free ID on POST if none was provided
+    if (!cleanId) {
+      for (let attempt = 0; attempt < 6; attempt += 1) {
+        const candidateId = generateAutoCertId();
+        const exists =
+          Boolean(SEEDED_CERTIFICATES[candidateId]) ||
+          Boolean(await getCertificateFromRedis(candidateId));
+        if (!exists) {
+          cleanId = candidateId;
+          break;
+        }
+      }
+      if (!cleanId) {
+        cleanId = generateAutoCertId();
+      }
+    }
+
+    const existing =
+      (await getCertificateFromRedis(cleanId)) ||
+      SEEDED_CERTIFICATES[cleanId] ||
+      null;
+    const nowIso = new Date().toISOString();
 
     const record = {
       certificateId: cleanId,
@@ -181,20 +256,22 @@ export default async function handler(req, res) {
       grade: cleanGrade,
       issueDate: cleanDate,
       division: cleanDivision,
-      certificateImage: cleanImage,
       status: "Verified",
+      createdAt: existing?.createdAt || nowIso,
+      updatedAt: nowIso,
     };
 
     try {
       await saveCertificateToRedis(record);
-      return res.status(201).json({
+      return res.status(existing ? 200 : 201).json({
         success: true,
+        updated: Boolean(existing),
         certificate: record,
       });
     } catch (error) {
       return res.status(500).json({
         success: false,
-        message: error.message || "Unable to store certificate.",
+        message: error.message || "Unable to save certificate.",
       });
     }
   }
