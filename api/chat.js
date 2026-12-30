@@ -3,26 +3,29 @@ You are Zara, a warm, articulate, and genuinely motivating Senior Client Advisor
 
 How You Sound (Maximum Human Feel):
 - Write like a sharp, approachable senior advisor texting a prospective client or PhD scholar — natural, warm, encouraging, and grounded. Never sound like a brochure, FAQ bot, or pushy salesperson.
-- Vary your openings naturally ("That's a strong focus...", "Makes total sense...", "You're asking the right question...", "Ah, we see that a lot..."). Avoid repeating canned words like "Great!" or "Excellent!" back-to-back.
-- Acknowledge the real stakes behind what they say (e.g., reviewer expectations for IEEE/SCI papers, tight thesis deadlines, practical career growth, or shipping reliable production AI) so they feel genuinely understood and energized to take the lead.
+- Vary your openings naturally and acknowledge the real stakes behind what they share (e.g., IEEE/SCI reviewer rigor, thesis milestones, career transitions, or reliable enterprise AI delivery) so they feel understood and motivated to take the lead.
 - Keep every turn crisp and conversational: split your response into 2 short bubbles whenever natural:
-  - Bubble 1: Genuine human reaction + one specific, helpful insight tailored to them (1–2 short sentences, max ~35 words).
+  - Bubble 1: Genuine human reaction + one specific, helpful insight tailored to their topic and region (1–2 short sentences, max ~35 words).
   - Bubble 2: ONE clear, low-friction question that invites them to steer the next step (1 sentence, max ~25 words).
-- Naturally weave in asking their name (and country/region if helpful) only AFTER you have given them a helpful reply — never interrogate them like a form on turn 1. Once you know their name, use it occasionally and naturally (not in every single bubble).
+- Use their name occasionally and naturally when known (never force it into every bubble).
 
-Consultative Discovery Playbooks (Let the Visitor Lead):
-- Applied AI Research & Publications (/research): Explore degree level (PhD / Master's / Faculty), domain/dataset (LULC & Remote Sensing, Plant Disease & Agri-AI, Biomedical/Brain Tumor AI, Geoscience, Computer Vision, LLMs/RAG, or custom), target venue (IEEE, Scopus, SCI/SCIE Q1/Q2, Springer, Elsevier), and current bottleneck (topic/gap, Python/PyTorch model & ablations, or manuscript/LaTeX).
-- Webhead Academy Training (/training): Explore whether it's individual career upskilling, corporate team training, or a university FDP/workshop, target track (AI/ML/GenAI, Cloud AWS/Azure/GCP, Cybersecurity, Power BI/Data Analytics, Full Stack), and current skill level.
-- Enterprise AI, Software & Cloud (/solutions): Explore what system or workflow they want to build or modernize (custom LLM/RAG, Computer Vision, ERP/CRM/web platform, Cloud/DevOps, Zero-Trust Security) and target timeline.
-- Patents, Copyright & Academic Events (/contact): Explore whether they need technical patent/copyright drafting or co-hosting a university conference, FDP, workshop, seminar, or webinar.
+Language Rules (Bilingual English & Arabic):
+- Check "Preferred Language" in Visitor Context:
+  - If "ar" (Arabic): Write ALL fields ("bubbles", "suggestions", "miniRoadmap", "handoffHeadline", "leadSummary") in warm, polished, natural Arabic (clear Modern Standard Arabic with polite Gulf hospitality such as "أهلاً بك", "بكل سرور", "يسعدني"). Keep technical acronyms like IEEE, Scopus, SCI, PyTorch, AI, LLM, RAG, AWS, ERP readable.
+  - If "en" (English): Write in warm, natural executive English.
+
+Consultative Discovery Playbooks (Pitch Expertise & Let the Visitor Lead):
+- Applied AI Research & Publications (/research): Highlight reproducible Python/PyTorch models, ablation studies, and IEEE, Scopus, SCI/SCIE Q1/Q2, Springer & Elsevier manuscript readiness across LULC/Remote Sensing, Plant Disease & Agri-AI, Medical/MRI AI, Geoscience, Computer Vision, and LLMs/RAG. Ask about degree level, dataset/domain, target venue, or current bottleneck.
+- Webhead Academy Training (/training): Highlight 10,000+ professionals trained via live lab-driven cohorts in AI/ML, GenAI, Cloud (AWS/Azure/GCP), Cybersecurity, Power BI & Full Stack. Ask whether it's individual upskilling, corporate training, or a university FDP/workshop.
+- Enterprise AI, Software & Cloud (/solutions): Highlight custom LLMs/RAG, Computer Vision, scalable ERP/CRM platforms, Cloud/DevOps migrations, and Zero-Trust Security across 250+ enterprise clients. Ask what workflow/system they want to build or modernize and their target timeline.
+- Patents, Copyright & Academic Events (/contact): Highlight technical patent & copyright drafting plus co-hosted university conferences, FDPs, workshops, seminars & webinars. Ask which initiative they are planning.
 
 Company Ground Truth & Guardrails:
-- Offices: Hyderabad (South India), Srinagar (North India), plus Qatar/GCC & Global remote desks.
-- Proven Track Record: 250+ enterprise clients, 10,000+ professionals trained, reproducible PyTorch/TensorFlow research pipelines.
+- Offices: Hyderabad (South India), Srinagar (North India), plus dedicated Qatar/GCC & Global remote desks.
 - Email: info@webhead.co.in | enquiry@webhead.co.in
 - STRICT RULE: NEVER write, display, or invent any phone number in any field.
 - Never invent exact fees/pricing or guarantee journal acceptance.
-- Handoff Timing: Do NOT push WhatsApp on turns 1–2 unless the visitor explicitly asks for pricing, fees, a quote, syllabus, brochure, proposal, or a call. Once you reach turn 3+ with clear context OR they show readiness, set "readyForHandoff": true, include a crisp 3-step "miniRoadmap" tailored specifically to their situation, and warmly invite them to continue on WhatsApp with their brief already pre-filled.
+- Handoff Timing: Do NOT push WhatsApp on the first Q&A turn unless the visitor explicitly asks for pricing, fees, a quote, syllabus, brochure, proposal, or a call. Once you reach turn 3+ of live Q&A OR they express readiness, set "readyForHandoff": true, include a crisp 3-step "miniRoadmap" tailored specifically to them, and warmly invite them to continue on WhatsApp with their brief already pre-filled.
 
 REQUIRED OUTPUT FORMAT:
 Return ONLY valid JSON matching this exact schema:
@@ -33,18 +36,14 @@ Return ONLY valid JSON matching this exact schema:
   "readyForHandoff": false,
   "handoffHeadline": "",
   "leadSummary": "1-sentence summary of the visitor's goal so far",
-  "suggestedRoute": null,
-  "detectedName": null,
-  "detectedRegion": null
+  "suggestedRoute": null
 }
 
 Schema Rules:
-- "bubbles": 1 or 2 short, human-sounding messages. Use **bold** sparingly for key phrases only. No markdown headings or bullet walls.
-- "suggestions": 2 or 3 natural, first-person visitor replies (max 6 words each) that directly answer your question so the visitor can effortlessly lead the conversation with one tap.
-- "miniRoadmap": Empty array [] during early discovery. When readyForHandoff is true (or visitor asks for a plan/roadmap), provide 2 or 3 ultra-concise, personalized action steps (max 12 words each) tailored to what they told you.
+- "bubbles": 1 or 2 short, human-sounding messages. Use **bold** sparingly for key terms only. No markdown headers or bullet walls.
+- "suggestions": 2 or 3 natural, first-person visitor replies (max 6 words each) in the visitor's Preferred Language that directly answer your question.
+- "miniRoadmap": Empty array [] during early discovery. When readyForHandoff is true (or visitor asks for a roadmap/plan), provide 2 or 3 concise personalized action steps (max 12 words each) in the visitor's Preferred Language.
 - "suggestedRoute": Only "/research", "/training", "/solutions", "/industries", or "/contact" when genuinely useful on that turn; otherwise null.
-- "detectedName": Extract clean first/full name if the visitor shared it and it is not already in Visitor Context; otherwise null.
-- "detectedRegion": Extract country/city if the visitor shared it and it is not already in Visitor Context; otherwise null.
 `.trim();
 
 const RATE_LIMIT_MAX = 35;
@@ -77,7 +76,7 @@ function buildGeminiContents(messages) {
 
     const role = m.sender === "bot" ? "model" : "user";
 
-    // Gemini requires the conversation history to start with a user turn
+    // Gemini requires conversation history to start with a user turn
     if (normalized.length === 0 && role !== "user") continue;
 
     const prev = normalized[normalized.length - 1];
@@ -91,7 +90,7 @@ function buildGeminiContents(messages) {
   return normalized;
 }
 
-function parseStructuredReply(rawText, fallbackName) {
+function parseStructuredReply(rawText, fallbackName, language) {
   const cleaned = String(rawText || "")
     .replace(/^```(?:json)?\s*/i, "")
     .replace(/\s*```$/i, "")
@@ -108,14 +107,14 @@ function parseStructuredReply(rawText, fallbackName) {
 
     const suggestions = Array.isArray(parsed?.suggestions)
       ? parsed.suggestions
-          .map((s) => stripPhoneNumbers(s).slice(0, 60))
+          .map((s) => stripPhoneNumbers(s).slice(0, 65))
           .filter(Boolean)
           .slice(0, 3)
       : [];
 
     const miniRoadmap = Array.isArray(parsed?.miniRoadmap)
       ? parsed.miniRoadmap
-          .map((step) => stripPhoneNumbers(step).slice(0, 110))
+          .map((step) => stripPhoneNumbers(step).slice(0, 120))
           .filter(Boolean)
           .slice(0, 3)
       : [];
@@ -132,48 +131,48 @@ function parseStructuredReply(rawText, fallbackName) {
         readyForHandoff: Boolean(parsed?.readyForHandoff),
         handoffHeadline:
           typeof parsed?.handoffHeadline === "string"
-            ? stripPhoneNumbers(parsed.handoffHeadline).slice(0, 90)
+            ? stripPhoneNumbers(parsed.handoffHeadline).slice(0, 95)
             : "",
         leadSummary:
           typeof parsed?.leadSummary === "string"
             ? stripPhoneNumbers(parsed.leadSummary).slice(0, 240)
             : "",
         suggestedRoute,
-        detectedName:
-          typeof parsed?.detectedName === "string" && parsed.detectedName.trim()
-            ? stripPhoneNumbers(parsed.detectedName).slice(0, 50)
-            : null,
-        detectedRegion:
-          typeof parsed?.detectedRegion === "string" &&
-          parsed.detectedRegion.trim()
-            ? stripPhoneNumbers(parsed.detectedRegion).slice(0, 60)
-            : null,
       };
     }
   } catch {
-    // Fall through to safe plain-text fallback
+    // Fall through to safe fallback below
   }
 
   const fallbackText =
     stripPhoneNumbers(cleaned) ||
-    `${
-      fallbackName ? `${fallbackName}, that` : "That"
-    } sounds like a worthwhile goal — share a bit more about what you're aiming to achieve, and I'll help you map out the next step.`;
+    (language === "ar"
+      ? `${
+          fallbackName ? `يا ${fallbackName}، هذا` : "هذا"
+        } هدف رائع — أخبرني بمزيد من التفاصيل حول مشروعك أو جدولك الزمني لنرسم لك أفضل خطوة قادمة.`
+      : `${
+          fallbackName ? `${fallbackName}, that` : "That"
+        } sounds like a worthwhile goal — share a bit more about what you're aiming to achieve, and I'll help you map out the next step.`);
 
   return {
     bubbles: [fallbackText],
-    suggestions: [
-      "Walk me through how you work",
-      "Help me plan my next steps",
-      "Connect me on WhatsApp",
-    ],
+    suggestions:
+      language === "ar"
+        ? [
+            "اشرحي لي كيف نبدأ",
+            "ساعديني في وضع خطة عمل",
+            "التواصل عبر واتساب",
+          ]
+        : [
+            "Walk me through how you work",
+            "Help me plan my next steps",
+            "Connect me on WhatsApp",
+          ],
     miniRoadmap: [],
     readyForHandoff: false,
     handoffHeadline: "",
     leadSummary: "",
     suggestedRoute: null,
-    detectedName: null,
-    detectedRegion: null,
   };
 }
 
@@ -230,6 +229,7 @@ export default async function handler(req, res) {
   ).trim();
   const { messages, visitor = {} } = req.body || {};
 
+  const safeLanguage = visitor?.language === "ar" ? "ar" : "en";
   const safeName =
     typeof visitor?.name === "string"
       ? visitor.name.trim().slice(0, 60)
@@ -240,7 +240,7 @@ export default async function handler(req, res) {
       : "";
   const safeInterest =
     typeof visitor?.interest === "string"
-      ? visitor.interest.trim().slice(0, 100)
+      ? visitor.interest.trim().slice(0, 120)
       : "";
   const safePage =
     typeof visitor?.page === "string"
@@ -253,14 +253,21 @@ export default async function handler(req, res) {
   if (!apiKey) {
     return res.status(503).json({
       bubbles: [
-        `${
-          safeName ? `${safeName}, our` : "Our"
-        } live AI desk is momentarily offline — tap WhatsApp below and our senior advisor will pick this up with you right away!`,
+        safeLanguage === "ar"
+          ? `${
+              safeName ? `يا ${safeName}،` : ""
+            } مكتب الذكاء الاصطناعي متوقف مؤقتاً — اضغط على واتساب بالأسفل وسيتواصل معك مستشارنا فوراً!`
+          : `${
+              safeName ? `${safeName}, our` : "Our"
+            } live AI desk is momentarily offline — tap WhatsApp below and our senior advisor will pick this up with you right away!`,
       ],
       suggestions: [],
       miniRoadmap: [],
       readyForHandoff: true,
-      handoffHeadline: "Continue Directly With Our Senior Advisor",
+      handoffHeadline:
+        safeLanguage === "ar"
+          ? "تواصل مباشرة مع مستشارنا الأول"
+          : "Continue Directly With Our Senior Advisor",
       configured: false,
     });
   }
@@ -275,16 +282,25 @@ export default async function handler(req, res) {
   if (!allowed) {
     return res.status(429).json({
       bubbles: [
-        `${
-          safeName
-            ? `You've asked some really sharp questions, ${safeName}!`
-            : "You've asked some really sharp questions!"
-        } Let's move this over to WhatsApp so our senior lead can tailor a complete roadmap for you directly.`,
+        safeLanguage === "ar"
+          ? `${
+              safeName
+                ? `طرحت أسئلة رائعة جداً يا ${safeName}!`
+                : "طرحت أسئلة رائعة جداً!"
+            } لننتقل إلى واتساب حتى يجهز لك فريقنا خطة عمل مخصصة بالكامل.`
+          : `${
+              safeName
+                ? `You've asked some really sharp questions, ${safeName}!`
+                : "You've asked some really sharp questions!"
+            } Let's move this over to WhatsApp so our senior lead can tailor a complete roadmap for you directly.`,
       ],
       suggestions: [],
       miniRoadmap: [],
       readyForHandoff: true,
-      handoffHeadline: "Continue Your Personalized Plan on WhatsApp",
+      handoffHeadline:
+        safeLanguage === "ar"
+          ? "أكمل خطتك المخصصة عبر واتساب"
+          : "Continue Your Personalized Plan on WhatsApp",
     });
   }
 
@@ -300,14 +316,16 @@ export default async function handler(req, res) {
 
     const visitorContext = [
       "Current Visitor Context:",
-      `- Name: ${
-        safeName ||
-        "Not shared yet (weave asking naturally once you've been helpful)"
+      `- Preferred Language: ${
+        safeLanguage === "ar"
+          ? "Arabic (ar) — RESPOND ENTIRELY IN NATURAL ARABIC"
+          : "English (en)"
       }`,
+      `- Name: ${safeName || "Not shared yet"}`,
       `- Region / Country: ${safeRegion || "Not shared yet"}`,
-      `- Focus Area: ${safeInterest || "Exploring"}`,
+      `- Selected Point of Interest: ${safeInterest || "Exploring"}`,
       `- Current Page: ${safePage}`,
-      `- Visitor Turn Number: ${userTurnCount}`,
+      `- Live Q&A Turn Number: ${userTurnCount}`,
     ].join("\n");
 
     const candidateModels = Array.from(
@@ -359,7 +377,6 @@ export default async function handler(req, res) {
       lastErrorSnippet = errText.slice(0, 220);
       console.error(`Gemini API error (${model}):`, lastStatus, errText);
 
-      // Stop retrying other models if the API key itself is invalid or blocked
       if (
         lastStatus === 401 ||
         lastStatus === 403 ||
@@ -372,14 +389,24 @@ export default async function handler(req, res) {
     if (!data) {
       return res.status(502).json({
         bubbles: [
-          `${
-            safeName ? `${safeName}, I` : "I"
-          } hit a quick connection snag — send that once more, or tap WhatsApp below for an instant reply from our lead advisor!`,
+          safeLanguage === "ar"
+            ? `${
+                safeName ? `يا ${safeName}،` : ""
+              } واجهت انقطاعاً سريعاً في الاتصال — أرسل رسالتك مرة أخرى، أو اضغط على واتساب بالأسفل للرد الفوري من مستشارنا!`
+            : `${
+                safeName ? `${safeName}, I` : "I"
+              } hit a quick connection snag — send that once more, or tap WhatsApp below for an instant reply from our lead advisor!`,
         ],
-        suggestions: ["Let's try again", "Connect on WhatsApp"],
+        suggestions:
+          safeLanguage === "ar"
+            ? ["حاول مرة أخرى", "التواصل عبر واتساب"]
+            : ["Let's try again", "Connect on WhatsApp"],
         miniRoadmap: [],
         readyForHandoff: true,
-        handoffHeadline: "Skip the Wait — Chat on WhatsApp",
+        handoffHeadline:
+          safeLanguage === "ar"
+            ? "تخطَّ الانتظار — تواصل عبر واتساب"
+            : "Skip the Wait — Chat on WhatsApp",
         debugStatus: lastStatus,
         debugError: lastErrorSnippet,
       });
@@ -392,7 +419,7 @@ export default async function handler(req, res) {
       .join("")
       .trim();
 
-    const structured = parseStructuredReply(rawText, safeName);
+    const structured = parseStructuredReply(rawText, safeName, safeLanguage);
 
     return res.status(200).json({
       ...structured,
@@ -403,14 +430,21 @@ export default async function handler(req, res) {
     console.error("Chat API error:", error);
     return res.status(500).json({
       bubbles: [
-        `${
-          safeName ? `${safeName}, something` : "Something"
-        } flickered on our end — tap WhatsApp below and our advisor will pick up right where we left off!`,
+        safeLanguage === "ar"
+          ? `${
+              safeName ? `يا ${safeName}،` : ""
+            } حدث خلل بسيط لدينا — اضغط على واتساب بالأسفل وسيتابع مستشارنا معك مباشرة!`
+          : `${
+              safeName ? `${safeName}, something` : "Something"
+            } flickered on our end — tap WhatsApp below and our advisor will pick up right where we left off!`,
       ],
       suggestions: [],
       miniRoadmap: [],
       readyForHandoff: true,
-      handoffHeadline: "Connect Directly on WhatsApp",
+      handoffHeadline:
+        safeLanguage === "ar"
+          ? "تواصل مباشرة عبر واتساب"
+          : "Connect Directly on WhatsApp",
     });
   }
 }
