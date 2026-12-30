@@ -7,10 +7,12 @@ import {
   FaCalendarCheck,
   FaCheckCircle,
   FaCheckDouble,
+  FaChevronUp,
   FaComments,
   FaFlask,
   FaGraduationCap,
   FaMicrophone,
+  FaMinus,
   FaPaperPlane,
   FaRedoAlt,
   FaShieldAlt,
@@ -221,6 +223,7 @@ const WebheadChatbot = () => {
   const saved = useRef(loadSavedState()).current;
 
   const [isOpen, setIsOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
   const [showNudge, setShowNudge] = useState(false);
   const [visitorName, setVisitorName] = useState(saved?.visitorName || "");
   const [visitorRegion, setVisitorRegion] = useState(
@@ -250,6 +253,7 @@ const WebheadChatbot = () => {
     Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
 
   const hasStarted = messages.length > 1;
+  const isExpanded = isOpen && !isMinimized;
 
   // Compute WhatsApp handoff URL cleanly before callbacks reference it
   const deskLabel = getDeskLabel(visitorRegion);
@@ -306,7 +310,7 @@ const WebheadChatbot = () => {
     userTurnCount,
   ]);
 
-  // Page-aware proactive nudge bubble
+  // Page-aware proactive nudge bubble (only when completely closed)
   useEffect(() => {
     if (isOpen) {
       setShowNudge(false);
@@ -327,22 +331,22 @@ const WebheadChatbot = () => {
     return () => clearTimeout(timer);
   }, [location.pathname, isOpen]);
 
-  // Smooth auto-scroll to newest bubble
+  // Smooth auto-scroll to newest bubble when expanded
   useEffect(() => {
-    if (isOpen) {
+    if (isExpanded) {
       bottomRef.current?.scrollIntoView({ behavior: "smooth" });
     }
-  }, [messages, suggestions, isLoading, isOpen]);
+  }, [messages, suggestions, isLoading, isExpanded]);
 
-  // Close on Escape
+  // Minimize on Escape when expanded
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isExpanded) return;
     const onKeyDown = (e) => {
-      if (e.key === "Escape") setIsOpen(false);
+      if (e.key === "Escape") setIsMinimized(true);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen]);
+  }, [isExpanded]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -411,6 +415,16 @@ const WebheadChatbot = () => {
   const handleOpenChat = () => {
     setShowNudge(false);
     setIsOpen(true);
+    setIsMinimized(false);
+  };
+
+  const handleMinimizeChat = () => {
+    setIsMinimized(true);
+  };
+
+  const handleCloseChat = () => {
+    setIsOpen(false);
+    setIsMinimized(false);
   };
 
   // Turn 1: Visitor taps one of the 4 goal cards
@@ -621,7 +635,7 @@ const WebheadChatbot = () => {
   };
 
   const handleBookConsultation = () => {
-    setIsOpen(false);
+    setIsMinimized(true);
     setTimeout(() => {
       window.dispatchEvent(new Event("open-consultation"));
     }, 100);
@@ -638,9 +652,10 @@ const WebheadChatbot = () => {
     : "Webhead Technologies";
 
   return (
-    <div className="fixed bottom-5 left-5 z-[140] flex flex-col items-start">
+    <div className="fixed bottom-5 right-5 z-[140] flex flex-col items-end">
+      {/* Expanded Chat Dialog */}
       <AnimatePresence>
-        {isOpen && (
+        {isExpanded && (
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -661,14 +676,14 @@ const WebheadChatbot = () => {
                 className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] bg-gradient-to-r from-[#0369A1] via-[#F26522] to-[#C81E2B]"
               />
 
-              <div className="relative z-10 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="relative flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F26522] to-[#C81E2B] font-display text-base font-extrabold text-white shadow-md ring-2 ring-white/20">
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#F26522] to-[#C81E2B] font-display text-base font-extrabold text-white shadow-md ring-2 ring-white/20">
                     Z
                     <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#0B1730] bg-emerald-400" />
                   </div>
 
-                  <div>
+                  <div className="min-w-0">
                     <div className="flex items-center gap-2">
                       <h3 className="font-display text-sm font-bold tracking-tight text-white">
                         {ADVISOR_NAME}
@@ -678,7 +693,7 @@ const WebheadChatbot = () => {
                       </span>
                     </div>
                     <p
-                      className={`mt-0.5 text-[11px] font-medium ${
+                      className={`mt-0.5 truncate text-[11px] font-medium ${
                         isLoading
                           ? "animate-pulse text-emerald-300"
                           : "text-sky-100/85"
@@ -689,7 +704,8 @@ const WebheadChatbot = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5">
+                {/* Header Controls: Reset, Minimize, Close */}
+                <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
                     onClick={handleReset}
@@ -701,7 +717,16 @@ const WebheadChatbot = () => {
                   </button>
                   <button
                     type="button"
-                    onClick={() => setIsOpen(false)}
+                    onClick={handleMinimizeChat}
+                    title="Minimize chat"
+                    aria-label="Minimize chat"
+                    className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-xs text-sky-100 transition hover:bg-white/20 hover:text-white"
+                  >
+                    <FaMinus />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleCloseChat}
                     title="Close chat"
                     aria-label="Close chat"
                     className="flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-sm text-sky-100 transition hover:bg-[#F26522] hover:text-white"
@@ -805,7 +830,7 @@ const WebheadChatbot = () => {
                       </div>
                     </div>
 
-                    {/* Tailored Mini-Roadmap Card (Generated Once Context Is Clear) */}
+                    {/* Tailored Mini-Roadmap Card */}
                     {Array.isArray(msg.miniRoadmap) &&
                       msg.miniRoadmap.length > 0 && (
                         <div className="ml-9 overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-xs">
@@ -835,7 +860,7 @@ const WebheadChatbot = () => {
                       <div className="ml-9">
                         <Link
                           to={msg.routeCard.to}
-                          onClick={() => setIsOpen(false)}
+                          onClick={handleMinimizeChat}
                           className="inline-flex items-center gap-1.5 rounded-xl border border-sky-200 bg-white px-3 py-1.5 text-[11.5px] font-bold text-[#0369A1] shadow-2xs transition hover:border-[#F26522] hover:text-[#F26522]"
                         >
                           <span>{msg.routeCard.label}</span>
@@ -1025,7 +1050,63 @@ const WebheadChatbot = () => {
         )}
       </AnimatePresence>
 
-      {/* Page-Aware Floating Nudge Bubble */}
+      {/* Minimized Compact Dock Bar */}
+      <AnimatePresence>
+        {isOpen && isMinimized && (
+          <motion.div
+            initial={{ opacity: 0, y: 12, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.96 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="flex items-center gap-2.5 rounded-2xl border border-sky-400/30 bg-gradient-to-r from-[#0B1730] via-[#0F274A] to-[#0369A1] py-2 pl-2.5 pr-2 text-white shadow-[0_14px_36px_rgba(11,23,48,0.34)]"
+          >
+            <button
+              type="button"
+              onClick={handleOpenChat}
+              className="flex items-center gap-2.5 text-left"
+              aria-label="Restore chat with Zara"
+            >
+              <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#F26522] to-[#C81E2B] font-display text-sm font-extrabold text-white shadow-xs">
+                Z
+                <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[#0B1730] bg-emerald-400" />
+              </div>
+
+              <div className="pr-1">
+                <p className="font-display text-xs font-bold leading-tight text-white">
+                  {ADVISOR_NAME} • Minimized
+                </p>
+                <p className="mt-0.5 text-[10.5px] font-medium text-sky-200">
+                  {isLoading
+                    ? `${ADVISOR_NAME} is typing...`
+                    : "Click to resume chat"}
+                </p>
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={handleOpenChat}
+              title="Expand chat"
+              aria-label="Expand chat"
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/15 text-xs text-white transition hover:bg-white/25"
+            >
+              <FaChevronUp />
+            </button>
+
+            <button
+              type="button"
+              onClick={handleCloseChat}
+              title="Close chat"
+              aria-label="Close chat"
+              className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 text-xs text-sky-100 transition hover:bg-[#F26522] hover:text-white"
+            >
+              <FaTimes />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Page-Aware Floating Nudge Bubble (Bottom-Right Tail) */}
       <AnimatePresence>
         {!isOpen && showNudge && (
           <motion.div
@@ -1039,7 +1120,7 @@ const WebheadChatbot = () => {
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") handleOpenChat();
             }}
-            className="mb-2.5 flex max-w-[285px] cursor-pointer items-start gap-2.5 rounded-2xl rounded-bl-sm border border-[#D4C6B6] bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-[0_12px_32px_rgba(11,23,48,0.16)] transition hover:border-[#F26522]"
+            className="mb-2.5 flex max-w-[285px] cursor-pointer items-start gap-2.5 rounded-2xl rounded-br-sm border border-[#D4C6B6] bg-white px-3.5 py-2.5 text-xs font-medium text-slate-800 shadow-[0_12px_32px_rgba(11,23,48,0.16)] transition hover:border-[#F26522]"
           >
             <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0B1730] to-[#F26522] font-display text-[11px] font-extrabold text-white">
               Z
@@ -1057,91 +1138,95 @@ const WebheadChatbot = () => {
         )}
       </AnimatePresence>
 
-      {/* Animated Floating Launcher Button */}
-      <div className="relative">
-        {!isOpen && (
-          <motion.span
-            aria-hidden="true"
-            animate={{
-              scale: [1, 1.18, 1.24],
-              opacity: [0.45, 0.15, 0],
-            }}
-            transition={{
-              duration: 2.6,
-              repeat: Infinity,
-              ease: "easeOut",
-            }}
-            className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#F26522]"
-          />
-        )}
-
-        <motion.button
-          type="button"
-          onClick={() => (isOpen ? setIsOpen(false) : handleOpenChat())}
-          aria-label={
-            isOpen ? "Close Advisor Chat" : "Chat with Zara — Webhead Advisor"
-          }
-          animate={isOpen ? { y: 0, scale: 1 } : { y: [0, -4, 0] }}
-          transition={
-            isOpen
-              ? { duration: 0.2 }
-              : {
-                  duration: 3.2,
-                  repeat: Infinity,
-                  repeatDelay: 2.5,
-                  ease: "easeInOut",
-                }
-          }
-          whileHover={{ scale: 1.04, y: -2 }}
-          whileTap={{ scale: 0.97 }}
-          className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-gradient-to-r from-[#0B1730] via-[#0369A1] to-[#0284C7] px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(11,23,48,0.36)] transition-colors duration-200 hover:from-[#F26522] hover:via-[#EA580C] hover:to-[#C81E2B] hover:shadow-[0_14px_34px_rgba(242,101,34,0.45)]"
-        >
+      {/* Animated Floating Launcher Button (Hidden while minimized bar is active) */}
+      {!isMinimized && (
+        <div className="relative">
           {!isOpen && (
             <motion.span
               aria-hidden="true"
-              animate={{ x: ["-140%", "240%"] }}
-              transition={{
-                duration: 1.3,
-                repeat: Infinity,
-                repeatDelay: 3.8,
-                ease: "easeInOut",
+              animate={{
+                scale: [1, 1.18, 1.24],
+                opacity: [0.45, 0.15, 0],
               }}
-              className="pointer-events-none absolute inset-y-0 w-12 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+              transition={{
+                duration: 2.6,
+                repeat: Infinity,
+                ease: "easeOut",
+              }}
+              className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#0369A1] via-[#0284C7] to-[#F26522]"
             />
           )}
 
-          <motion.span
-            animate={isOpen ? { rotate: 0 } : { rotate: [0, -12, 12, -6, 0] }}
+          <motion.button
+            type="button"
+            onClick={() => (isOpen ? handleCloseChat() : handleOpenChat())}
+            aria-label={
+              isOpen ? "Close Advisor Chat" : "Chat with Zara — Webhead Advisor"
+            }
+            animate={isOpen ? { y: 0, scale: 1 } : { y: [0, -4, 0] }}
             transition={
               isOpen
                 ? { duration: 0.2 }
                 : {
-                    duration: 0.9,
+                    duration: 3.2,
                     repeat: Infinity,
-                    repeatDelay: 4.8,
+                    repeatDelay: 2.5,
                     ease: "easeInOut",
                   }
             }
-            className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/15"
+            whileHover={{ scale: 1.04, y: -2 }}
+            whileTap={{ scale: 0.97 }}
+            className="group relative inline-flex items-center gap-2.5 overflow-hidden rounded-full bg-gradient-to-r from-[#0B1730] via-[#0369A1] to-[#0284C7] px-4 py-3 text-sm font-semibold text-white shadow-[0_12px_30px_rgba(11,23,48,0.36)] transition-colors duration-200 hover:from-[#F26522] hover:via-[#EA580C] hover:to-[#C81E2B] hover:shadow-[0_14px_34px_rgba(242,101,34,0.45)]"
           >
-            {isOpen ? (
-              <FaTimes className="text-sm" />
-            ) : (
-              <FaComments className="text-sm" />
-            )}
             {!isOpen && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full border-2 border-[#0B1730] bg-emerald-400" />
-              </span>
+              <motion.span
+                aria-hidden="true"
+                animate={{ x: ["-140%", "240%"] }}
+                transition={{
+                  duration: 1.3,
+                  repeat: Infinity,
+                  repeatDelay: 3.8,
+                  ease: "easeInOut",
+                }}
+                className="pointer-events-none absolute inset-y-0 w-12 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+              />
             )}
-          </motion.span>
 
-          <span className="relative z-10 hidden sm:inline">
-            {isOpen ? "Close Chat" : `Chat with ${ADVISOR_NAME}`}
-          </span>
-        </motion.button>
-      </div>
+            <motion.span
+              animate={
+                isOpen ? { rotate: 0 } : { rotate: [0, -12, 12, -6, 0] }
+              }
+              transition={
+                isOpen
+                  ? { duration: 0.2 }
+                  : {
+                      duration: 0.9,
+                      repeat: Infinity,
+                      repeatDelay: 4.8,
+                      ease: "easeInOut",
+                    }
+              }
+              className="relative flex h-6 w-6 items-center justify-center rounded-full bg-white/15"
+            >
+              {isOpen ? (
+                <FaTimes className="text-sm" />
+              ) : (
+                <FaComments className="text-sm" />
+              )}
+              {!isOpen && (
+                <span className="absolute -right-0.5 -top-0.5 flex h-2.5 w-2.5">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full border-2 border-[#0B1730] bg-emerald-400" />
+                </span>
+              )}
+            </motion.span>
+
+            <span className="relative z-10 hidden sm:inline">
+              {isOpen ? "Close Chat" : `Chat with ${ADVISOR_NAME}`}
+            </span>
+          </motion.button>
+        </div>
+      )}
     </div>
   );
 };
