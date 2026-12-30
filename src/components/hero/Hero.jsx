@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -10,12 +10,17 @@ import {
   FaFileSignature,
   FaFlask,
   FaGraduationCap,
+  FaPause,
+  FaPlay,
   FaRocket,
   FaStar,
 } from "react-icons/fa";
 import Container from "../common/Container";
 import HeroStats from "./HeroStats";
 import TrustBar from "./TrustBar";
+
+const AUTO_ROTATE_MS = 4500;
+const CLICK_HOLD_MS = 8000;
 
 const HERO_TRACKS = [
   {
@@ -144,17 +149,29 @@ const IMPACT_BARS = [42, 58, 52, 74, 68, 88, 96];
 
 const Hero = () => {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
+  const [isClickHold, setIsClickHold] = useState(false);
+  const holdTimerRef = useRef(null);
 
   const activeTrack = HERO_TRACKS[activeIndex];
+  const isPaused = isHovered || isManuallyPaused || isClickHold;
 
   useEffect(() => {
     if (isPaused) return undefined;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % HERO_TRACKS.length);
-    }, 6000);
+    }, AUTO_ROTATE_MS);
     return () => clearInterval(timer);
   }, [isPaused]);
+
+  useEffect(() => {
+    return () => {
+      if (holdTimerRef.current) {
+        clearTimeout(holdTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleOpenConsultation = () => {
     window.dispatchEvent(new Event("open-consultation"));
@@ -162,15 +179,25 @@ const Hero = () => {
 
   const handleSelectTrack = (index) => {
     setActiveIndex(index);
-    setIsPaused(true);
+    setIsClickHold(true);
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+    }
+    holdTimerRef.current = setTimeout(() => {
+      setIsClickHold(false);
+    }, CLICK_HOLD_MS);
+  };
+
+  const handleToggleAutoPlay = () => {
+    setIsManuallyPaused((prev) => !prev);
+    setIsClickHold(false);
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+    }
   };
 
   return (
-    <section
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      className="relative overflow-hidden bg-gradient-to-br from-[#EFE9E1] via-[#F5F0EA] to-[#E5DBD0] pt-[134px] pb-10 sm:pt-[140px] lg:pt-[144px] lg:pb-12"
-    >
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#EFE9E1] via-[#F5F0EA] to-[#E5DBD0] pt-[134px] pb-10 sm:pt-[140px] lg:pt-[144px] lg:pb-12">
       {/* Subtle Milky-Cocoa Ambient Accents (No Pink Cast) */}
       <div
         aria-hidden="true"
@@ -183,19 +210,44 @@ const Hero = () => {
 
       <Container className="relative z-10">
         <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-8">
-          {/* LEFT COLUMN: Vibrant Interactive Command Studio */}
-          <div className="lg:col-span-6">
-            {/* Live Interactive Status Bar */}
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#C9B9A6] bg-white/95 px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#0B1730] shadow-xs">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-              </span>
-              <span>Interactive Hub • India &amp; GCC</span>
-              <span className="hidden text-slate-300 sm:inline">|</span>
-              <span className="hidden text-[#0369A1] sm:inline">
-                Pick Your Goal
-              </span>
+          {/* LEFT COLUMN: Vibrant Auto-Rotating Interactive Command Studio */}
+          <div
+            onMouseEnter={() => setIsHovered(true)}
+            onMouseLeave={() => setIsHovered(false)}
+            className="lg:col-span-6"
+          >
+            {/* Live Interactive Status Bar + Auto-Rotate Control */}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#C9B9A6] bg-white/95 px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#0B1730] shadow-xs">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+                </span>
+                <span>Interactive Hub • India &amp; GCC</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleToggleAutoPlay}
+                aria-label={
+                  isManuallyPaused
+                    ? "Resume tab auto-rotation"
+                    : "Pause tab auto-rotation"
+                }
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#C9B9A6] bg-white/95 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0369A1] shadow-xs transition hover:border-[#F26522] hover:text-[#F26522]"
+              >
+                {isManuallyPaused ? (
+                  <>
+                    <FaPlay className="text-[9px]" />
+                    <span>Paused</span>
+                  </>
+                ) : (
+                  <>
+                    <FaPause className="text-[9px]" />
+                    <span>Auto</span>
+                  </>
+                )}
+              </button>
             </div>
 
             {/* Interactive 4-Track Switcher Pills */}
@@ -238,9 +290,12 @@ const Hero = () => {
                         key={`progress-${track.id}-${activeIndex}`}
                         initial={{ scaleX: 0 }}
                         animate={{ scaleX: 1 }}
-                        transition={{ duration: 6, ease: "linear" }}
+                        transition={{
+                          duration: AUTO_ROTATE_MS / 1000,
+                          ease: "linear",
+                        }}
                         style={{ transformOrigin: "left" }}
-                        className="absolute inset-x-0 bottom-0 h-[3px] bg-white/65"
+                        className="absolute inset-x-0 bottom-0 h-[3px] bg-white/75"
                       />
                     )}
                   </button>
@@ -287,7 +342,7 @@ const Hero = () => {
                       {activeTrack.valueLine}
                     </p>
 
-                    {/* Balanced 3-Column Quick-Action Chips (Zero Orphan Wrap) */}
+                    {/* Balanced 3-Column Quick-Action Chips */}
                     <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
                       {activeTrack.quickWins.map((win) => (
                         <button
@@ -361,7 +416,7 @@ const Hero = () => {
             </div>
           </div>
 
-          {/* RIGHT COLUMN: Balanced Human Portrait Stage (Zero Clipping or Overlap) */}
+          {/* RIGHT COLUMN: Balanced Human Portrait Stage */}
           <div className="lg:col-span-6">
             <div className="relative mx-auto max-w-[540px] px-2 pt-3 pb-4">
               {/* Soft Dynamic Ambient Glow */}
@@ -380,7 +435,7 @@ const Hero = () => {
                 className="pointer-events-none absolute bottom-5 right-6 h-[64%] w-[60%] rotate-3 rounded-[32px] bg-gradient-to-br from-[#F26522] to-[#EA580C] opacity-90 shadow-[0_16px_36px_rgba(242,101,34,0.24)]"
               />
 
-              {/* Main Smiling Executive Portrait Frame (Tight Balanced Height) */}
+              {/* Main Smiling Executive Portrait Frame */}
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
@@ -457,7 +512,7 @@ const Hero = () => {
                 </p>
               </motion.div>
 
-              {/* Floating Card 3 (Bottom-Left): Impact Growth Mini Chart (Clean Corner) */}
+              {/* Floating Card 3 (Bottom-Left): Impact Growth Mini Chart */}
               <motion.div
                 animate={{ y: [3, -3, 3] }}
                 transition={{
@@ -491,7 +546,7 @@ const Hero = () => {
                 </div>
               </motion.div>
 
-              {/* Floating Card 4 (Mid-Lower Right): Smiling Engineer Badge (Clears Zara Widget) */}
+              {/* Floating Card 4 (Mid-Lower Right): Smiling Engineer Badge */}
               <motion.div
                 animate={{ y: [3, -4, 3] }}
                 transition={{
