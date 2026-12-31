@@ -10,8 +10,6 @@ import {
   FaFileSignature,
   FaFlask,
   FaGraduationCap,
-  FaPause,
-  FaPlay,
   FaRocket,
   FaStar,
 } from "react-icons/fa";
@@ -19,8 +17,8 @@ import Container from "../common/Container";
 import HeroStats from "./HeroStats";
 import TrustBar from "./TrustBar";
 
-const AUTO_ROTATE_MS = 4500;
-const CLICK_HOLD_MS = 8000;
+const AUTO_ROTATE_MS = 8000;
+const CLICK_HOLD_MS = 12000;
 
 const HERO_TRACKS = [
   {
@@ -150,12 +148,11 @@ const IMPACT_BARS = [42, 58, 52, 74, 68, 88, 96];
 const Hero = () => {
   const [activeIndex, setActiveIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
   const [isClickHold, setIsClickHold] = useState(false);
   const holdTimerRef = useRef(null);
 
   const activeTrack = HERO_TRACKS[activeIndex];
-  const isPaused = isHovered || isManuallyPaused || isClickHold;
+  const isPaused = isHovered || isClickHold;
 
   useEffect(() => {
     if (isPaused) return undefined;
@@ -188,14 +185,6 @@ const Hero = () => {
     }, CLICK_HOLD_MS);
   };
 
-  const handleToggleAutoPlay = () => {
-    setIsManuallyPaused((prev) => !prev);
-    setIsClickHold(false);
-    if (holdTimerRef.current) {
-      clearTimeout(holdTimerRef.current);
-    }
-  };
-
   return (
     <section className="relative overflow-hidden bg-gradient-to-br from-[#EFE9E1] via-[#F5F0EA] to-[#E5DBD0] pt-[134px] pb-10 sm:pt-[140px] lg:pt-[144px] lg:pb-12">
       {/* Subtle Milky-Cocoa Ambient Accents (No Pink Cast) */}
@@ -216,8 +205,8 @@ const Hero = () => {
             onMouseLeave={() => setIsHovered(false)}
             className="lg:col-span-6"
           >
-            {/* Live Interactive Status Bar + Auto-Rotate Control */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            {/* Live Interactive Status Bar */}
+            <div className="flex flex-wrap items-center gap-2">
               <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#C9B9A6] bg-white/95 px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#0B1730] shadow-xs">
                 <span className="relative flex h-2 w-2">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
@@ -225,29 +214,6 @@ const Hero = () => {
                 </span>
                 <span>Interactive Hub • India &amp; GCC</span>
               </div>
-
-              <button
-                type="button"
-                onClick={handleToggleAutoPlay}
-                aria-label={
-                  isManuallyPaused
-                    ? "Resume tab auto-rotation"
-                    : "Pause tab auto-rotation"
-                }
-                className="inline-flex items-center gap-1.5 rounded-full border border-[#C9B9A6] bg-white/95 px-3 py-1.5 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#0369A1] shadow-xs transition hover:border-[#F26522] hover:text-[#F26522]"
-              >
-                {isManuallyPaused ? (
-                  <>
-                    <FaPlay className="text-[9px]" />
-                    <span>Paused</span>
-                  </>
-                ) : (
-                  <>
-                    <FaPause className="text-[9px]" />
-                    <span>Auto</span>
-                  </>
-                )}
-              </button>
             </div>
 
             {/* Interactive 4-Track Switcher Pills */}
@@ -266,7 +232,7 @@ const Hero = () => {
                     role="tab"
                     aria-selected={isSelected}
                     onClick={() => handleSelectTrack(idx)}
-                    className={`group relative overflow-hidden rounded-xl border px-2.5 py-2.5 text-left transition-all duration-200 ${
+                    className={`group relative overflow-hidden rounded-xl border px-2.5 py-2.5 text-left transition-all duration-300 ${
                       isSelected
                         ? `border-transparent bg-gradient-to-r ${track.pillGradient} text-white shadow-[0_8px_20px_rgba(11,23,48,0.16)]`
                         : "border-[#D4C6B6] bg-white/90 text-slate-700 hover:-translate-y-0.5 hover:border-[#F26522] hover:bg-white"
@@ -307,17 +273,17 @@ const Hero = () => {
             <div className="relative mt-3.5 overflow-hidden rounded-3xl border border-[#C9B9A6]/90 bg-white/95 shadow-[0_18px_45px_rgba(74,50,34,0.09)] backdrop-blur-md">
               {/* Vibrant Active-Track Top Rim Bar */}
               <div
-                className={`h-1 w-full bg-gradient-to-r transition-all duration-300 ${activeTrack.pillGradient}`}
+                className={`h-1 w-full bg-gradient-to-r transition-all duration-500 ${activeTrack.pillGradient}`}
               />
 
               <div className="p-5 sm:p-6">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeTrack.id}
-                    initial={{ opacity: 0, y: 8 }}
+                    initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
                   >
                     {/* Track Eyebrow */}
                     <span
@@ -403,7 +369,7 @@ const Hero = () => {
                         type="button"
                         onClick={() => handleSelectTrack(i)}
                         aria-label={`Show ${t.tabLabel}`}
-                        className={`h-2 rounded-full transition-all ${
+                        className={`h-2 rounded-full transition-all duration-300 ${
                           i === activeIndex
                             ? `w-5 bg-gradient-to-r ${t.pillGradient}`
                             : "w-2 bg-[#D4C6B6] hover:bg-[#0369A1]"
@@ -422,7 +388,7 @@ const Hero = () => {
               {/* Soft Dynamic Ambient Glow */}
               <div
                 aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-8 inset-y-4 rounded-[36px] bg-gradient-to-tr ${activeTrack.ringGlow} blur-2xl transition-all duration-500`}
+                className={`pointer-events-none absolute inset-x-8 inset-y-4 rounded-[36px] bg-gradient-to-tr ${activeTrack.ringGlow} blur-2xl transition-all duration-700`}
               />
 
               {/* Sculpted Brand Planes Behind Portrait */}
@@ -439,7 +405,7 @@ const Hero = () => {
               <motion.div
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.5, ease: "easeOut" }}
+                transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
                 className="relative z-10 mx-auto w-[72%] max-w-[360px] overflow-hidden rounded-[30px] border-4 border-white bg-gradient-to-b from-[#F4F8FD] via-white to-[#FAF6F0] shadow-[0_22px_54px_rgba(11,23,48,0.2)]"
               >
                 <img
@@ -455,7 +421,7 @@ const Hero = () => {
               <motion.div
                 animate={{ y: [-3, 3, -3] }}
                 transition={{
-                  duration: 4.4,
+                  duration: 6.5,
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
@@ -482,7 +448,7 @@ const Hero = () => {
                     key={`bar-${activeTrack.id}`}
                     initial={{ width: 0 }}
                     animate={{ width: `${activeTrack.liveCard.progress}%` }}
-                    transition={{ duration: 0.65, ease: "easeOut" }}
+                    transition={{ duration: 0.9, ease: "easeOut" }}
                     className={`h-full rounded-full bg-gradient-to-r ${activeTrack.pillGradient}`}
                   />
                 </div>
@@ -496,7 +462,7 @@ const Hero = () => {
               <motion.div
                 animate={{ y: [-3, 4, -3] }}
                 transition={{
-                  duration: 4.8,
+                  duration: 7.0,
                   repeat: Infinity,
                   ease: "easeInOut",
                   delay: 0.35,
@@ -516,7 +482,7 @@ const Hero = () => {
               <motion.div
                 animate={{ y: [3, -3, 3] }}
                 transition={{
-                  duration: 5,
+                  duration: 7.2,
                   repeat: Infinity,
                   ease: "easeInOut",
                 }}
@@ -550,7 +516,7 @@ const Hero = () => {
               <motion.div
                 animate={{ y: [3, -4, 3] }}
                 transition={{
-                  duration: 5.2,
+                  duration: 7.6,
                   repeat: Infinity,
                   ease: "easeInOut",
                   delay: 0.2,
