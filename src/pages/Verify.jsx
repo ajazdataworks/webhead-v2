@@ -113,11 +113,92 @@ const Verify = () => {
 
   const handleDownloadCertificate = async () => {
     if (!certificate) return;
-    const href = renderedImage || (await renderCertificateDataUrl(certificate));
+    const dataUrl =
+      renderedImage || (await renderCertificateDataUrl(certificate));
+    if (!dataUrl || !dataUrl.startsWith("data:image/")) return;
+
+    const response = await fetch(dataUrl);
+    const blob = await response.blob();
+    const blobUrl = URL.createObjectURL(blob);
+
     const link = document.createElement("a");
+    link.href = blobUrl;
     link.download = `Webhead-Certificate-${certificate.certificateId}.png`;
-    link.href = href;
+    document.body.appendChild(link);
     link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  };
+
+  const handlePrintCertificate = async () => {
+    if (!certificate) return;
+    const imgUrl =
+      renderedImage || (await renderCertificateDataUrl(certificate));
+    if (!imgUrl || !imgUrl.startsWith("data:image/")) return;
+
+    const iframe = document.createElement("iframe");
+    iframe.style.position = "fixed";
+    iframe.style.right = "0";
+    iframe.style.bottom = "0";
+    iframe.style.width = "0";
+    iframe.style.height = "0";
+    iframe.style.border = "0";
+    document.body.appendChild(iframe);
+
+    const doc = iframe.contentWindow?.document;
+    if (!doc) {
+      iframe.remove();
+      return;
+    }
+
+    doc.open();
+    doc.write(`<!DOCTYPE html>
+<html>
+  <head>
+    <title>Webhead-Certificate-${certificate.certificateId}</title>
+    <style>
+      @page { size: landscape; margin: 0; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+      }
+      img {
+        max-width: 100%;
+        max-height: 100%;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <img src="${imgUrl}" alt="Certificate ${certificate.certificateId}" />
+  </body>
+</html>`);
+    doc.close();
+
+    const triggerPrint = () => {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+      setTimeout(() => {
+        iframe.remove();
+      }, 1000);
+    };
+
+    const imgEl = doc.querySelector("img");
+    if (imgEl && !imgEl.complete) {
+      imgEl.onload = triggerPrint;
+    } else {
+      setTimeout(triggerPrint, 150);
+    }
   };
 
   const handleCopyShareLink = async () => {
@@ -280,10 +361,11 @@ const Verify = () => {
                   <span>Download</span>
                 </button>
 
-                <button
+              <button
                   type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-[#0369A1] hover:text-[#0369A1]"
+                  onClick={handlePrintCertificate}
+                  disabled={!renderedImage}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 transition hover:border-[#0369A1] hover:text-[#0369A1] disabled:opacity-60"
                 >
                   <FaPrint />
                   <span>Print / PDF</span>
