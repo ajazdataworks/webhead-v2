@@ -12,6 +12,19 @@ function loadImage(src) {
   });
 }
 
+async function ensureFontsReady() {
+  if (typeof document !== "undefined" && document.fonts?.ready) {
+    try {
+      await Promise.all([
+        document.fonts.load('400 62px "Great Vibes"'),
+        document.fonts.ready,
+      ]);
+    } catch {
+      // Fall back gracefully if offline
+    }
+  }
+}
+
 function fitTextFont(ctx, text, baseSize, minSize, maxWidth, fontTemplate) {
   let size = baseSize;
   ctx.font = fontTemplate(size);
@@ -118,12 +131,108 @@ function createTransparentSignature(sigImg) {
   return offscreen;
 }
 
+function drawDualWatermarks(ctx, width, height, logoImg) {
+  // Strictly clip both watermarks inside the inner gold border frame
+  const innerX = 94;
+  const innerY = 94;
+  const innerW = width - 188;
+  const innerH = height - 188;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(innerX, innerY, innerW, innerH);
+  ctx.clip();
+
+  // 1. Subtle diagonal repeating "WEBHEAD TECHNOLOGIES" security text watermark
+  ctx.save();
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate(-Math.PI / 6);
+  ctx.font = "700 22px Arial, Helvetica, sans-serif";
+  ctx.fillStyle = "rgba(181, 146, 78, 0.11)";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const label = "WEBHEAD TECHNOLOGIES";
+  const stepX = 390;
+  const stepY = 128;
+
+  for (let row = -12; row <= 12; row += 1) {
+    const offsetX = row % 2 === 0 ? 0 : stepX / 2;
+    for (let col = -6; col <= 6; col += 1) {
+      ctx.fillText(label, col * stepX + offsetX, row * stepY);
+    }
+  }
+  ctx.restore();
+
+  // 2. Centered low-opacity WebHead Technologies crest logo watermark
+  if (logoImg) {
+    ctx.save();
+    ctx.globalAlpha = 0.065;
+    const wmSize = 620;
+    ctx.drawImage(
+      logoImg,
+      width / 2 - wmSize / 2,
+      height / 2 - wmSize / 2 + 22,
+      wmSize,
+      wmSize
+    );
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
+function drawCornerFlourish(ctx, x, y, sx, sy) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sx, sy);
+  ctx.strokeStyle = "#C5A059";
+  ctx.fillStyle = "#C5A059";
+  ctx.lineWidth = 2.6;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+
+  // Main corner L-scrolls
+  ctx.beginPath();
+  ctx.moveTo(0, 128);
+  ctx.bezierCurveTo(2, 62, 18, 22, 54, 16);
+  ctx.bezierCurveTo(24, 18, 16, 46, 36, 56);
+  ctx.bezierCurveTo(50, 62, 62, 46, 48, 36);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(128, 0);
+  ctx.bezierCurveTo(62, 2, 22, 18, 16, 54);
+  ctx.bezierCurveTo(18, 24, 46, 16, 56, 36);
+  ctx.bezierCurveTo(62, 50, 46, 62, 36, 48);
+  ctx.stroke();
+
+  // Diagonal filigree leaf & diamond accent
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(20, 20);
+  ctx.quadraticCurveTo(68, 28, 92, 92);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(20, 20);
+  ctx.quadraticCurveTo(28, 68, 92, 92);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(106, 18, 3.8, 0, Math.PI * 2);
+  ctx.arc(18, 106, 3.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
 function drawGuillocheBorder(ctx, width, height) {
   ctx.save();
   ctx.strokeStyle = "#2A4A73";
-  ctx.lineWidth = 1.6;
+  ctx.lineWidth = 1.65;
   const pad = 26;
-  const waveAmp = 10;
+  const waveAmp = 11;
   const step = 18;
 
   for (let x = pad; x <= width - pad; x += step) {
@@ -190,38 +299,127 @@ function drawGuillocheBorder(ctx, width, height) {
   }
   ctx.restore();
 
-  // Inner triple framing (Navy + Sunset Orange + Gold)
+  // Inner designer framing (Navy + Gold Double Frame)
   ctx.strokeStyle = "#1E3A5F";
   ctx.lineWidth = 5;
-  ctx.strokeRect(52, 52, width - 104, height - 104);
-
-  ctx.strokeStyle = "#F26522";
-  ctx.lineWidth = 3.5;
-  ctx.strokeRect(66, 66, width - 132, height - 132);
+  ctx.strokeRect(54, 54, width - 108, height - 108);
 
   ctx.strokeStyle = "#C5A059";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(82, 82, width - 164, height - 164);
+  ctx.lineWidth = 4;
+  ctx.strokeRect(72, 72, width - 144, height - 144);
 
-  const corners = [
-    [98, 98, 1, 1],
-    [width - 98, 98, -1, 1],
-    [98, height - 98, 1, -1],
-    [width - 98, height - 98, -1, -1],
-  ];
   ctx.strokeStyle = "#C5A059";
-  ctx.lineWidth = 3;
-  corners.forEach(([cx, cy, dx, dy]) => {
+  ctx.lineWidth = 1.8;
+  ctx.strokeRect(90, 90, width - 180, height - 180);
+
+  // Ornate gold flourishes at all 4 inner corners
+  drawCornerFlourish(ctx, 102, 102, 1, 1);
+  drawCornerFlourish(ctx, width - 102, 102, -1, 1);
+  drawCornerFlourish(ctx, 102, height - 102, 1, -1);
+  drawCornerFlourish(ctx, width - 102, height - 102, -1, -1);
+}
+
+function drawTitleScrollworkBanner(ctx, width, centerY) {
+  const halfSpan = 650;
+  const topY = centerY - 54;
+  const botY = centerY + 46;
+
+  ctx.save();
+  ctx.strokeStyle = "#C5A059";
+  ctx.fillStyle = "#C5A059";
+  ctx.lineWidth = 2.4;
+  ctx.lineCap = "round";
+
+  // Top & bottom double gold rails
+  ctx.beginPath();
+  ctx.moveTo(width / 2 - halfSpan, topY);
+  ctx.lineTo(width / 2 + halfSpan, topY);
+  ctx.moveTo(width / 2 - halfSpan, botY);
+  ctx.lineTo(width / 2 + halfSpan, botY);
+  ctx.stroke();
+
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(width / 2 - halfSpan + 16, topY + 7);
+  ctx.lineTo(width / 2 + halfSpan - 16, topY + 7);
+  ctx.moveTo(width / 2 - halfSpan + 16, botY - 7);
+  ctx.lineTo(width / 2 + halfSpan - 16, botY - 7);
+  ctx.stroke();
+
+  // Left & Right symmetrical decorative scroll brackets
+  [-1, 1].forEach((dir) => {
+    const bx = width / 2 + dir * halfSpan;
+    ctx.save();
+    ctx.translate(bx, centerY - 4);
+    ctx.scale(dir, 1);
+    ctx.lineWidth = 2.6;
+
+    // Upper & lower curved scroll arms
     ctx.beginPath();
-    ctx.moveTo(cx, cy + dy * 64);
-    ctx.lineTo(cx, cy);
-    ctx.lineTo(cx + dx * 64, cy);
+    ctx.moveTo(0, -50);
+    ctx.bezierCurveTo(46, -54, 72, -32, 68, -10);
+    ctx.bezierCurveTo(64, 6, 42, 6, 42, -8);
     ctx.stroke();
 
     ctx.beginPath();
-    ctx.arc(cx + dx * 20, cy + dy * 20, 6, 0, Math.PI * 2);
+    ctx.moveTo(0, 50);
+    ctx.bezierCurveTo(46, 54, 72, 32, 68, 10);
+    ctx.bezierCurveTo(64, -6, 42, -6, 42, 8);
     ctx.stroke();
+
+    // Outer finial tip
+    ctx.beginPath();
+    ctx.moveTo(68, 0);
+    ctx.quadraticCurveTo(92, -14, 108, 0);
+    ctx.quadraticCurveTo(92, 14, 68, 0);
+    ctx.fill();
+
+    ctx.restore();
   });
+
+  // Top-center & bottom-center mini crest accents
+  [topY - 6, botY + 6].forEach((ay, idx) => {
+    const flip = idx === 0 ? -1 : 1;
+    ctx.save();
+    ctx.translate(width / 2, ay);
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-42, 0);
+    ctx.quadraticCurveTo(-18, flip * 14, 0, flip * 4);
+    ctx.quadraticCurveTo(18, flip * 14, 42, 0);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, flip * 9, 4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  ctx.restore();
+}
+
+function drawSmallFlourishDivider(ctx, cx, cy) {
+  ctx.save();
+  ctx.strokeStyle = "#C5A059";
+  ctx.fillStyle = "#C5A059";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 210, cy);
+  ctx.lineTo(cx - 48, cy);
+  ctx.moveTo(cx + 48, cy);
+  ctx.lineTo(cx + 210, cy);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(cx - 44, cy);
+  ctx.quadraticCurveTo(cx - 20, cy - 12, cx, cy);
+  ctx.quadraticCurveTo(cx + 20, cy + 12, cx + 44, cy);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 }
 
 function drawEngravedArcText(ctx, text, cx, cy, radius, isBottom, fontSpec) {
@@ -231,7 +429,7 @@ function drawEngravedArcText(ctx, text, cx, cy, radius, isBottom, fontSpec) {
   ctx.textBaseline = "middle";
 
   const chars = text.split("");
-  const trackingPx = isBottom ? 2.6 : 2.1;
+  const trackingPx = isBottom ? 2.4 : 2.1;
   const charWidths = chars.map((ch) => ctx.measureText(ch).width + trackingPx);
   const totalArcWidth = charWidths.reduce((sum, w) => sum + w, 0);
   const totalAngle = totalArcWidth / radius;
@@ -251,11 +449,9 @@ function drawEngravedArcText(ctx, text, cx, cy, radius, isBottom, fontSpec) {
     ctx.translate(x, y);
     ctx.rotate(isBottom ? cursorAngle - Math.PI / 2 : cursorAngle + Math.PI / 2);
 
-    // Subtle light-gold stamped bevel highlight
     ctx.fillStyle = "rgba(255, 248, 210, 0.85)";
     ctx.fillText(ch, 0, 1.2);
 
-    // Deep engraved bronze-gold letterform
     ctx.fillStyle = "#5B3C09";
     ctx.fillText(ch, 0, 0);
     ctx.restore();
@@ -276,7 +472,6 @@ function drawEngravedWebheadEmblem(ctx, cx, cy) {
     ctx.save();
     ctx.translate(0, offsetY);
 
-    // Iconic rounded "w" stroke
     ctx.strokeStyle = strokeColor;
     ctx.lineWidth = 7.5;
     ctx.beginPath();
@@ -289,7 +484,6 @@ function drawEngravedWebheadEmblem(ctx, cx, cy) {
     ctx.lineTo(22, -2);
     ctx.stroke();
 
-    // Two stacked "i" dots above right stem
     ctx.fillStyle = fillColor;
     ctx.beginPath();
     ctx.arc(23.5, -12, 4.1, 0, Math.PI * 2);
@@ -302,7 +496,6 @@ function drawEngravedWebheadEmblem(ctx, cx, cy) {
     ctx.restore();
   };
 
-  // Bottom bevel catchlight + deep engraved bronze core
   drawMonogramLayer(
     1.5,
     "rgba(255, 248, 210, 0.85)",
@@ -377,7 +570,7 @@ function drawGoldSeal(ctx, cx, cy) {
   ctx.arc(cx, cy, 82, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Engraved Circular Brand Text ("WEBHEAD TECHNOLOGIES" top + "OFFICIAL SEAL" bottom)
+  // Engraved Circular Brand Text
   drawEngravedArcText(
     ctx,
     "WEBHEAD TECHNOLOGIES",
@@ -389,15 +582,15 @@ function drawGoldSeal(ctx, cx, cy) {
   );
   drawEngravedArcText(
     ctx,
-    "OFFICIAL SEAL",
+    "OFFICIAL CERTIFIED",
     cx,
     cy,
     67,
     true,
-    "700 12px Arial, Helvetica, sans-serif"
+    "700 11.5px Arial, Helvetica, sans-serif"
   );
 
-  // Left & Right engraved separator dots on the circular text track
+  // Left & Right separator dots
   [Math.PI, 0].forEach((dotAngle) => {
     const dx = cx + 67 * Math.cos(dotAngle);
     const dy = cy + 67 * Math.sin(dotAngle);
@@ -431,6 +624,38 @@ function drawGoldSeal(ctx, cx, cy) {
   ctx.restore();
 }
 
+function drawStyledCourseTitle(ctx, courseTitle, centerX, y) {
+  fitTextFont(
+    ctx,
+    courseTitle,
+    46,
+    28,
+    1360,
+    (size) => `700 ${size}px Arial, Helvetica, sans-serif`
+  );
+
+  // Accent the specialization after "using " in warm bronze-orange (e.g. Power BI)
+  const splitMatch = courseTitle.match(/^(.+?\busing\s+)(.+)$/i);
+  if (splitMatch) {
+    const mainPart = splitMatch[1];
+    const accentPart = splitMatch[2];
+    const wMain = ctx.measureText(mainPart).width;
+    const wAccent = ctx.measureText(accentPart).width;
+    const startX = centerX - (wMain + wAccent) / 2;
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#0B1730";
+    ctx.fillText(mainPart, startX, y);
+
+    ctx.fillStyle = "#C97A32";
+    ctx.fillText(accentPart, startX + wMain, y);
+  } else {
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#0B1730";
+    ctx.fillText(courseTitle, centerX, y);
+  }
+}
+
 export async function renderCertificateDataUrl(cert) {
   const width = 2000;
   const height = 1414;
@@ -442,125 +667,110 @@ export async function renderCertificateDataUrl(cert) {
   const [logoImg, sigImg] = await Promise.all([
     loadImage(logo),
     loadImage(SIGNATURE_URL),
+    ensureFontsReady(),
   ]);
 
-  // Warm Ivory Parchment Background
+  // 1. Warm Ivory Parchment Base + Soft Luminous Center Glow
   const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-  bgGrad.addColorStop(0, "#FFFDF9");
-  bgGrad.addColorStop(0.5, "#FAF6EE");
-  bgGrad.addColorStop(1, "#F4EDE2");
+  bgGrad.addColorStop(0, "#FCF8EE");
+  bgGrad.addColorStop(0.5, "#FAF5E8");
+  bgGrad.addColorStop(1, "#F4ECDC");
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, width, height);
 
+  const glowGrad = ctx.createRadialGradient(
+    width / 2,
+    height / 2 - 20,
+    60,
+    width / 2,
+    height / 2 - 20,
+    880
+  );
+  glowGrad.addColorStop(0, "rgba(255, 255, 255, 0.72)");
+  glowGrad.addColorStop(0.55, "rgba(255, 253, 245, 0.34)");
+  glowGrad.addColorStop(1, "rgba(255, 253, 245, 0)");
+  ctx.fillStyle = glowGrad;
+  ctx.fillRect(0, 0, width, height);
+
+  // 2. Dual Security Watermarks (Diagonal Text + Centered Crest, Clipped Inside Border)
+  drawDualWatermarks(ctx, width, height, logoImg);
+
+  // 3. Designer Guilloche Border + Gold Inner Frame + Corner Flourishes
   drawGuillocheBorder(ctx, width, height);
 
-  // Header: Official WebHead Crest Logo + Brand Lockup
-  const logoSize = 144;
-  const lockupLeft = width / 2 - 338;
+  // 4. Stacked 2-Line Centered Header (Circular Crest on Line 1, Brand Title on Line 2)
+  const logoSize = 146;
   if (logoImg) {
-    ctx.drawImage(logoImg, lockupLeft, 122, logoSize, logoSize);
+    ctx.drawImage(logoImg, width / 2 - logoSize / 2, 128, logoSize, logoSize);
   }
 
-  ctx.textAlign = "left";
-  ctx.fillStyle = "#0B1730";
-  ctx.font = "800 58px Arial, Helvetica, sans-serif";
-  ctx.fillText("WEBHEAD", lockupLeft + 172, 186);
-
-  ctx.fillStyle = "#1E3A5F";
-  ctx.font = "700 36px Arial, Helvetica, sans-serif";
-  ctx.fillText("TECHNOLOGIES", lockupLeft + 174, 228);
-
-  ctx.fillStyle = "#2F4F75";
-  ctx.font = "600 22px Arial, Helvetica, sans-serif";
-  ctx.fillText(
-    (cert.division || "Enterprise Division").toUpperCase(),
-    lockupLeft + 176,
-    262
-  );
-
-  // Main Certificate Heading
   ctx.textAlign = "center";
-  ctx.fillStyle = "#111827";
-  ctx.font = "700 52px Georgia, 'Times New Roman', serif";
-  ctx.fillText("ENTERPRISE CERTIFICATE OF COMPLETION", width / 2, 378);
+  ctx.fillStyle = "#0B2241";
+  ctx.font = "700 42px Georgia, 'Times New Roman', serif";
+  ctx.fillText("WEBHEAD TECHNOLOGIES", width / 2, 322);
 
-  // Center Gold Ornamental Rule
+  const divisionText = (cert.division || "Enterprise Division").toUpperCase();
+  ctx.fillStyle = "#1E3A5F";
+  ctx.font = "600 23px Arial, Helvetica, sans-serif";
+  ctx.fillText(divisionText, width / 2, 358);
+
+  const divW = ctx.measureText(divisionText).width;
   ctx.strokeStyle = "#C5A059";
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(width / 2 - 300, 414);
-  ctx.lineTo(width / 2 + 300, 414);
+  ctx.moveTo(width / 2 - divW / 2 - 110, 350);
+  ctx.lineTo(width / 2 - divW / 2 - 18, 350);
+  ctx.moveTo(width / 2 + divW / 2 + 18, 350);
+  ctx.lineTo(width / 2 + divW / 2 + 110, 350);
   ctx.stroke();
 
-  ctx.fillStyle = "#C5A059";
-  ctx.beginPath();
-  ctx.arc(width / 2, 414, 6, 0, Math.PI * 2);
-  ctx.fill();
+  // 5. Broad Single-Line Title Banner ("CERTIFICATE OF COMPLETION")
+  const titleY = 478;
+  drawTitleScrollworkBanner(ctx, width, titleY - 14);
 
-  // "This is to certify that"
-  ctx.fillStyle = "#374151";
-  ctx.font = "italic 33px Georgia, 'Times New Roman', serif";
-  ctx.fillText("This is to certify that", width / 2, 482);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#0B2241";
+  ctx.font = "700 62px Georgia, 'Times New Roman', serif";
+  ctx.fillText("CERTIFICATE OF COMPLETION", width / 2, titleY);
 
-  // Candidate Name (Standard Serif, Balanced Size)
+  // 6. "This is to certify that"
+  ctx.fillStyle = "#111827";
+  ctx.font = '400 48px "Great Vibes", "Brush Script MT", Georgia, cursive';
+  ctx.fillText("This is to certify that", width / 2, 616);
+
+  // 7. Candidate Name (Small-Sized Refined Script Font)
   const candidateName = cert.candidateName || "Candidate Name";
   ctx.fillStyle = "#0B1730";
   fitTextFont(
     ctx,
     candidateName,
-    58,
-    36,
-    1320,
-    (size) => `700 ${size}px Georgia, 'Times New Roman', serif`
+    74,
+    46,
+    1300,
+    (size) => `400 ${size}px "Great Vibes", "Brush Script MT", Georgia, cursive`
   );
-  ctx.fillText(candidateName, width / 2, 572);
+  ctx.fillText(candidateName, width / 2, 712);
 
-  const nameWidth = Math.min(
-    1100,
-    Math.max(600, ctx.measureText(candidateName).width + 90)
-  );
-  ctx.strokeStyle = "#C5A059";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(width / 2 - nameWidth / 2, 598);
-  ctx.lineTo(width / 2 + nameWidth / 2, 598);
-  ctx.stroke();
+  // Ornamental gold divider beneath candidate name
+  drawSmallFlourishDivider(ctx, width / 2, 748);
 
-  // Connector Line
+  // 8. Connector Line
+  ctx.textAlign = "center";
   ctx.fillStyle = "#1F2937";
-  ctx.font = "400 31px Arial, Helvetica, sans-serif";
-  ctx.fillText("is certified by WebHead Technologies as", width / 2, 660);
+  ctx.font = "400 32px Arial, Helvetica, sans-serif";
+  ctx.fillText("is certified by WebHead Technologies as", width / 2, 824);
 
-  // Course / Program Title
+  // 9. Course / Program Title
   const courseTitle = cert.courseTitle || "Certification Program";
-  ctx.fillStyle = "#0B1730";
-  fitTextFont(
-    ctx,
-    courseTitle,
-    45,
-    29,
-    1360,
-    (size) => `700 ${size}px Arial, Helvetica, sans-serif`
-  );
-  ctx.fillText(courseTitle, width / 2, 730);
+  drawStyledCourseTitle(ctx, courseTitle, width / 2, 886);
 
-  const courseWidth = Math.min(
-    1140,
-    Math.max(520, ctx.measureText(courseTitle).width + 30)
-  );
-  ctx.strokeStyle = "#F26522";
-  ctx.lineWidth = 4;
-  ctx.beginPath();
-  ctx.moveTo(width / 2 - courseWidth / 2, 752);
-  ctx.lineTo(width / 2 + courseWidth / 2, 752);
-  ctx.stroke();
-
-  // Grade Line
+  // 10. Grade Line
+  ctx.textAlign = "center";
   ctx.fillStyle = "#1F2937";
-  ctx.font = "500 33px Arial, Helvetica, sans-serif";
-  ctx.fillText(`with ${cert.grade || "Grade A"}`, width / 2, 810);
+  ctx.font = "500 34px Arial, Helvetica, sans-serif";
+  ctx.fillText(`with ${cert.grade || "Grade A"}`, width / 2, 942);
 
-  // Professional Course Duration / Crash Course Badge
+  // 11. Course Duration / Crash Course Pill
   const durationLine = formatDurationSummary(cert);
   if (durationLine) {
     fitTextFont(
@@ -573,13 +783,13 @@ export async function renderCertificateDataUrl(cert) {
     );
     const textWidth = ctx.measureText(durationLine).width;
     const pillW = Math.min(1360, textWidth + 76);
-    const pillH = 54;
+    const pillH = 52;
     const pillX = width / 2 - pillW / 2;
-    const pillY = 842;
+    const pillY = 978;
 
     ctx.save();
-    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 27);
-    ctx.fillStyle = "rgba(197, 160, 89, 0.12)";
+    drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 26);
+    ctx.fillStyle = "rgba(197, 160, 89, 0.10)";
     ctx.fill();
     ctx.strokeStyle = "#C5A059";
     ctx.lineWidth = 1.8;
@@ -587,64 +797,77 @@ export async function renderCertificateDataUrl(cert) {
 
     ctx.fillStyle = "#1E3A5F";
     ctx.textAlign = "center";
-    ctx.fillText(durationLine, width / 2, pillY + 36);
+    ctx.fillText(durationLine, width / 2, pillY + 35);
     ctx.restore();
   }
 
-  // Embossed Gold Seal With Engraved "WEBHEAD TECHNOLOGIES" (Bottom-Left)
-  drawGoldSeal(ctx, 326, 1086);
+  // 12. Embossed Engraved Gold Seal (Bottom-Left)
+  drawGoldSeal(ctx, 356, 1086);
 
-  // Certificate ID & Issue Date (Center Metadata Row)
+  // 13. Certificate ID & Issue Date Row (With Subtle Gold Underlines)
   const certIdText = cert.certificateId || "AUTO-GENERATED";
   const dateText = cert.issueDate || "--";
+  const metaY = 1094;
 
   ctx.textAlign = "left";
   ctx.fillStyle = "#1F2937";
   ctx.font = "400 28px Arial, Helvetica, sans-serif";
-  ctx.fillText("Certificate ID:", 582, 994);
+  ctx.fillText("Certificate ID:", 616, metaY);
   ctx.font = "700 28px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#0B1730";
-  ctx.fillText(certIdText, 768, 994);
+  ctx.fillText(certIdText, 796, metaY);
+
+  ctx.strokeStyle = "#C5A059";
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  ctx.moveTo(616, metaY + 14);
+  ctx.lineTo(1040, metaY + 14);
+  ctx.stroke();
 
   ctx.fillStyle = "#1F2937";
   ctx.font = "400 28px Arial, Helvetica, sans-serif";
-  ctx.fillText("Date:", 1088, 994);
+  ctx.fillText("Date:", 1146, metaY);
   ctx.font = "700 28px Arial, Helvetica, sans-serif";
   ctx.fillStyle = "#0B1730";
-  ctx.fillText(dateText, 1170, 994);
+  ctx.fillText(dateText, 1226, metaY);
 
-  // Official Signature Block (Bottom-Right — Transparent Ink, "WebHead Technologies" only)
+  ctx.beginPath();
+  ctx.moveTo(1146, metaY + 14);
+  ctx.lineTo(1378, metaY + 14);
+  ctx.stroke();
+
+  // 14. Official Signature Block (Bottom-Right — Transparent Custom Ink, "WebHead Technologies")
   const sigCenterX = 1575;
-  const sigLineY = 1154;
+  const sigLineY = 1178;
 
   if (sigImg) {
     const transparentSig = createTransparentSignature(sigImg);
-    const drawW = 390;
+    const drawW = 370;
     const drawH = Math.round(
       (transparentSig.height / transparentSig.width) * drawW
     );
     ctx.drawImage(
       transparentSig,
       sigCenterX - drawW / 2,
-      sigLineY - drawH + 8,
+      sigLineY - drawH + 10,
       drawW,
       drawH
     );
   }
 
   ctx.strokeStyle = "#B8974E";
-  ctx.lineWidth = 2.5;
+  ctx.lineWidth = 2.2;
   ctx.beginPath();
-  ctx.moveTo(sigCenterX - 190, sigLineY);
-  ctx.lineTo(sigCenterX + 190, sigLineY);
+  ctx.moveTo(sigCenterX - 185, sigLineY);
+  ctx.lineTo(sigCenterX + 185, sigLineY);
   ctx.stroke();
 
   ctx.textAlign = "center";
   ctx.fillStyle = "#1F2937";
-  ctx.font = "600 27px Arial, Helvetica, sans-serif";
-  ctx.fillText("WebHead Technologies", sigCenterX, sigLineY + 42);
+  ctx.font = "600 26px Arial, Helvetica, sans-serif";
+  ctx.fillText("WebHead Technologies", sigCenterX, sigLineY + 38);
 
-  // Bottom Verification Line
+  // 15. Bottom Verification Line
   const prefix = "The Certificate ID can be verified at ";
   const urlPart = "webhead.co.in/verify";
   const suffix = " to check the authenticity of this certificate";
@@ -657,10 +880,10 @@ export async function renderCertificateDataUrl(cert) {
 
   const totalW = w1 + w2 + w3;
   let cursorX = width / 2 - totalW / 2;
-  const footerY = 1298;
+  const footerY = 1288;
 
   ctx.textAlign = "left";
-  ctx.fillStyle = "#374151";
+  ctx.fillStyle = "#1F2937";
   ctx.font = "400 23px Arial, Helvetica, sans-serif";
   ctx.fillText(prefix, cursorX, footerY);
   cursorX += w1;
@@ -670,7 +893,7 @@ export async function renderCertificateDataUrl(cert) {
   ctx.fillText(urlPart, cursorX, footerY);
   cursorX += w2;
 
-  ctx.fillStyle = "#374151";
+  ctx.fillStyle = "#1F2937";
   ctx.font = "400 23px Arial, Helvetica, sans-serif";
   ctx.fillText(suffix, cursorX, footerY);
 
