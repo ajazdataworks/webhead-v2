@@ -272,7 +272,7 @@ const Verify = () => {
               type="text"
               value={certInput}
               onChange={(e) => setCertInput(e.target.value.toUpperCase())}
-              placeholder="Enter Certification ID (e.g. BKPS38FY2)"
+              placeholder="Enter Certification ID (e.g. BYRS38FY9)"
               aria-label="Certification ID"
               maxLength={32}
               className="flex-1 rounded-xl border border-[#C9B9A6] bg-[#FAF8F5] px-4 py-3 text-center font-mono text-sm font-bold uppercase tracking-wider text-[#0B1730] outline-none transition focus:border-[#0369A1] focus:bg-white focus:ring-2 focus:ring-sky-100 sm:text-left"
