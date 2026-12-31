@@ -1,3 +1,5 @@
+import crypto from "crypto";
+
 const SEEDED_CERTIFICATES = {
   BKPS38FY2: {
     certificateId: "BKPS38FY2",
@@ -20,6 +22,9 @@ const SEEDED_CERTIFICATES = {
 const CERT_KEY_PREFIX = "webhead:cert:";
 const CERT_INDEX_KEY = "webhead:cert:ids";
 const ALLOWED_DURATION_TYPES = new Set(["", "monthly", "crash"]);
+
+// Ambiguity-free alphabet (excludes 0, O, 1, I)
+const SAFE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
 function getRedisConfig() {
   const url = (
@@ -62,14 +67,76 @@ function normalizeCertId(raw) {
     .slice(0, 32);
 }
 
-function generateAutoCertId() {
-  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  let suffix = "";
-  for (let i = 0; i < 6; i += 1) {
-    suffix += chars[Math.floor(Math.random() * chars.length)];
+function getTrackCode(courseTitle = "") {
+  const title = String(courseTitle).toLowerCase();
+  if (
+    title.includes("power bi") ||
+    title.includes("business analyst") ||
+    title.includes("analytics") ||
+    title.includes("tableau")
+  ) {
+    return "BI";
   }
-  const yy = String(new Date().getFullYear()).slice(-2);
-  return `WH${yy}${suffix}`;
+  if (
+    title.includes("ai") ||
+    title.includes("machine learning") ||
+    title.includes("deep learning") ||
+    title.includes("data science") ||
+    title.includes("llm")
+  ) {
+    return "AI";
+  }
+  if (
+    title.includes("cloud") ||
+    title.includes("aws") ||
+    title.includes("azure") ||
+    title.includes("devops")
+  ) {
+    return "CL";
+  }
+  if (
+    title.includes("research") ||
+    title.includes("ieee") ||
+    title.includes("phd") ||
+    title.includes("patent")
+  ) {
+    return "RS";
+  }
+  if (
+    title.includes("web") ||
+    title.includes("react") ||
+    title.includes("full stack") ||
+    title.includes("python")
+  ) {
+    return "WD";
+  }
+  return "ET"; // Enterprise Training default
+}
+
+function extractTwoDigitYear(issueDate) {
+  const str = String(issueDate || "").trim();
+  const fourDigitMatch = str.match(/\b(20\d{2})\b/);
+  if (fourDigitMatch) {
+    return fourDigitMatch[1].slice(-2);
+  }
+  const trailingTwoDigit = str.match(/[-/](\d{2})$/);
+  if (trailingTwoDigit) {
+    return trailingTwoDigit[1];
+  }
+  return String(new Date().getFullYear()).slice(-2);
+}
+
+function generateAutoCertId(courseTitle, issueDate) {
+  const yy = extractTwoDigitYear(issueDate);
+  const track = getTrackCode(courseTitle);
+
+  let suffix = "";
+  for (let i = 0; i < 4; i += 1) {
+    suffix += SAFE_CHARS[crypto.randomInt(0, SAFE_CHARS.length)];
+  }
+
+  // Format: WH26-BI-4K9M (12 chars, meaningful, ambiguity-free, fits certificate underline)
+  return `WH${yy}-${track}-${suffix}`;
 }
 
 function parseRecord(raw) {
@@ -138,6 +205,27 @@ async function saveCertificateToRedis(record) {
   await redisCommand(["SADD", CERT_INDEX_KEY, record.certificateId]);
 }
 
+// Atomically creates a new record ONLY if the key does not exist in Redis (SET ... NX)
+async function createCertificateIfUnique(record) {
+  if (SEEDED_CERTIFICATES[record.certificateId]) {
+    return false;
+  }
+
+  const result = await redisCommand([
+    "SET",
+    `${CERT_KEY_PREFIX}${record.certificateId}`,
+    JSON.stringify(record),
+    "NX",
+  ]);
+
+  if (result !== "OK") {
+    return false;
+  }
+
+  await redisCommand(["SADD", CERT_INDEX_KEY, record.certificateId]);
+  return true;
+}
+
 function isAdminAuthorized(req) {
   const adminSecret = (process.env.CERT_ADMIN_SECRET || "").trim();
   const providedSecret = String(req.headers["x-admin-secret"] || "").trim();
@@ -189,7 +277,7 @@ export default async function handler(req, res) {
     });
   }
 
-  // POST (Create / Auto-Generate ID) or PUT (Edit Existing Certificate)
+  // POST (Create / Auto-Generate Unique ID) or PUT (Edit Existing Certificate)
   if (req.method === "POST" || req.method === "PUT") {
     if (!isAdminAuthorized(req)) {
       return res.status(401).json({
@@ -258,39 +346,10 @@ export default async function handler(req, res) {
       });
     }
 
-    let cleanId = normalizeCertId(certificateId);
-
-    if (req.method === "PUT" && cleanId.length < 4) {
-      return res.status(400).json({
-        success: false,
-        message: "Valid Certificate ID is required to update a certificate.",
-      });
-    }
-
-    if (!cleanId) {
-      for (let attempt = 0; attempt < 6; attempt += 1) {
-        const candidateId = generateAutoCertId();
-        const exists =
-          Boolean(SEEDED_CERTIFICATES[candidateId]) ||
-          Boolean(await getCertificateFromRedis(candidateId));
-        if (!exists) {
-          cleanId = candidateId;
-          break;
-        }
-      }
-      if (!cleanId) {
-        cleanId = generateAutoCertId();
-      }
-    }
-
-    const existing =
-      (await getCertificateFromRedis(cleanId)) ||
-      SEEDED_CERTIFICATES[cleanId] ||
-      null;
+    const cleanId = normalizeCertId(certificateId);
     const nowIso = new Date().toISOString();
 
-    const record = {
-      certificateId: cleanId,
+    const baseRecord = {
       candidateName: cleanName,
       courseTitle: cleanCourse,
       grade: cleanGrade,
@@ -302,16 +361,86 @@ export default async function handler(req, res) {
       totalDays: cleanDurationType === "monthly" ? cleanTotalDays : "",
       totalHours: cleanDurationType === "crash" ? cleanTotalHours : "",
       status: "Verified",
-      createdAt: existing?.createdAt || nowIso,
-      updatedAt: nowIso,
     };
 
     try {
-      await saveCertificateToRedis(record);
-      return res.status(existing ? 200 : 201).json({
-        success: true,
-        updated: Boolean(existing),
-        certificate: record,
+      // PUT: Edit existing certificate (preserves original certificateId and createdAt)
+      if (req.method === "PUT") {
+        if (cleanId.length < 4) {
+          return res.status(400).json({
+            success: false,
+            message: "Valid Certificate ID is required to update a certificate.",
+          });
+        }
+
+        const existing =
+          (await getCertificateFromRedis(cleanId)) ||
+          SEEDED_CERTIFICATES[cleanId] ||
+          null;
+
+        const record = {
+          certificateId: cleanId,
+          ...baseRecord,
+          createdAt: existing?.createdAt || nowIso,
+          updatedAt: nowIso,
+        };
+
+        await saveCertificateToRedis(record);
+        return res.status(200).json({
+          success: true,
+          updated: true,
+          certificate: record,
+        });
+      }
+
+      // POST with manually provided ID: refuse to overwrite any existing certificate
+      if (cleanId) {
+        const record = {
+          certificateId: cleanId,
+          ...baseRecord,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+
+        const created = await createCertificateIfUnique(record);
+        if (!created) {
+          return res.status(409).json({
+            success: false,
+            message: `Certificate ID "${cleanId}" already exists. Use Edit to update an existing certificate.`,
+          });
+        }
+
+        return res.status(201).json({
+          success: true,
+          updated: false,
+          certificate: record,
+        });
+      }
+
+      // POST with auto-generated ID: atomic SET NX retry loop guarantees 0 collisions
+      const maxAttempts = 10;
+      for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        const candidateId = generateAutoCertId(cleanCourse, cleanDate);
+        const record = {
+          certificateId: candidateId,
+          ...baseRecord,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+
+        const created = await createCertificateIfUnique(record);
+        if (created) {
+          return res.status(201).json({
+            success: true,
+            updated: false,
+            certificate: record,
+          });
+        }
+      }
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to allocate a unique Certificate ID. Please try again.",
       });
     } catch (error) {
       return res.status(500).json({
