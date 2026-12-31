@@ -1,5 +1,10 @@
 const TEMPLATE_URL = "/images/certificate-template.png";
 
+// Certificates permanently locked to their original issued artwork
+const FROZEN_CERTIFICATES = {
+  BKPS38FY2: "/images/certificates/BKPS38FY2.png",
+};
+
 function loadImage(src) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -165,6 +170,23 @@ function drawStyledCourseTitle(ctx, courseTitle, centerX, y, maxWidth) {
 }
 
 export async function renderCertificateDataUrl(cert) {
+  const certIdKey = String(cert?.certificateId || "")
+    .trim()
+    .toUpperCase();
+  const frozenUrl = FROZEN_CERTIFICATES[certIdKey];
+
+  if (frozenUrl) {
+    const frozenImg = await loadImage(frozenUrl);
+    if (frozenImg) {
+      const canvas = document.createElement("canvas");
+      canvas.width = frozenImg.naturalWidth || frozenImg.width;
+      canvas.height = frozenImg.naturalHeight || frozenImg.height;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(frozenImg, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/png");
+    }
+  }
+
   const [templateImg] = await Promise.all([
     loadImage(TEMPLATE_URL),
     ensureFontsReady(),
